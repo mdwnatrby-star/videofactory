@@ -17,13 +17,21 @@ Doctor must print all checks OK (ffmpeg, a Chromium browser, fonts, python packa
 ## 2. Brief to story JSON
 1. Split the script into short sentences (at most 90 characters each; 2 to 4 seconds spoken). Aim for 8 to 40 phrases. Natural speech, no emoji.
 2. Write `stories/<name>.json` following schemas/story.schema.json. Start from stories/demo_stick_reply.json.
-3. For `stick`: define `cast`, then one `beats` entry per phrase (same length as `phrases`). One idea per beat, one change per beat: a pose, a prop, a label.
+3. For `stick`: define `cast`, then one `beats` entry per phrase (same length as `phrases`). Read `docs/VISUAL_DIRECTION.md`; the image action must add meaning beyond the spoken line. A beat may intentionally hold the previous image.
 4. Make the voice WAV by reading `phrases` in order.
 5. Validate:
 ```
 python3 vf.py validate --story stories/<name>.json --style stick
 ```
 Exit code 0 and "OK" means the structure is valid. Otherwise it prints one error per line; fix each and re-run. Common: beats length differs from phrases, unknown pose or prop, `hl` not a substring of the phrase.
+
+## 2b. Independent visual direction
+
+Read `docs/VISUAL_DIRECTION.md` before authoring Stick beats. Set `visual_director: true`; write `visual.intent`, `visual.subtext`, and `visual.action` for each authored beat. Add composition and camera notes where useful. These are production directions, not rendered captions.
+
+Use attached props for objects actually held by a character. Use gaze, pose, spacing, and camera focus to express relationships. Stillness is allowed when purposeful. Use `visual.hide_subtitle: true` only for a deliberate image-only beat.
+
+Run `python3 vf.py visual-audit --story stories/<name>.json`. It checks direction completeness and references only; it cannot judge whether the rendered image communicates the intended meaning. Then lint, validate, and perform the mute / image-only / full-playback reviews described in the guide.
 
 ## 3. Render
 ```
@@ -41,8 +49,9 @@ python3 vf.py render --story stories/<name>.json --style stick --voice voice.wav
 ```
 - `--platform tiktok|reels|shorts` exports 1080x1920 (upscaled from the 720x1280 render), high quality H.264, loudness target -14 LUFS (gate: within 2 LU), and the QA fails if the measured length is outside 60 to 90 s.
 - `--music bed.wav` adds an optional music bed (you must hold the rights; none is shipped). It is looped, kept low, ducked under the voice, faded in and out.
-- Lint warnings are craft advice, not errors: hook length (first line under 55 characters), a visual change every 1 to 2 lines, no run of 3 lines without change, red highlight words (`hl`), zoom hits (`punch`), and an end card (`big`) with a question or call to action. Fix them before delivering.
-- Retention craft used by the stick style: a hook in the first line, a change on almost every line, zoom hits on key lines, red key words, a thin progress bar (`progress_bar: true`), an end card that asks the viewer something. Nothing here guarantees views; it only removes common retention leaks.
+- Lint warnings are craft advice, not errors: hook length, pacing, visual direction, end card, and audio/subtitle constraints. Do not mechanically force a new pose or prop onto every line.
+- For emotional stories or stories with `visual_director: true`, a purposeful held image is valid when the image itself is doing dramatic work.
+- Nothing here guarantees views; checks expose craft and production risks rather than predict reach.
 
 ## 3c. From plain text to a draft story, captions, loops
 - `python3 vf.py draft --text brief.txt --out stories/x.json --template dialogue|listicle|before_after --cta "ابدأ بواحدة"` writes a stick story from plain lines (rule based, not AI): `Name: line` sets a speaker, `1. line` makes a numbered board in the listicle template, `قبل:` and `بعد:` set sad/happy in before_after. It picks props, moods, red words and zoom hits by keyword and ends with a question card. Treat it as a first draft: read it, run lint, edit the beats. Examples: stories/example_brief_listicle.txt.
