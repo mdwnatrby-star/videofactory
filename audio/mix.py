@@ -14,7 +14,7 @@ def cue_times(sc, nitems):
     d = sc["t1"] - sc["t0"]
     return [sc["t0"] + .3 + max(.2, d - .8) * f for f in nitems]
 
-def build(story, timing, voice_norm, style, out_wav, tmp):
+def build(story, timing, voice_norm, style, out_wav, tmp, music=None, lufs=-16):
     v = _rd(voice_norm); N = int(timing["dur"] * SR); v = np.pad(v, (0, max(0, N - len(v))))[:N]
     rng = np.random.default_rng(5); tt = np.arange(N) / SR
     def noise(n): return rng.standard_normal(n).astype(np.float32)
@@ -92,7 +92,20 @@ def build(story, timing, voice_norm, style, out_wav, tmp):
         for c in cuts: place(bed, whoosh(.4, True), c - .25, .6); place(bed, pop(260), c, .5)
         gain = .7
     bed = bed * duck * gain
+    if music:  # optional music bed: looped to length, about -20 dB under the voice, ducked while speaking, faded in and out
+        mp = f"{tmp}/music_in.wav"; subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", music, "-ac", "1", "-ar", str(SR), "-af", "loudnorm=I=-26:TP=-3", mp], check=True)
+        mu = _rd(mp); mu = np.tile(mu, int(np.ceil(N / max(1, len(mu)))))[:N]
+        fade = np.minimum(1, np.minimum(tt / 1.0, (timing["dur"] - tt) / 2.0)).astype(np.float32)
+        bed = bed + mu * (1 - .5 * e) * fade * 1.0
     mix = np.tanh((v + bed) * 1.1) / np.tanh(1.1)
     raw = f"{tmp}/mix_raw.wav"; wavfile.write(raw, SR, (np.clip(mix, -1, 1) * 32767).astype(np.int16))
     wavfile.write(f"{tmp}/bed_only.wav", SR, (np.clip(bed, -1, 1) * 32767).astype(np.int16))
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", "loudnorm=I=-16:TP=-1.5:LRA=8", "-ar", str(SR), "-ac", "1", out_wav], check=True)
+    # two-pass loudnorm so the integrated loudness lands on the target (one pass often misses by 1 to 2 LU)
+    import json as _j, re as _re
+    tgt = f"I={lufs}:TP=-1.5:LRA=8"; pre = "acompressor=threshold=-24dB:ratio=4:attack=3:release=80:makeup=4,volume=4dB,alimiter=limit=0.84:level=false,"
+    r1 = subprocess.run(["ffmpeg", "-hide_banner", "-i", raw, "-af", pre + f"loudnorm={tgt}:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
+    try:
+        ms = _j.loads(r1[r1.rindex("{"):r1.rindex("}") + 1])
+        af = pre + f"loudnorm={tgt}:measured_I={ms['input_i']}:measured_TP={ms['input_tp']}:measured_LRA={ms['input_lra']}:measured_thresh={ms['input_thresh']}:offset={ms['target_offset']}:linear=true"
+    except Exception: af = pre + f"loudnorm={tgt}"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", af, "-ar", str(SR), "-ac", "1", out_wav], check=True)

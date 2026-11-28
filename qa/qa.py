@@ -3,7 +3,7 @@ import subprocess, json, re, glob, os
 import numpy as np
 from scipy import signal
 
-def run(mp4, voice_norm, frames_dir, fps, report_path, style=None):
+def run(mp4, voice_norm, frames_dir, fps, report_path, style=None, phrases=None, pt=None, dur=None, lufs=-16, platform='generic', lint=None):
     r = {}
     p = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-of", "json", mp4], capture_output=True, text=True).stdout)
     v = [s for s in p["streams"] if s["codec_type"] == "video"][0]; a = [s for s in p["streams"] if s["codec_type"] == "audio"][0]
@@ -26,7 +26,19 @@ def run(mp4, voice_norm, frames_dir, fps, report_path, style=None):
     ov = []
     for q in glob.glob(os.path.join(frames_dir, "_qa_*.json")): ov += json.load(open(q))
     r["text_overflow_flags"] = ov
-    ok = (abs(r["voice_lag_ms"]) < 25 and r["freeze_segments"] == 0 and r["black_segments"] == 0 and not ov and r["loudness_LUFS"] is not None and abs(r["loudness_LUFS"] + 16) < 1.5)
+    # subtitle reading speed (characters per second shown); above 21 is hard to read
+    r["max_chars_per_sec"] = None; r["fast_subtitles"] = []
+    if phrases and pt and dur:
+        ends = list(pt[1:]) + [dur]
+        for i, (ph, a_, b_) in enumerate(zip(phrases, pt, ends)):
+            cps = len(ph) / max(.3, b_ - a_)
+            if cps > 21: r["fast_subtitles"].append({"phrase": i, "cps": round(cps, 1)})
+            r["max_chars_per_sec"] = max(r["max_chars_per_sec"] or 0, round(cps, 1))
+    ok = (abs(r["voice_lag_ms"]) < 25 and r["freeze_segments"] == 0 and r["black_segments"] == 0 and not ov and not r["fast_subtitles"] and r["loudness_LUFS"] is not None and abs(r["loudness_LUFS"] - lufs) < (2.0 if lufs > -16 else 1.5))
+    r["lint_warnings"] = lint or []
+    d_ = float(r["video"]["duration"] or 0); r["duration_s"] = round(d_, 1)
+    r["duration_in_60_90"] = bool(60 <= d_ <= 90) if platform != "generic" else None
+    if platform != "generic" and not r["duration_in_60_90"]: ok = False
     r["automated_pass"] = bool(ok)
     r["note"] = "Automated measurements only. Playback and listening review are NOT included."
     json.dump(r, open(report_path, "w"), ensure_ascii=False, indent=1)
