@@ -142,10 +142,26 @@ function drawProp(p, t) {
   if (!PR[p.type]) throw new Error('unknown prop ' + p.type); PR[p.type](p); x.restore(); p._px = px; p._top = py - 100 * sc;
   if (p.enter === 'drop' && p.y === 0) { const d = age - .5; if (d > 0 && d < .4) { const u = d / .4; x.save(); x.globalAlpha = (1 - u) * .5; x.strokeStyle = FG; x.lineWidth = 2; for (const sg of [-1, 1]) { x.beginPath(); x.arc(px + sg * (30 + u * 50), GROUND - 4 - u * 8, 4 + u * 6, 0, 7); x.stroke() } x.restore() } }
 }
+function speechEnd(p) { const a = Math.floor(PT[p] * FPS), e = p + 1 < PT.length ? Math.floor(PT[p + 1] * FPS) : ENV.length; let last = a; for (let i = a; i < Math.min(e, ENV.length); i++) if (ENV[i] > .08) last = i; return Math.max(PT[p] + .4, (last + 1) / FPS) }
+// karaoke captions: each word lights up as it is spoken. Word times are ESTIMATED from the phrase's speech span and word length (no phoneme alignment).
+function karaoke(t, p, s, y0, lh) {
+  const words = STORY.phrases[p].split(' '), t0 = PT[p], t1 = speechEnd(p); const tot = words.reduce((q, w) => q + w.length + 1, 0); let cum = 0; const ws = words.map(w => { const a = t0 + (t1 - t0) * cum / tot; cum += w.length + 1; return a });
+  const b = B[p] || {}; let wi = 0; x.textAlign = 'right'; x.textBaseline = 'middle';
+  s.lines.forEach((l, i) => {
+    const lw = l.split(' '), full = x.measureText(l).width, sp = x.measureText(' ').width; let right = 360 + full / 2; const y = y0 + i * lh;
+    lw.forEach(w => {
+      const a = ws[wi], on = t >= a, cur = on && (wi + 1 >= ws.length ? t < t1 + .25 : t < ws[wi + 1]); const hot = b.hl && b.hl.split(' ').includes(w);
+      const sc = cur ? .1 * E.back((t - a) / .18) : 0;
+      x.save(); x.translate(right - x.measureText(w).width / 2, y); x.scale(1 + sc, 1 + sc); x.textAlign = 'center'; x.fillStyle = hot ? RED : cur ? '#ffffff' : on ? FG : 'rgba(242,242,244,.38)'; x.fillText(w, 0, 0); x.restore();
+      right -= x.measureText(w).width + sp; wi++;
+    });
+  });
+}
 function subtitle(t) {
   const p = phraseIdx(t), b = B[p] || {}, lt = t - PT[p]; if (b.big) return;
   x.font = `700 38px ${K}`; x.direction = 'rtl'; const s = subLines(x, t, 600, 38, K); const al = E.lin(s.lt / .18); const lh = 54, y0 = 1075 - (s.lines.length - 1) * lh / 2;
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.globalAlpha = al;
+  if (STORY.captions === 'karaoke') { karaoke(t, p, s, y0, lh); x.globalAlpha = 1; return }
   s.lines.forEach((l, i) => {
     const y = y0 + i * lh; const hl = b.hl && l.includes(b.hl) ? b.hl : null;
     if (!hl) { x.fillStyle = FG; x.fillText(l, 360, y); return }
@@ -159,9 +175,18 @@ function bigText(t) {
   const p = phraseIdx(t), b = B[p]; if (!b || !b.big) return; const a = E.out3((t - PT[p]) / .5);
   x.globalAlpha = a; b.big.forEach((l, i) => { txt(l.text, 360, 560 + i * 90 - (b.big.length - 1) * 45, l.size || 58, l.color === 'red' ? RED : FG) }); x.globalAlpha = 1;
 }
+let _snap = null;
 window.STYLE = {
   async init() { build() },
   render(t) {
+    if (STORY.loop && t > DUR - .7) {  // loop-friendly ending: cross-fade the last 0.7 s into the first frame
+      if (!_snap) _snap = mk(W, H);
+      const u = clamp((t - (DUR - .7)) / .7); this.draw(.35); _snap.getContext('2d').clearRect(0, 0, W, H); _snap.getContext('2d').drawImage(c, 0, 0);
+      this.draw(t); x.globalAlpha = E.inOut(u); x.drawImage(_snap, 0, 0); x.globalAlpha = 1; return;
+    }
+    this.draw(t);
+  },
+  draw(t) {
     x.fillStyle = BG; x.fillRect(0, 0, W, H);
     // camera: slow push-in over the whole video, small shake when a prop lands
     let shake = 0; for (const q of PROPS) if (q.enter === 'drop' && q.died == null) { const d = t - (q.born + .5); if (d > 0 && d < .25) shake += 5 * (1 - d / .25) }

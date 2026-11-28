@@ -5,6 +5,8 @@
  "required": ["name", "phrases", "scenes"],
  "properties": {
   "name": {"type": "string", "pattern": "^[a-z0-9_]+$", "description": "file-safe id, used in output file names"},
+  "captions": {"enum": ["plain", "karaoke"], "description": "stick style: karaoke lights each word as it is spoken (word times are estimated)"},
+  "loop": {"type": "boolean", "description": "stick style: cross-fade the last 0.7 s into the first frame so the video loops"},
   "progress_bar": {"type": "boolean", "description": "stick style: thin red progress bar at the top"},
   "lang": {"type": "string", "default": "ar"},
   "meta": {"type": "object"},
