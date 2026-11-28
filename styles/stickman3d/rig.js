@@ -61,7 +61,7 @@ function drawFigure(a, t, speaking, env, ph0) {
   const at = (q, s) => S3.add(S3.add(base, S3.mul(fwd, q[0])), S3.add(S3.mul(Y, -q[1]), S3.mul(side, s || 0)));
   const sw = .115 * h, hw = .05 * h, sprN = Math.sin(rad(pose[10])), sprF = Math.sin(rad(pose[11]));
   const armSide = (spr, k, sgn) => sgn * (sw + spr * k * h);
-  const col = a.color || SKIN, dim = a.dimColor || DIM, rl = .026 * h, rt = .062 * h;
+  const col = a.color || SKIN, dim = a.dimColor || DIM, rl = .017 * h, rt = .026 * h;  // slim stick build: thin limbs and spine, no fleshy torso
   const hipN = at(j.hip, hw), hipF = at(j.hip, -hw), shN = at(j.sh, sw), shF = at(j.sh, -sw);
   const elN = at(j.elN, armSide(sprN, .15, 1)), haN = at(j.haN, armSide(sprN, .29, 1)), elF = at(j.elF, armSide(sprF, .15, -1)), haF = at(j.haF, armSide(sprF, .29, -1));
   const kN = at(j.kN, hw * 1.1), ftN = at(j.ftN, hw * 1.2), kF = at(j.kF, -hw * 1.1), ftF = at(j.ftF, -hw * 1.2);
@@ -70,13 +70,13 @@ function drawFigure(a, t, speaking, env, ph0) {
   // contact shadow
   S3.disc([a.x, 0, a.z], h * .24, h * .12, 'rgba(0,0,0,' + (.34 * a.alpha).toFixed(3) + ')');
   // torso, hips, shoulders
-  S3.cap(hip, sh, rt, col); S3.cap(hipN, hipF, rt * .8, col); S3.cap(shF, shN, rt * .7, col);
+  S3.cap(hip, sh, rt, col); S3.cap(hipN, hipF, rl * 1.1, col); S3.cap(shF, shN, rl * 1.1, col);
   // far limbs (dim), near limbs
   S3.cap(hipF, kF, rl * 1.15, dim); S3.cap(kF, ftF, rl, dim); S3.cap(ftF, S3.add(ftF, S3.mul(fwd, .06 * h)), rl * .95, dim);
-  S3.cap(shF, elF, rl, dim); S3.cap(elF, haF, rl * .92, dim); S3.ball(haF, rl * 1.15, dim); S3.ball(kF, rl * 1.12, dim); S3.ball(elF, rl * 1.0, dim);
+  S3.cap(shF, elF, rl, dim); S3.cap(elF, haF, rl * .92, dim); S3.ball(haF, rl * 1.2, dim);
   S3.cap(hipN, kN, rl * 1.15, col); S3.cap(kN, ftN, rl, col); S3.cap(ftN, S3.add(ftN, S3.mul(fwd, .07 * h)), rl * 1.0, col);
-  S3.cap(shN, elN, rl, col); S3.cap(elN, haN, rl * .92, col); S3.ball(haN, rl * 1.2, col); S3.ball(kN, rl * 1.12, col); S3.ball(elN, rl, col);
-  S3.cap(sh, head, rl * 1.5, col);       // neck
+  S3.cap(shN, elN, rl, col); S3.cap(elN, haN, rl * .92, col); S3.ball(haN, rl * 1.25, col);
+  S3.cap(sh, head, rl * 1.2, col);       // neck
   S3.ball(head, r, col);
   // head frame
   const th = j.th, fH = S3.add(S3.mul(fwd, Math.cos(th)), S3.mul(Y, -Math.sin(th))), uH = S3.add(S3.mul(fwd, Math.sin(th)), S3.mul(Y, Math.cos(th)));
@@ -103,15 +103,19 @@ function drawFigure(a, t, speaking, env, ph0) {
     else mouth = [[mx - .24, my], [mx + .24, my]];
     const zf = sp[2] - r * .55;
     S3.push(zf, g => {
-      const R = r * sp[3], er = Math.max(2, R * .1);
+      const R = r * sp[3], er = Math.max(2.5, R * .115);
       g.fillStyle = '#16101f'; g.strokeStyle = '#16101f'; g.lineCap = 'round'; g.lineJoin = 'round';
       for (const e of eyes) { if (!vis(e.q)) continue; const s = S3.proj(e.q); g.beginPath(); g.ellipse(s[0], s[1], er, er * 1.25 * blink, 0, 0, 7); g.fill() }
       g.lineWidth = Math.max(2, R * .07);
       for (const b of brows) { const p0 = b[0], p1 = b[1]; if (!vis(p0) || !vis(p1)) continue; const s0 = S3.proj(p0), s1 = S3.proj(p1); g.beginPath(); g.moveTo(s0[0], s0[1]); g.lineTo(s1[0], s1[1]); g.stroke() }
       g.lineWidth = Math.max(2, R * .075);
-      if (open) { const c = surf(mx, my + .02); if (vis(c)) { const s = S3.proj(c); g.fillStyle = '#2a1626'; g.beginPath(); g.ellipse(s[0], s[1], R * .17, R * (open * 1.3), 0, 0, 7); g.fill() } }
+      if (open) { const c = surf(mx, my + .02); if (vis(c)) { const s = S3.proj(c); g.fillStyle = '#1c1624'; g.beginPath(); g.ellipse(s[0], s[1], R * .12, R * Math.min(.16, open * .9), 0, 0, 7); g.fill() } }
       else if (mouth.length) { g.beginPath(); let started = false; for (const m of mouth) { const q = surf(m[0], m[1]); if (!vis(q)) { started = false; continue } const s = S3.proj(q); if (!started) { g.moveTo(s[0], s[1]); started = true } else g.lineTo(s[0], s[1]) } g.stroke() }
     });
+    const ac = a.accent || '';
+    if (ac.includes('beard')) { const c1 = surf(.2, -.78, .03); S3.ball(c1, r * .26, '#e6e3ee'); S3.ball(S3.add(c1, S3.mul(uH, -r * .3)), r * .2, '#e6e3ee') }
+    if (ac.includes('cap')) { const top = S3.add(head, S3.mul(uH, r * .62)); S3.disc([top[0], top[1] - r * .02, top[2]], r * 1.02, r * 1.02, '#6e4630'); S3.ball(S3.add(top, S3.mul(uH, r * .12)), r * .62, '#8a5a3c') }
+    if (ac.includes('scarf')) S3.cap(S3.add(sh, S3.mul(Y, .012 * h)), S3.add(sh, S3.mul(fwd, .004 * h)), rl * 1.7, '#c4473f');
     if (a.accent === 'clip') S3.ball(surf(-.2, .72, -.2), r * .2, RED);
   }
   // seat under a sitting figure

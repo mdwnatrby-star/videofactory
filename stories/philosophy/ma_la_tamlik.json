@@ -17,12 +17,16 @@
  "cast": {
   "man": {
    "kind": "adult",
-   "voice_hz": 125
+   "voice_hz": 125,
+   "accent": "scarf",
+   "color": "#ffffff"
   },
   "elder": {
    "kind": "adult",
    "voice_hz": 100,
-   "color": "#cdbfa4"
+   "accent": "beard cap",
+   "color": "#f2efe6",
+   "scale": 0.95
   }
  },
  "phrases": [

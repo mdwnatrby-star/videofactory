@@ -66,7 +66,8 @@ const LIGHTS = { day: { amb: .46, col: [1, 1, 1], tint: [0, 0, 0, 0] }, warm: { 
 function lightAt(t) {
   let cur = 'day', prev = 'day', since = -9; for (const l of LIGHTAT) if (l.t <= t) { prev = cur; cur = l.v; since = l.t }
   const A = LIGHTS[prev] || LIGHTS.day, Bb = LIGHTS[cur] || LIGHTS.day, u = E.inOut((t - since) / 1.2);
-  return { amb: lerp(A.amb, Bb.amb, u), col: lerp3(A.col, Bb.col, u), tint: [0, 1, 2, 3].map(i => lerp(A.tint[i], Bb.tint[i], u)) };
+  const sf = c => c.map(v => 1 + (v - 1) * .4);  // keep figures near their own colour: strong coloured light made skin look pink or blue
+  return { amb: lerp(A.amb, Bb.amb, u), col: lerp3(sf(A.col), sf(Bb.col), u), tint: [0, 1, 2, 3].map(i => lerp(A.tint[i], Bb.tint[i], u) * (i === 3 ? .6 : 1)) };
 }
 function weatherAt(t) { let w = 'none', since = 0; for (const q of WEATHERAT) if (q.t <= t) { w = q.v; since = q.t } return { w, since } }
 // ---------- camera rig ----------
