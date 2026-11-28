@@ -140,9 +140,10 @@
     "subtext": "A passing elder speaks.",
     "action": "The elder walks in and points at the horizon.",
     "camera": {
-     "shot": "wide",
-     "move": "pull",
-     "focus": "elder"
+     "shot": "over_shoulder",
+     "move": "hold",
+     "focus": "elder",
+     "from": "man"
     }
    }
   },
@@ -169,9 +170,10 @@
     "subtext": "The one thing he owns.",
     "action": "The elder opens his hands.",
     "camera": {
-     "shot": "medium",
+     "shot": "over_shoulder",
      "move": "hold",
-     "focus": "elder"
+     "focus": "man",
+     "from": "elder"
     }
    }
   },

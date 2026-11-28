@@ -101,7 +101,8 @@ function cameraAt(t) {
   const bi = phraseIdx(t), ci = bi, cur = CAMS[ci]; let pose = camPose(ci, t, bi);
   const u = clamp((t - cur.start) / .7);
   if (u < 1) { const pc = CAMS[Math.max(0, bi - 1)];
-    if (pc && pc.spec !== cur.spec) { const pp = camPose(Math.max(0, bi - 1), t, Math.max(0, bi - 1)), e = E.inOut(u); pose = { P: lerp3(pp.P, pose.P, e), T: lerp3(pp.T, pose.T, e), fov: lerp(pp.fov, pose.fov, e) } } }
+    if (pc && pc.spec !== cur.spec && cur.spec.shot !== 'over_shoulder' && pc.spec.shot !== 'over_shoulder') {  // over-shoulder cuts are hard cuts: a blend would fly the camera through the bodies
+      const pp = camPose(Math.max(0, bi - 1), t, Math.max(0, bi - 1)), e = E.inOut(u); pose = { P: lerp3(pp.P, pose.P, e), T: lerp3(pp.T, pose.T, e), fov: lerp(pp.fov, pose.fov, e) } } }
   return pose;
 }
 // ---------- text overlays (shared look with the 2D style) ----------
