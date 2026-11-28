@@ -24,7 +24,7 @@
   "elder": {
    "kind": "adult",
    "voice_hz": 100,
-   "accent": "beard cap",
+   "accent": "cap",
    "color": "#f2efe6",
    "scale": 0.95
   }

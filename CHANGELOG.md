@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- stickman3d redesign (look): slim stick build (thin spine and limbs, no fleshy torso or hip blobs, no joint balls), clean off-white figures, softer coloured light so skin no longer turns pink or blue, smaller mouth, bigger eyes, accents beard, cap and scarf to tell characters apart.
+- stickman3d redesign (look): slim stick build (thin spine and limbs, no fleshy torso or hip blobs, no joint balls), clean off-white figures, softer coloured light so skin no longer turns pink or blue, smaller mouth, bigger eyes, accents cap and scarf, face turns toward camera with centred two-dot face and tiny mouth line, no hand balls to tell characters apart.
 - stickman3d audio: generated ambience per world (street, room, field, studio, void), rain bed, footsteps for walk/run, thud for fall, cloth rustle for hug, coin and door foley. No samples, deterministic. Placeholder voice only; not heard by a person.
 - New philosophical test story `stories/philosophy/ma_la_tamlik.json` (fiction, 36 s placeholder).
 - Fix: over-shoulder cuts are hard cuts (the 0.7 s camera blend flew through the bodies). Re-inspected frames: clean.

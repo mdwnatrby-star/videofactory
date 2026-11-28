@@ -73,34 +73,38 @@ function drawFigure(a, t, speaking, env, ph0) {
   S3.cap(hip, sh, rt, col); S3.cap(hipN, hipF, rl * 1.1, col); S3.cap(shF, shN, rl * 1.1, col);
   // far limbs (dim), near limbs
   S3.cap(hipF, kF, rl * 1.15, dim); S3.cap(kF, ftF, rl, dim); S3.cap(ftF, S3.add(ftF, S3.mul(fwd, .06 * h)), rl * .95, dim);
-  S3.cap(shF, elF, rl, dim); S3.cap(elF, haF, rl * .92, dim); S3.ball(haF, rl * 1.2, dim);
+  S3.cap(shF, elF, rl, dim); S3.cap(elF, haF, rl * .92, dim); 
   S3.cap(hipN, kN, rl * 1.15, col); S3.cap(kN, ftN, rl, col); S3.cap(ftN, S3.add(ftN, S3.mul(fwd, .07 * h)), rl * 1.0, col);
-  S3.cap(shN, elN, rl, col); S3.cap(elN, haN, rl * .92, col); S3.ball(haN, rl * 1.25, col);
+  S3.cap(shN, elN, rl, col); S3.cap(elN, haN, rl * .92, col); 
   S3.cap(sh, head, rl * 1.2, col);       // neck
   S3.ball(head, r, col);
   // head frame
-  const th = j.th, fH = S3.add(S3.mul(fwd, Math.cos(th)), S3.mul(Y, -Math.sin(th))), uH = S3.add(S3.mul(fwd, Math.sin(th)), S3.mul(Y, Math.cos(th)));
+  // the face turns toward the camera (60%) so eyes sit centred on the head and read as a clean two-dot face
+  const cd = S3.sub(S3.cam.P, head), cl = Math.hypot(cd[0], cd[2]) || 1, cH = [cd[0] / cl, 0, cd[2] / cl];
+  let fb = S3.add(S3.mul(fwd, .4), S3.mul(cH, .6)); const fl = Math.hypot(fb[0], fb[2]) || 1; fb = [fb[0] / fl, 0, fb[2] / fl];
+  const sideF = [-fb[2], 0, fb[0]], sgn = (sideF[0] * side[0] + sideF[2] * side[2]) >= 0 ? 1 : -1, sideH = S3.mul(sideF, sgn);
+  const th = j.th, fH = S3.add(S3.mul(fb, Math.cos(th)), S3.mul(Y, -Math.sin(th))), uH = S3.add(S3.mul(fb, Math.sin(th)), S3.mul(Y, Math.cos(th)));
   const sp = S3.proj(head);
   if (sp) {
-    const surf = (u, v, lift) => { const dz = Math.sqrt(Math.max(0, 1 - u * u - v * v)); return S3.add(head, S3.add(S3.add(S3.mul(fH, r * (dz + (lift || 0))), S3.mul(side, r * u)), S3.mul(uH, r * v))) };
+    const surf = (u, v, lift) => { const dz = Math.sqrt(Math.max(0, 1 - u * u - v * v)); return S3.add(head, S3.add(S3.add(S3.mul(fH, r * (dz + (lift || 0))), S3.mul(sideH, r * u)), S3.mul(uH, r * v))) };
     const vis = q => { const n = S3.norm(S3.sub(q, head)); return S3.dot(n, S3.norm(S3.sub(S3.cam.P, q))) > .12 };
     const blink = ((t + ph0 * .9) % 3.4) < .12 ? .15 : 1, gx = a.gaze === 'away' ? -.1 : a.gaze === 'toward' ? .1 : 0, gy = a.gaze === 'down' ? -.09 : a.gaze === 'up' ? .08 : 0;
-    const eyes = [[.36 + gx, .1 + gy], [-.3 + gx, .1 + gy]].map(e => ({ q: surf(e[0], e[1]), u: e[0], v: e[1] }));
+    const eyes = [[.34 + gx, .12 + gy], [-.34 + gx, .12 + gy]].map(e => ({ q: surf(e[0], e[1]), u: e[0], v: e[1] }));
     const mo = a.mood, brows = [];
-    if (['sad', 'worried', 'angry', 'shy', 'tired'].includes(mo)) for (const [k, inward] of [[.36, 1], [-.3, -1]]) {
+    if (['sad', 'worried', 'angry', 'shy', 'tired'].includes(mo)) for (const [k, inward] of [[.34, 1], [-.34, -1]]) {
       const tl = mo === 'angry' ? -inward * .16 : mo === 'worried' ? -inward * -.1 : mo === 'tired' ? .02 : inward * .09;
       brows.push([surf(k - .17, .36 - tl * .9), surf(k + .17, .36 + tl * .9)]);
     }
-    let mouth = [], open = 0; const my = -.42, mx = .1;
+    let mouth = [], open = 0; const my = -.38, mx = 0;
     const curve = (k, w) => { const m = []; for (let i = 0; i <= 8; i++) { const u = -1 + i / 4; m.push([mx + u * w, my + k * (1 - u * u)]) } return m };  // k<0 smile, k>0 frown
-    if (speaking) open = .05 + .2 * Math.min(1, env * 1.3);
+    if (speaking) open = .03 + .07 * Math.min(1, env * 1.3);
     else if (mo === 'angry') mouth = [[mx - .22, my - .04], [mx + .22, my + .05]];
     else if (mo === 'tired') mouth = [[mx - .18, my], [mx + .18, my]];
-    else if (mo === 'worried' || mo === 'shy') open = .08;
-    else if (mo === 'sad') mouth = curve(.11, .22);
-    else if (mo === 'happy') mouth = curve(-.15, .26);
-    else if (mo === 'relieved') mouth = curve(-.09, .2);
-    else mouth = [[mx - .24, my], [mx + .24, my]];
+    else if (mo === 'worried' || mo === 'shy') mouth = [[mx - .1, my + .02], [mx, my - .02], [mx + .1, my + .02]];
+    else if (mo === 'sad') mouth = curve(.07, .16);
+    else if (mo === 'happy') mouth = curve(-.1, .2);
+    else if (mo === 'relieved') mouth = curve(-.06, .16);
+    else mouth = [[mx - .14, my], [mx + .14, my]];
     const zf = sp[2] - r * .55;
     S3.push(zf, g => {
       const R = r * sp[3], er = Math.max(2.5, R * .115);
@@ -109,12 +113,11 @@ function drawFigure(a, t, speaking, env, ph0) {
       g.lineWidth = Math.max(2, R * .07);
       for (const b of brows) { const p0 = b[0], p1 = b[1]; if (!vis(p0) || !vis(p1)) continue; const s0 = S3.proj(p0), s1 = S3.proj(p1); g.beginPath(); g.moveTo(s0[0], s0[1]); g.lineTo(s1[0], s1[1]); g.stroke() }
       g.lineWidth = Math.max(2, R * .075);
-      if (open) { const c = surf(mx, my + .02); if (vis(c)) { const s = S3.proj(c); g.fillStyle = '#1c1624'; g.beginPath(); g.ellipse(s[0], s[1], R * .12, R * Math.min(.16, open * .9), 0, 0, 7); g.fill() } }
+      if (open) { const c = surf(mx, my + .02); if (vis(c)) { const s = S3.proj(c); g.fillStyle = '#1c1624'; g.beginPath(); g.ellipse(s[0], s[1], R * .09, R * Math.max(.025, open * .6), 0, 0, 7); g.fill() } }
       else if (mouth.length) { g.beginPath(); let started = false; for (const m of mouth) { const q = surf(m[0], m[1]); if (!vis(q)) { started = false; continue } const s = S3.proj(q); if (!started) { g.moveTo(s[0], s[1]); started = true } else g.lineTo(s[0], s[1]) } g.stroke() }
     });
     const ac = a.accent || '';
-    if (ac.includes('beard')) { const c1 = surf(.2, -.78, .03); S3.ball(c1, r * .26, '#e6e3ee'); S3.ball(S3.add(c1, S3.mul(uH, -r * .3)), r * .2, '#e6e3ee') }
-    if (ac.includes('cap')) { const top = S3.add(head, S3.mul(uH, r * .62)); S3.disc([top[0], top[1] - r * .02, top[2]], r * 1.02, r * 1.02, '#6e4630'); S3.ball(S3.add(top, S3.mul(uH, r * .12)), r * .62, '#8a5a3c') }
+    if (ac.includes('cap')) { const top = S3.add(head, S3.mul(uH, r * .68)); S3.disc([top[0], top[1], top[2]], r * 1.28, r * 1.28, '#6e4630'); S3.ball(S3.add(top, S3.mul(uH, r * .02)), r * .5, '#8a5a3c') }
     if (ac.includes('scarf')) S3.cap(S3.add(sh, S3.mul(Y, .012 * h)), S3.add(sh, S3.mul(fwd, .004 * h)), rl * 1.7, '#c4473f');
     if (a.accent === 'clip') S3.ball(surf(-.2, .72, -.2), r * .2, RED);
   }
