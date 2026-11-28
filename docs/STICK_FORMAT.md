@@ -23,3 +23,4 @@ End card: in the last beat set `big` and hide the actors with `{"id":"x","show":
 - Story `progress_bar: true`: thin red progress bar at the top.
 - Built in: slow camera push-in over the video, small shake and dust when a prop lands, soft shadows, vignette, blinking, eyebrows by mood, breathing and speech nods.
 - 60 to 90 s example: stories/demo_stick_story_60s.json (original story, 35 lines).
+- v0.3: `captions: "karaoke"` (estimated word timing), `loop: true` (tail cross-fade), `vf.py draft` for rule-based first drafts, progress bar also in infographic/news.

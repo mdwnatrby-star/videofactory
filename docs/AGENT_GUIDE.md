@@ -44,6 +44,12 @@ python3 vf.py render --story stories/<name>.json --style stick --voice voice.wav
 - Lint warnings are craft advice, not errors: hook length (first line under 55 characters), a visual change every 1 to 2 lines, no run of 3 lines without change, red highlight words (`hl`), zoom hits (`punch`), and an end card (`big`) with a question or call to action. Fix them before delivering.
 - Retention craft used by the stick style: a hook in the first line, a change on almost every line, zoom hits on key lines, red key words, a thin progress bar (`progress_bar: true`), an end card that asks the viewer something. Nothing here guarantees views; it only removes common retention leaks.
 
+## 3c. From plain text to a draft story, captions, loops
+- `python3 vf.py draft --text brief.txt --out stories/x.json --template dialogue|listicle|before_after --cta "ابدأ بواحدة"` writes a stick story from plain lines (rule based, not AI): `Name: line` sets a speaker, `1. line` makes a numbered board in the listicle template, `قبل:` and `بعد:` set sad/happy in before_after. It picks props, moods, red words and zoom hits by keyword and ends with a question card. Treat it as a first draft: read it, run lint, edit the beats. Examples: stories/example_brief_listicle.txt.
+- `"captions": "karaoke"` lights each word as it is spoken. Word times are estimated from the phrase's speech span and word lengths, not aligned to phonemes; with a real voice it is close, but check a few lines.
+- `"loop": true` cross-fades the last 0.7 s into the first frame so the video loops without a visible cut.
+- `"progress_bar": true` works in stick and infographic/news (not tested in documentary).
+
 ## 4. QA gates
 Automated (in `_qa.json`, all must hold):
 - `automated_pass: true`
