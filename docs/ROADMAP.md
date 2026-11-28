@@ -5,7 +5,7 @@ Goal: professional 60 to 90 s vertical videos (viral-style formats and emotional
 ## Style status
 | Style | Status |
 |---|---|
-| stick | Main style. Karaoke captions, loop, punch zooms, progress bar, 18 poses+, 30 props, visual director layer (camera, gaze, attached props), audit. |
+| stick | Main style. Karaoke captions, loop, punch zooms, progress bar, 28 poses, 27 props, visual director layer (camera, gaze, attached props), audit. |
 | documentary | Works (WebGL, slow). Missing: punch, lint hooks, transitions parity, progress bar untested. |
 | infographic | Works. Progress bar only; missing punch and transitions parity. |
 | news | Starter (about 40 lines). |
