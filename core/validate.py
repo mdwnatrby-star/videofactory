@@ -47,5 +47,6 @@ def check(story, style):
             for p in bt.get("props", []):
                 if p.get("type") not in PROPS: e.append(f"beats[{i}] unknown prop type '{p.get('type')}'; use {sorted(PROPS)}")
                 if p.get("enter") and p["enter"] not in ENTER: e.append(f"beats[{i}] unknown enter '{p['enter']}'")
+            if bt.get("punch") not in (None, True, False): e.append(f"beats[{i}].punch must be true or false")
             if bt.get("hl") and bt["hl"] not in ph[i]: e.append(f"beats[{i}].hl '{bt['hl']}' is not a substring of phrase {i}")
     return e

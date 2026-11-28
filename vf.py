@@ -10,8 +10,10 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 from audio import timing, placeholder, mix
 from qa import qa as QA
-from core import validate as VAL
+from core import validate as VAL, lint as LINT
 STYLES = ["documentary", "infographic", "news", "stick"]
+# export presets: final size, video crf/bitrate cap, loudness target (LUFS). Rendering is always 720x1280; larger sizes are upscaled with lanczos (honest: no extra detail).
+PLATFORMS = {"generic": dict(size=None, crf=24, maxrate="4M", lufs=-16), "tiktok": dict(size="1080x1920", crf=20, maxrate="9M", lufs=-14), "reels": dict(size="1080x1920", crf=20, maxrate="9M", lufs=-14), "shorts": dict(size="1080x1920", crf=20, maxrate="9M", lufs=-14)}
 
 def sh(cmd, **k): return subprocess.run(cmd, check=True, **k)
 
@@ -54,16 +56,20 @@ def render_frames(work, frames, fps, dur, jobs, rng):
 def main():
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd")
     sub.add_parser("doctor")
+    lt = sub.add_parser("lint"); lt.add_argument("--story", required=True); lt.add_argument("--style", choices=STYLES, required=True); lt.add_argument("--platform", choices=list(PLATFORMS), default="tiktok")
     vv = sub.add_parser("validate"); vv.add_argument("--story", required=True); vv.add_argument("--style", choices=STYLES, required=True)
     r = sub.add_parser("render"); r.add_argument("--story", required=True); r.add_argument("--style", choices=STYLES, required=True)
     r.add_argument("--voice"); r.add_argument("--placeholder-voice", action="store_true"); r.add_argument("--out", required=True)
     r.add_argument("--fps", type=int, default=24); r.add_argument("--frames"); r.add_argument("--jobs", type=int, default=2)
-    r.add_argument("--crf", type=int, default=24); r.add_argument("--resume", action="store_true", help="keep existing frames and render only missing ones (use after an interrupted run)")
+    r.add_argument("--platform", choices=list(PLATFORMS), default="generic", help="export preset (size, quality, loudness)"); r.add_argument("--music", help="optional music WAV/MP3, looped and ducked under the voice (you must have the rights)")
+    r.add_argument("--crf", type=int, default=None); r.add_argument("--resume", action="store_true", help="keep existing frames and render only missing ones (use after an interrupted run)")
     a = ap.parse_args()
     if a.cmd == "doctor": return doctor()
     if a.cmd == "validate":
         errs = VAL.check(json.load(open(a.story)), a.style)
         print("OK" if not errs else "\n".join("ERROR: " + e for e in errs)); return 1 if errs else 0
+    if a.cmd == "lint":
+        ws = LINT.check(json.load(open(a.story)), a.style, a.platform); print("\n".join("WARN: " + x for x in ws) or "lint clean"); return 0
     if a.cmd != "render": ap.print_help(); return 1
     out = os.path.abspath(a.out); work = out + "/work"; frames = work + "/frames"
     if not a.resume: shutil.rmtree(work, ignore_errors=True)
@@ -72,6 +78,8 @@ def main():
     story = json.load(open(a.story)); name = story.get("name", "video")
     errs = VAL.check(story, a.style)
     if errs: raise SystemExit("story invalid:\n" + "\n".join("  " + e for e in errs))
+    PF = PLATFORMS[a.platform]; lint_w = LINT.check(story, a.style, a.platform)
+    for x in lint_w: print("WARN:", x)
     # resolve asset paths to absolute file URLs
     for k, v in (story.get("assets") or {}).items():
         p = v if os.path.isabs(v) else os.path.join(ROOT, v) if os.path.exists(os.path.join(ROOT, v)) else os.path.join(os.path.dirname(os.path.abspath(a.story)), v)
@@ -98,14 +106,14 @@ def main():
     st = copy.deepcopy(story)
     for i, sc in enumerate(st["scenes"]): sc["t0"] = 0 if i == 0 else t["pt"][sc["from"]]
     for i, sc in enumerate(st["scenes"]): sc["t1"] = st["scenes"][i + 1]["t0"] if i + 1 < len(st["scenes"]) else t["dur"]; sc["d"] = sc["t1"] - sc["t0"]
-    final = f"{work}/audio_final.wav"; mix.build(st, t, vnorm, a.style, final, work)
+    final = f"{work}/audio_final.wav"; mix.build(st, t, vnorm, a.style, final, work, music=a.music, lufs=PF['lufs'])
     mp4 = f"{out}/{name}_{a.style}.mp4"
-    sh(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(a.fps), "-i", f"{frames}/%05d.jpg", "-i", final, "-c:v", "libx264", "-preset", "medium", "-crf", str(a.crf), "-maxrate", "4M", "-bufsize", "8M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-shortest", mp4])
+    sh(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(a.fps), "-i", f"{frames}/%05d.jpg", "-i", final] + (["-vf", "scale=" + PF["size"].replace("x", ":") + ":flags=lanczos"] if PF["size"] else []) + ["-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-crf", str(a.crf or PF["crf"]), "-maxrate", PF["maxrate"], "-bufsize", str(int(PF["maxrate"][:-1]) * 2) + "M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-shortest", mp4])
     if rng:
         print("partial render (preview), skipping QA:", mp4); return 0
-    rep = QA.run(mp4, vnorm, frames, a.fps, f"{out}/{name}_{a.style}_qa.json", a.style)
+    rep = QA.run(mp4, vnorm, frames, a.fps, f"{out}/{name}_{a.style}_qa.json", a.style, story["phrases"], t["pt"], t["dur"], PF["lufs"], a.platform, lint_w)
     QA.contact_sheet(mp4, f"{out}/{name}_{a.style}_contact.png", t["dur"])
-    print(json.dumps({k: rep[k] for k in ("loudness_LUFS", "true_peak_dBFS", "voice_lag_ms", "freeze_segments", "black_segments", "automated_pass")}))
+    print(json.dumps({k: rep[k] for k in ("loudness_LUFS", "true_peak_dBFS", "voice_lag_ms", "freeze_segments", "black_segments", "max_chars_per_sec", "automated_pass")}))
     print("wrote", mp4)
     return 0
 
