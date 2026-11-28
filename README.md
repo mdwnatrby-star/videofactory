@@ -70,3 +70,6 @@ Add the type to every style (`PREP`/`SHOT` in documentary, `SCN` in infographic,
 - The documentary council backdrop has a slight green cast in the windows (property of the image). The tint is reduced but not removed.
 - No GPU, so documentary is slow. Resolution is fixed at 720x1280 in the code (W, H in `core/common.js` plus `#c` size in `vf.py`).
 - See `docs/NOT_TRANSFERABLE.md` for what is not included (voice and image generation).
+
+## v0.2: short vertical videos (60 to 90 s)
+`./run.sh stories/demo_stick_story_60s.json stick my_voice.wav` with `PLATFORM=tiktok` for a 1080x1920 export at -14 LUFS, `python3 vf.py lint ...` for retention advice, `MUSIC=bed.wav` for an optional music bed. See docs/AGENT_GUIDE.md section 3b.

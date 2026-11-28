@@ -33,10 +33,22 @@ Outputs in the out dir: `<name>_<style>.mp4`, `<name>_<style>_contact.png` (fram
 Long jobs: if the command times out (each call under about 110 s on slow machines), run the same command again with `--resume`; it renders only missing frames.
 Shortcut: `./run.sh stories/<name>.json stick voice.wav`.
 
+## 3b. Short-video (TikTok, Reels, Shorts) mode
+Target 60 to 90 seconds, vertical. Use the export preset and the lint:
+```
+python3 vf.py lint --story stories/<name>.json --style stick --platform tiktok
+python3 vf.py render --story stories/<name>.json --style stick --voice voice.wav --platform tiktok --out build/<name>
+```
+- `--platform tiktok|reels|shorts` exports 1080x1920 (upscaled from the 720x1280 render), high quality H.264, loudness target -14 LUFS (gate: within 2 LU), and the QA fails if the measured length is outside 60 to 90 s.
+- `--music bed.wav` adds an optional music bed (you must hold the rights; none is shipped). It is looped, kept low, ducked under the voice, faded in and out.
+- Lint warnings are craft advice, not errors: hook length (first line under 55 characters), a visual change every 1 to 2 lines, no run of 3 lines without change, red highlight words (`hl`), zoom hits (`punch`), and an end card (`big`) with a question or call to action. Fix them before delivering.
+- Retention craft used by the stick style: a hook in the first line, a change on almost every line, zoom hits on key lines, red key words, a thin progress bar (`progress_bar: true`), an end card that asks the viewer something. Nothing here guarantees views; it only removes common retention leaks.
+
 ## 4. QA gates
 Automated (in `_qa.json`, all must hold):
 - `automated_pass: true`
-- `loudness_LUFS` between -18 and -13
+- `loudness_LUFS` within the target (generic -16 +/-1.5, platform presets -14 +/-2)
+- `max_chars_per_sec` at most 21 (`fast_subtitles` empty), `duration_in_60_90` true for platform presets
 - `black_segments: 0`, `freeze_segments: 0` (for stick, a hold of 4 s or more counts as frozen)
 - `voice_lag_ms` near 0
 Automated checks do NOT prove the video looks or sounds right. Also do these review steps; they are the agent's job, not the tool's:
