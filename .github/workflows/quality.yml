@@ -34,6 +34,10 @@ jobs:
         run: |
           python vf.py validate --story stories/demos/network_paths_3d.json --style auto
           python vf.py lint --story stories/demos/network_paths_3d.json --style auto --platform generic
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
       - name: Render spatial3d preview (placeholder voice)
         run: |
           python vf.py doctor
