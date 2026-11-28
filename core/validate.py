@@ -1,7 +1,7 @@
 """Story validation. Returns a list of human-readable errors (empty list = OK). Used by `vf.py validate` and before every render."""
 import json
 SCENE_FIELDS = {
- "hook": ["title"], "hub": ["title", "center"], "input": ["query"], "steps": ["steps"], "cards": ["title", "items"], "timeline": ["labels", "from_val", "to_val"], "cta": ["question", "button"]}
+ "hook": ["title"], "hub": ["title", "center"], "input": ["query"], "steps": ["steps"], "cards": ["title", "items"], "timeline": ["labels", "from_val", "to_val"], "cta": ["question", "button"], "spatial3d": ["world"]}
 ICONS = {"passport", "id", "med", "contract", "mic", "check", "shield", "doc", "lock"}
 PROPS = {"desk", "calendar", "clock", "stack", "heart", "frame", "jar", "sun", "scale", "laptop", "spotlight", "door", "board", "chairs", "phone", "bulb", "arrow", "coin", "warning", "cross", "tick", "trophy", "bubbles", "text", "bread", "envelope", "tie", "bag"}
 POSES = ["stand","walk","sit","wave","point","hold","offer","slump","kneel","hands_up","hug","reach","shrug","hold_hand","hand_up","think","facepalm","cross_arms","run","cheer","withdraw","hesitate","protect","open_hands","lean_in","listen","turn_away","reach_back"]
@@ -10,6 +10,13 @@ GAZES = {"forward", "away", "toward", "down", "up"}
 SHOTS = {"wide", "medium", "close", "detail"}
 CAMERA_MOVES = {"hold", "push", "pull"}
 ENTER = {"drop", "pop", "fade", "slide", "none"}
+SPATIAL_WORLDS = {"space", "studio", "city", "room", "forest", "gallery", "abstract", "void"}
+SPATIAL_SHAPES = {"cube", "sphere", "cylinder", "cone", "torus", "plane", "pyramid"}
+SPATIAL_MOTIONS = {"spin", "spin_x", "float", "pulse", "orbit"}
+CAMERA_MOTIONS = {"static", "orbit", "dolly_in", "dolly_out", "crane"}
+
+def _valid_vec3(value):
+    return isinstance(value, list) and len(value) == 3 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value)
 def check(story, style):
     e = []
     ph = story.get("phrases")
@@ -29,6 +36,12 @@ def check(story, style):
             if s.get("type") != "stick": e.append(f"scenes[{i}].type must be 'stick' for the stick style")
             continue
         t = s.get("type")
+        if style == "spatial3d" and t != "spatial3d":
+            e.append(f"scenes[{i}].type must be 'spatial3d' for the spatial3d style")
+            continue
+        if t == "spatial3d" and style != "spatial3d":
+            e.append(f"scenes[{i}].type 'spatial3d' requires style 'spatial3d'")
+            continue
         if t not in SCENE_FIELDS: e.append(f"scenes[{i}].type '{t}' unknown; use one of {sorted(SCENE_FIELDS)}"); continue
         for k in SCENE_FIELDS[t]:
             if not s.get(k): e.append(f"scenes[{i}] ({t}) missing '{k}'")
@@ -37,6 +50,37 @@ def check(story, style):
         if t == "steps" and not 2 <= len(s.get("steps", [])) <= 5: e.append(f"scenes[{i}].steps needs 2 to 5 items")
         if t == "cards" and not 1 <= len(s.get("items", [])) <= 4: e.append(f"scenes[{i}].items needs 1 to 4 items")
         if t == "timeline" and not 2 <= len(s.get("labels", [])) <= 6: e.append(f"scenes[{i}].labels needs 2 to 6 items")
+        if t == "spatial3d":
+            world = s.get("world")
+            if world not in SPATIAL_WORLDS: e.append(f"scenes[{i}] unknown world '{world}'; use {sorted(SPATIAL_WORLDS)}")
+            objects = s.get("objects") or []
+            if not isinstance(objects, list):
+                e.append(f"scenes[{i}].objects must be a list")
+            else:
+                if len(objects) > 120: e.append(f"scenes[{i}].objects exceeds the 120 objects per shot safety limit")
+                seen_ids = set()
+                for j, obj in enumerate(objects[:120]):
+                    if not isinstance(obj, dict):
+                        e.append(f"scenes[{i}].objects[{j}] must be an object"); continue
+                    shape = obj.get("shape", "cube")
+                    if shape not in SPATIAL_SHAPES: e.append(f"scenes[{i}].objects[{j}] unknown shape '{shape}'; use {sorted(SPATIAL_SHAPES)}")
+                    for axis in ("position", "scale", "rotation"):
+                        if obj.get(axis) is not None and not _valid_vec3(obj[axis]): e.append(f"scenes[{i}].objects[{j}].{axis} must contain 3 numbers")
+                    if obj.get("scale") and _valid_vec3(obj["scale"]) and any(v == 0 for v in obj["scale"]): e.append(f"scenes[{i}].objects[{j}].scale values must be non-zero")
+                    if obj.get("motion") and obj["motion"] not in SPATIAL_MOTIONS: e.append(f"scenes[{i}].objects[{j}] unknown motion '{obj['motion']}'")
+                    color = obj.get("color")
+                    if color and (not isinstance(color, str) or len(color) != 7 or not color.startswith("#")): e.append(f"scenes[{i}].objects[{j}].color must be #RRGGBB")
+                    oid = obj.get("id")
+                    if oid and oid in seen_ids: e.append(f"scenes[{i}].objects has duplicate id '{oid}'")
+                    if oid: seen_ids.add(oid)
+            camera = s.get("camera") or {}
+            if not isinstance(camera, dict): e.append(f"scenes[{i}].camera must be an object")
+            else:
+                for axis in ("position", "target"):
+                    if camera.get(axis) is not None and not _valid_vec3(camera[axis]): e.append(f"scenes[{i}].camera.{axis} must contain 3 numbers")
+                if camera.get("fov") is not None and (not isinstance(camera["fov"], (int, float)) or isinstance(camera["fov"], bool) or not 24 <= camera["fov"] <= 90):
+                    e.append(f"scenes[{i}].camera.fov must be between 24 and 90")
+                if camera.get("motion") and camera["motion"] not in CAMERA_MOTIONS: e.append(f"scenes[{i}].camera.motion must be one of {sorted(CAMERA_MOTIONS)}")
     if style == "stick":
         b = story.get("beats"); cast = story.get("cast") or {}
         if not isinstance(b, list) or len(b) != len(ph): return e + ["beats must be a list with exactly one entry (object or null) per phrase"]

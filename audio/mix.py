@@ -71,6 +71,16 @@ def build(story, timing, voice_norm, style, out_wav, tmp, music=None, lufs=-16):
             for k in range(len(items)): place(bed, pop(380 + 60 * k), cue_times(sc, [k / max(1, len(items)) * .85])[0], .6)
             place(bed, pop(300), sc["t0"] + .1, .8)
         gain = .7
+    elif style == "spatial3d":
+        pad = (np.sin(2 * np.pi * 55 * tt) * .18 + np.sin(2 * np.pi * 82.4 * tt) * .12) * (.65 + .35 * np.sin(2 * np.pi * .07 * tt))
+        bed = pad + filt(noise(N), 'band', [180, 700]) * .035
+        for i, c in enumerate(cuts):
+            if i: place(bed, whoosh(.8, True), c - .35, .28)
+        for sc in story["scenes"]:
+            for i, obj in enumerate(sc.get("objects") or []):
+                if obj.get("motion") in ("pulse", "orbit", "spin"):
+                    place(bed, chime([392, 494, 587, 659][i % 4], .7), sc["t0"] + .25 + i * .12, .13)
+        gain = .42
     elif style == "stick":
         bed = filt(noise(N), 'band', [60, 400]) * .05
         place(bed, boom(.5, 60), 0, .0)

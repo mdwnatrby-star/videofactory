@@ -11,7 +11,9 @@ sys.path.insert(0, ROOT)
 from audio import timing, placeholder, mix
 from qa import qa as QA
 from core import validate as VAL, lint as LINT, autostage as AUTO, visual_audit as VISUAL_AUDIT
-STYLES = ["documentary", "infographic", "news", "stick"]
+from core.director import resolve_style
+STYLES = ["documentary", "infographic", "news", "stick", "spatial3d"]
+STYLE_CHOICES = STYLES + ["auto"]
 # export presets: final size, video crf/bitrate cap, loudness target (LUFS). Rendering is always 720x1280; larger sizes are upscaled with lanczos (honest: no extra detail).
 PLATFORMS = {"generic": dict(size=None, crf=24, maxrate="4M", lufs=-16), "tiktok": dict(size="1080x1920", crf=20, maxrate="9M", lufs=-14), "reels": dict(size="1080x1920", crf=20, maxrate="9M", lufs=-14), "shorts": dict(size="1080x1920", crf=20, maxrate="9M", lufs=-14)}
 
@@ -57,7 +59,7 @@ def main():
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd")
     sub.add_parser("doctor")
     va = sub.add_parser("visual-audit", help="audit visual-direction structure; does not judge emotional meaning"); va.add_argument("--story", required=True)
-    lt = sub.add_parser("lint"); lt.add_argument("--story", required=True); lt.add_argument("--style", choices=STYLES, required=True); lt.add_argument("--platform", choices=list(PLATFORMS), default="tiktok")
+    lt = sub.add_parser("lint"); lt.add_argument("--story", required=True); lt.add_argument("--style", choices=STYLE_CHOICES, required=True); lt.add_argument("--platform", choices=list(PLATFORMS), default="tiktok")
     dr = sub.add_parser("draft", help="draft a stick story JSON from plain text lines (rule based starting point)"); dr.add_argument("--text", required=True); dr.add_argument("--out", required=True); dr.add_argument("--template", choices=["dialogue", "listicle", "before_after"], default="dialogue"); dr.add_argument("--cta", help="red second line on the end card"); dr.add_argument("--name", default="draft_story")
     vv = sub.add_parser("validate"); vv.add_argument("--story", required=True); vv.add_argument("--style", choices=STYLES, required=True)
     r = sub.add_parser("render"); r.add_argument("--story", required=True); r.add_argument("--style", choices=STYLES, required=True)
@@ -72,22 +74,34 @@ def main():
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 1 if report["issues"] else 0
     if a.cmd == "validate":
-        errs = VAL.check(json.load(open(a.story)), a.style)
+        story = json.load(open(a.story, encoding="utf-8"))
+        try: selected_style = resolve_style(story, a.style)
+        except ValueError as ex: raise SystemExit(str(ex))
+        errs = VAL.check(story, selected_style)
+        print("visual language:", selected_style)
         print("OK" if not errs else "\n".join("ERROR: " + e for e in errs)); return 1 if errs else 0
     if a.cmd == "draft":
         st = AUTO.draft(open(a.text, encoding="utf-8").read(), a.template, a.cta, a.name); json.dump(st, open(a.out, "w"), ensure_ascii=False, indent=1)
         errs = VAL.check(st, "stick"); print("wrote", a.out, "| validate:", "OK" if not errs else errs); return 1 if errs else 0
     if a.cmd == "lint":
-        ws = LINT.check(json.load(open(a.story)), a.style, a.platform); print("\n".join("WARN: " + x for x in ws) or "lint clean"); return 0
+        story = json.load(open(a.story, encoding="utf-8"))
+        try: selected_style = resolve_style(story, a.style)
+        except ValueError as ex: raise SystemExit(str(ex))
+        ws = LINT.check(story, selected_style, a.platform)
+        print("visual language:", selected_style)
+        print("\n".join("WARN: " + x for x in ws) or "lint clean"); return 0
     if a.cmd != "render": ap.print_help(); return 1
     out = os.path.abspath(a.out); work = out + "/work"; frames = work + "/frames"
     if not a.resume: shutil.rmtree(work, ignore_errors=True)
     os.makedirs(frames, exist_ok=True)
     if a.resume: os.environ["VF_RESUME"] = "1"
-    story = json.load(open(a.story)); name = story.get("name", "video")
-    errs = VAL.check(story, a.style)
+    story = json.load(open(a.story, encoding="utf-8")); name = story.get("name", "video")
+    try: selected_style = resolve_style(story, a.style)
+    except ValueError as ex: raise SystemExit(str(ex))
+    errs = VAL.check(story, selected_style)
     if errs: raise SystemExit("story invalid:\n" + "\n".join("  " + e for e in errs))
-    PF = PLATFORMS[a.platform]; lint_w = LINT.check(story, a.style, a.platform)
+    PF = PLATFORMS[a.platform]; lint_w = LINT.check(story, selected_style, a.platform)
+    print("visual language:", selected_style)
     for x in lint_w: print("WARN:", x)
     # resolve asset paths to absolute file URLs
     for k, v in (story.get("assets") or {}).items():
@@ -110,20 +124,20 @@ def main():
     timing.write_js(t, f"{work}/timing.js")
     open(f"{work}/story.js", "w").write("window.STORY=" + json.dumps(story, ensure_ascii=False) + ";")
     print(f"voice {t['dur']}s, phrase timing: {t['method']}")
-    page_html(work, story, a.style)
+    page_html(work, story, selected_style)
     rng = tuple(int(x) for x in a.frames.split(":")) if a.frames else None
     t0 = time.time(); n = render_frames(work, frames, a.fps, t["dur"], a.jobs, rng); print(f"rendered {n} frames in {time.time()-t0:.0f}s")
     # scene times for the audio cues
     st = copy.deepcopy(story)
     for i, sc in enumerate(st["scenes"]): sc["t0"] = 0 if i == 0 else t["pt"][sc["from"]]
     for i, sc in enumerate(st["scenes"]): sc["t1"] = st["scenes"][i + 1]["t0"] if i + 1 < len(st["scenes"]) else t["dur"]; sc["d"] = sc["t1"] - sc["t0"]
-    final = f"{work}/audio_final.wav"; mix.build(st, t, vnorm, a.style, final, work, music=a.music, lufs=PF['lufs'])
-    mp4 = f"{out}/{name}_{a.style}.mp4"
+    final = f"{work}/audio_final.wav"; mix.build(st, t, vnorm, selected_style, final, work, music=a.music, lufs=PF['lufs'])
+    mp4 = f"{out}/{name}_{selected_style}.mp4"
     sh(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(a.fps), "-i", f"{frames}/%05d.jpg", "-i", final] + (["-vf", "scale=" + PF["size"].replace("x", ":") + ":flags=lanczos"] if PF["size"] else []) + ["-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-crf", str(a.crf or PF["crf"]), "-maxrate", PF["maxrate"], "-bufsize", str(int(PF["maxrate"][:-1]) * 2) + "M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-shortest", mp4])
     if rng:
         print("partial render (preview), skipping QA:", mp4); return 0
-    rep = QA.run(mp4, vnorm, frames, a.fps, f"{out}/{name}_{a.style}_qa.json", a.style, story["phrases"], t["pt"], t["dur"], PF["lufs"], a.platform, lint_w)
-    QA.contact_sheet(mp4, f"{out}/{name}_{a.style}_contact.png", t["dur"])
+    rep = QA.run(mp4, vnorm, frames, a.fps, f"{out}/{name}_{selected_style}_qa.json", selected_style, story["phrases"], t["pt"], t["dur"], PF["lufs"], a.platform, lint_w)
+    QA.contact_sheet(mp4, f"{out}/{name}_{selected_style}_contact.png", t["dur"])
     print(json.dumps({k: rep[k] for k in ("loudness_LUFS", "true_peak_dBFS", "voice_lag_ms", "freeze_segments", "black_segments", "max_chars_per_sec", "automated_pass")}))
     print("wrote", mp4)
     return 0
