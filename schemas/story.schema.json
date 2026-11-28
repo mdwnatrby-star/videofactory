@@ -5,6 +5,7 @@
  "required": ["name", "phrases", "scenes"],
  "properties": {
   "name": {"type": "string", "pattern": "^[a-z0-9_]+$", "description": "file-safe id, used in output file names"},
+  "progress_bar": {"type": "boolean", "description": "stick style: thin red progress bar at the top"},
   "lang": {"type": "string", "default": "ar"},
   "meta": {"type": "object"},
   "phrases": {"type": "array", "minItems": 1, "maxItems": 60, "items": {"type": "string", "minLength": 1, "maxLength": 90}, "description": "One subtitle line each, in spoken order. The voice WAV must speak them in this order."},
@@ -26,6 +27,7 @@
      "x": {"type": "number", "minimum": 0, "maximum": 1}, "y": {"type": "number"}, "n": {"type": "integer"}, "text": {"type": "string"}, "frac": {"type": "number"},
      "enter": {"enum": ["drop", "pop", "fade", "slide", "none"]}, "delay": {"type": "number"}, "id": {"type": "string"}}}},
    "label": {"type": ["object", "null"], "properties": {"text": {"type": "string"}, "at": {"type": "string", "description": "cast id or prop id to float above"}, "x": {"type": "number"}, "color": {"enum": ["red", "white"]}}},
+   "punch": {"type": "boolean", "description": "zoom hit when the line starts; on by default for beats with hl, set false to disable"},
    "clear": {"type": "boolean", "description": "remove all current props at this beat"},
    "fade": {"type": "boolean", "description": "brief fade cut at this beat"},
    "big": {"type": "array", "description": "centered end-card lines", "items": {"type": "object", "properties": {"text": {"type": "string"}, "color": {"enum": ["red", "white"]}, "size": {"type": "number"}}}}

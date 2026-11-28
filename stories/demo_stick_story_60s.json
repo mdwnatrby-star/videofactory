@@ -1,0 +1,620 @@
+{
+ "name": "demo_stick_story_60s",
+ "lang": "ar",
+ "meta": {
+  "title": "قصة تجريبية أصلية: قاعدة الدقيقتين"
+ },
+ "progress_bar": true,
+ "cast": {
+  "nour": {
+   "kind": "adult",
+   "scale": 0.95,
+   "accent": "clip",
+   "voice_hz": 190
+  },
+  "salem": {
+   "kind": "adult",
+   "voice_hz": 115
+  }
+ },
+ "phrases": [
+  "رسالة واحدة غيّرت أسبوع سالم كله؟",
+  "كل شيء بدأ بكلمة واحدة: لاحقاً",
+  "وصلته رسالة من صديق قديم",
+  "قال لنفسه: سأردّ عليها مساءً",
+  "جاء المساء وكان متعباً",
+  "فقال: غداً أفضل",
+  "ومرّ يوم",
+  "ثم يومان",
+  "ثم ثلاثة",
+  "والرسالة تكبر في رأسه",
+  "ولم يكن يعلم أن الصمت أثقل من الرد",
+  "كل يوم تأخير يزيدها ثقلاً",
+  "حتى صارت كأنها جبل",
+  "صار يفتح الهاتف ثم يغلقه بسرعة",
+  "فصار يتجنّب الهاتف نفسه",
+  "وهنا دخلت نور",
+  "سالم، ما بك؟",
+  "لا شيء، رسالة لم أردّ عليها",
+  "منذ متى؟",
+  "والغريب أن الرد كان سيأخذ دقيقة واحدة",
+  "منذ أسبوع",
+  "اسمع قاعدة الدقيقتين",
+  "أي شيء يأخذ دقيقتين، افعله الآن",
+  "اكتب أول جملة فقط",
+  "لا تفكّر في الصياغة",
+  "فكتب: مرحباً، آسف على التأخر",
+  "وضغط إرسال",
+  "وانطفأ الجبل كله",
+  "ردّ صديقه بعد دقيقة",
+  "وقال: كنت أفكّر فيك",
+  "ثلاثة أيام من القلق مقابل دقيقة من الشجاعة",
+  "التأجيل لم يحمِ سالم من شيء",
+  "هو فقط جعل الأمر أثقل",
+  "جرّب القاعدة اليوم، مع رسالة واحدة",
+  "كم رسالة تنتظر ردّك الآن؟"
+ ],
+ "scenes": [
+  {
+   "type": "stick",
+   "from": 0
+  }
+ ],
+ "beats": [
+  {
+   "actors": [
+    {
+     "id": "salem",
+     "x": 0.38,
+     "dir": -1,
+     "pose": "sit",
+     "mood": "sad"
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "x": 0.2,
+     "enter": "fade"
+    }
+   ],
+   "label": {
+    "text": "الأحد",
+    "x": 0.5
+   },
+   "punch": true
+  },
+  {
+   "hl": "لاحقاً",
+   "actors": [
+    {
+     "id": "salem",
+     "mood": "neutral"
+    }
+   ],
+   "label": {
+    "text": "لاحقاً",
+    "at": "salem",
+    "color": "red"
+   }
+  },
+  {
+   "props": [
+    {
+     "type": "board",
+     "x": 0.72,
+     "text": "رسالة جديدة",
+     "w": 330,
+     "h": 90,
+     "enter": "slide"
+    }
+   ],
+   "label": null
+  },
+  {
+   "actors": [
+    {
+     "id": "salem",
+     "pose": "sit",
+     "mood": "happy"
+    }
+   ]
+  },
+  {
+   "clear": true,
+   "actors": [
+    {
+     "id": "salem",
+     "pose": "slump",
+     "mood": "sad"
+    }
+   ],
+   "props": [
+    {
+     "type": "clock",
+     "x": 0.72,
+     "frac": 0.8,
+     "enter": "pop"
+    }
+   ]
+  },
+  {
+   "hl": "غداً",
+   "actors": [
+    {
+     "id": "salem",
+     "pose": "shrug"
+    }
+   ],
+   "props": [
+    {
+     "type": "calendar",
+     "x": 0.6,
+     "text": "غدا"
+    }
+   ],
+   "label": {
+    "text": "غداً؟",
+    "at": "salem",
+    "color": "red"
+   }
+  },
+  {
+   "clear": true,
+   "props": [
+    {
+     "type": "calendar",
+     "x": 0.6,
+     "y": 0,
+     "text": "١"
+    }
+   ]
+  },
+  {
+   "props": [
+    {
+     "type": "calendar",
+     "x": 0.68,
+     "y": 0,
+     "text": "٢"
+    }
+   ],
+   "actors": [
+    {
+     "id": "salem",
+     "pose": "sit",
+     "mood": "sad"
+    }
+   ]
+  },
+  {
+   "props": [
+    {
+     "type": "calendar",
+     "x": 0.76,
+     "y": 0,
+     "text": "٣"
+    }
+   ],
+   "punch": true
+  },
+  {
+   "clear": true,
+   "props": [
+    {
+     "type": "stack",
+     "x": 0.7,
+     "n": 3,
+     "enter": "drop"
+    }
+   ],
+   "label": {
+    "text": "الرسالة",
+    "at": "salem"
+   }
+  },
+  {
+   "actors": [
+    {
+     "id": "salem",
+     "pose": "slump"
+    }
+   ]
+  },
+  {
+   "props": [
+    {
+     "type": "stack",
+     "x": 0.8,
+     "n": 5,
+     "enter": "drop"
+    }
+   ]
+  },
+  {
+   "hl": "جبل",
+   "clear": true,
+   "props": [
+    {
+     "type": "stack",
+     "x": 0.68,
+     "n": 7
+    },
+    {
+     "type": "stack",
+     "x": 0.8,
+     "n": 9
+    }
+   ],
+   "actors": [
+    {
+     "id": "salem",
+     "pose": "slump",
+     "mood": "sad"
+    }
+   ]
+  },
+  {
+   "actors": [
+    {
+     "id": "salem",
+     "pose": "stand",
+     "mood": "sad"
+    }
+   ],
+   "punch": true
+  },
+  {
+   "actors": [
+    {
+     "id": "salem",
+     "x": 0.3,
+     "dir": -1,
+     "pose": "stand",
+     "mood": "sad"
+    }
+   ]
+  },
+  {
+   "fade": true,
+   "actors": [
+    {
+     "id": "nour",
+     "x": 0.95,
+     "dir": -1,
+     "pose": "walk",
+     "mood": "happy"
+    }
+   ],
+   "label": null
+  },
+  {
+   "actors": [
+    {
+     "id": "nour",
+     "x": 0.5,
+     "dir": -1,
+     "pose": "stand",
+     "mood": "neutral"
+    }
+   ],
+   "label": {
+    "text": "نور",
+    "at": "nour"
+   },
+   "speaker": "nour"
+  },
+  {
+   "actors": [
+    {
+     "id": "salem",
+     "pose": "shrug",
+     "mood": "sad"
+    }
+   ],
+   "speaker": "salem"
+  },
+  {
+   "actors": [
+    {
+     "id": "nour",
+     "pose": "point",
+     "mood": "neutral"
+    }
+   ],
+   "speaker": "nour"
+  },
+  {
+   "hl": "دقيقة واحدة",
+   "actors": [
+    {
+     "id": "nour",
+     "pose": "stand"
+    }
+   ]
+  },
+  {
+   "hl": "أسبوع",
+   "actors": [
+    {
+     "id": "salem",
+     "pose": "slump"
+    }
+   ],
+   "label": {
+    "text": "٧ أيام",
+    "at": "salem",
+    "color": "red"
+   },
+   "punch": true,
+   "speaker": "salem"
+  },
+  {
+   "clear": true,
+   "actors": [
+    {
+     "id": "nour",
+     "pose": "point",
+     "mood": "happy"
+    },
+    {
+     "id": "salem",
+     "pose": "stand",
+     "mood": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "type": "clock",
+     "x": 0.62,
+     "frac": 0.04,
+     "enter": "pop"
+    }
+   ],
+   "label": {
+    "text": "دقيقتان",
+    "x": 0.62,
+    "color": "red"
+   },
+   "speaker": "nour"
+  },
+  {
+   "hl": "الآن",
+   "actors": [
+    {
+     "id": "nour",
+     "pose": "hold"
+    }
+   ],
+   "punch": true,
+   "speaker": "nour"
+  },
+  {
+   "actors": [
+    {
+     "id": "salem",
+     "x": 0.3,
+     "pose": "sit",
+     "mood": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "type": "laptop",
+     "x": 0.28,
+     "y": 128,
+     "enter": "pop"
+    }
+   ],
+   "speaker": "nour"
+  },
+  {
+   "actors": [
+    {
+     "id": "nour",
+     "pose": "shrug",
+     "mood": "happy"
+    }
+   ],
+   "speaker": "nour"
+  },
+  {
+   "actors": [
+    {
+     "id": "salem",
+     "pose": "sit",
+     "mood": "happy"
+    }
+   ],
+   "label": {
+    "text": "مرحباً",
+    "at": "salem"
+   }
+  },
+  {
+   "hl": "إرسال",
+   "props": [
+    {
+     "type": "clock",
+     "x": 0.66,
+     "y": 0,
+     "frac": 0.1,
+     "enter": "pop"
+    }
+   ],
+   "punch": true
+  },
+  {
+   "clear": true,
+   "actors": [
+    {
+     "id": "salem",
+     "pose": "hands_up",
+     "mood": "happy"
+    },
+    {
+     "id": "nour",
+     "pose": "hands_up",
+     "mood": "happy"
+    }
+   ],
+   "props": [
+    {
+     "type": "sun",
+     "x": 0.5,
+     "enter": "pop"
+    }
+   ],
+   "fade": true
+  },
+  {
+   "actors": [
+    {
+     "id": "salem",
+     "pose": "stand"
+    },
+    {
+     "id": "nour",
+     "pose": "stand"
+    }
+   ],
+   "clear": true,
+   "props": [
+    {
+     "type": "board",
+     "x": 0.5,
+     "text": "أين كنت؟",
+     "w": 300,
+     "h": 90,
+     "enter": "slide"
+    }
+   ]
+  },
+  {
+   "hl": "أفكّر فيك",
+   "clear": true,
+   "props": [
+    {
+     "type": "heart",
+     "x": 0.5,
+     "y": 400,
+     "size": 44,
+     "enter": "pop"
+    }
+   ],
+   "actors": [
+    {
+     "id": "salem",
+     "pose": "hug"
+    },
+    {
+     "id": "nour",
+     "pose": "stand",
+     "mood": "happy"
+    }
+   ],
+   "punch": true
+  },
+  {
+   "hl": "دقيقة من الشجاعة",
+   "clear": true,
+   "props": [
+    {
+     "type": "scale",
+     "x": 0.5,
+     "enter": "pop"
+    }
+   ],
+   "actors": [
+    {
+     "id": "salem",
+     "pose": "stand",
+     "mood": "happy"
+    },
+    {
+     "id": "nour",
+     "pose": "stand"
+    }
+   ]
+  },
+  {
+   "hl": "التأجيل",
+   "clear": true,
+   "actors": [
+    {
+     "id": "salem",
+     "pose": "stand",
+     "mood": "neutral"
+    },
+    {
+     "id": "nour",
+     "pose": "stand"
+    }
+   ]
+  },
+  {
+   "props": [
+    {
+     "type": "stack",
+     "x": 0.7,
+     "n": 6
+    }
+   ],
+   "actors": [
+    {
+     "id": "nour",
+     "pose": "point"
+    }
+   ]
+  },
+  {
+   "hl": "رسالة واحدة",
+   "clear": true,
+   "actors": [
+    {
+     "id": "nour",
+     "pose": "offer",
+     "mood": "happy"
+    },
+    {
+     "id": "salem",
+     "pose": "stand",
+     "mood": "happy"
+    }
+   ],
+   "props": [
+    {
+     "type": "jar",
+     "x": 0.55,
+     "enter": "pop"
+    }
+   ],
+   "punch": true
+  },
+  {
+   "clear": true,
+   "big": [
+    {
+     "text": "كم رسالة تنتظر ردّك الآن؟",
+     "size": 44,
+     "color": "white"
+    },
+    {
+     "text": "ابدأ بواحدة",
+     "size": 54,
+     "color": "red"
+    }
+   ],
+   "actors": [
+    {
+     "id": "salem",
+     "show": false
+    },
+    {
+     "id": "nour",
+     "show": false
+    }
+   ]
+  }
+ ]
+}

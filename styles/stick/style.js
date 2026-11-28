@@ -30,7 +30,7 @@ const POSES = {
 };
 const MOUTH = { neutral: 0, sad: -1, happy: 1 };
 function fk(p, h, dir) {
-  const [lean, tilt, aF1, aF2, aB1, aB2, lF1, lF2, lB1, lB2] = p; const L = { t: .30 * h, u: .15 * h, f: .15 * h, th: .22 * h, sh: .22 * h, hr: .085 * h };
+  const [lean, tilt, aF1, aF2, aB1, aB2, lF1, lF2, lB1, lB2] = p; const L = { t: .30 * h, u: .15 * h, f: .15 * h, th: .22 * h, sh: .22 * h, hr: .1 * h };
   const seg = (o, a, len) => [o[0] + Math.sin(rad(a)) * len, o[1] + Math.cos(rad(a)) * len];
   const hip = [0, 0], sh = [Math.sin(rad(lean)) * L.t, -Math.cos(rad(lean)) * L.t];
   const hd = [sh[0] + Math.sin(rad(lean + tilt)) * (L.hr * 1.25 + .03 * h), sh[1] - Math.cos(rad(lean + tilt)) * (L.hr * 1.25 + .03 * h)];
@@ -40,18 +40,27 @@ function fk(p, h, dir) {
   return { hip, sh, hd, elF, haF, elB, haB, kF, ftF, kB, ftB, ext, hr: L.hr, L };
 }
 function drawFigure(a, t, speaking, env) {
-  const pose = a.curPose, h = a.h, d = a.dir; const j = fk(pose, h, d);
+  const ph0 = [...(a.id || 'x')].reduce((q, ch) => q + ch.charCodeAt(0), 0) % 7;
+  const pose = a.curPose.slice(), h = a.h, d = a.dir;
+  // idle life: breathing, small sway, speech nod and gesture (all small; poses stay readable)
+  pose[0] += Math.sin(t * 2.1 + ph0) * .9; pose[1] += Math.sin(t * 1.3 + ph0) * .8 + (speaking ? env * 3 : 0);
+  pose[2] += Math.sin(t * 1.7 + ph0) * 1.6 + (speaking ? env * 9 : 0); pose[4] += Math.sin(t * 1.5 + ph0 + 1) * 1.4;
+  const j = fk(pose, h, d);
   const ox = a.cx, oy = GROUND - j.ext - (a.lift || 0);
   const P = q => [ox + q[0] * d, oy + q[1]];
+  x.save(); x.globalAlpha = a.alpha * .35; x.fillStyle = '#000'; x.beginPath(); x.ellipse(ox, GROUND + 5, h * .2, 9, 0, 0, 7); x.fill(); x.restore();
   x.save(); x.globalAlpha = a.alpha; x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = Math.max(4, h * .022);
   const line = (pts, col) => { x.strokeStyle = col; x.beginPath(); pts.forEach((q, i) => { const s = P(q); i ? x.lineTo(s[0], s[1]) : x.moveTo(s[0], s[1]) }); x.stroke() };
   line([j.sh, j.elB, j.haB], DIM); line([j.hip, j.kB, j.ftB], DIM);
-  line([j.hip, j.sh], FG); line([j.sh, j.hd], FG); line([j.hip, j.kF, j.ftF], FG); line([j.sh, j.elF, j.haF], FG);
+  line([j.hip, j.sh], FG); { const dx = j.sh[0] - j.hd[0], dy = j.sh[1] - j.hd[1], dl = Math.hypot(dx, dy) || 1; line([j.sh, [j.hd[0] + dx / dl * j.hr, j.hd[1] + dy / dl * j.hr]], FG) } line([j.hip, j.kF, j.ftF], FG); line([j.sh, j.elF, j.haF], FG);
   // head
   const hc = P(j.hd); x.strokeStyle = FG; x.lineWidth = Math.max(4, h * .024); x.beginPath(); x.arc(hc[0], hc[1], j.hr, 0, 7); x.stroke();
-  // face
-  x.fillStyle = FG; const r = j.hr, ex = d * r * .28, eo = r * .28;
-  x.beginPath(); x.arc(hc[0] + ex - eo * d * .0 + d * r * .1 - eo, hc[1] - r * .12, Math.max(1.6, r * .09), 0, 7); x.fill(); x.beginPath(); x.arc(hc[0] + ex + d * r * .1 + eo * .2, hc[1] - r * .12, Math.max(1.6, r * .09), 0, 7); x.fill();
+  // face: two eyes (blink every few seconds), eyebrows follow the mood
+  x.fillStyle = FG; const r = j.hr; const er = Math.max(2.2, r * .1), eyY = hc[1] - r * .14;
+  const blink = ((t + ph0 * .9) % 3.4) < .12 ? .15 : 1;
+  for (const k of [.1, .52]) { x.beginPath(); x.ellipse(hc[0] + d * r * k, eyY, er, er * blink, 0, 0, 7); x.fill() }
+  x.lineWidth = Math.max(2, r * .07); x.strokeStyle = FG; const mo = a.mood;
+  if (mo === 'sad' || mo === 'happy') for (const k of [.1, .52]) { const bx = hc[0] + d * r * k, by = eyY - r * .26, tl = (mo === 'sad' ? (k < .3 ? -1 : 1) * d * -1 : 0) * r * .12; x.beginPath(); x.moveTo(bx - r * .16, by + (mo === 'sad' ? tl : 0)); x.lineTo(bx + r * .16, by - (mo === 'sad' ? tl : 0)); x.stroke() }
   const mx = hc[0] + d * r * .25, my = hc[1] + r * .42; x.lineWidth = Math.max(2, r * .09); x.strokeStyle = FG;
   if (speaking) { x.beginPath(); x.ellipse(mx, my, r * .2, r * (.04 + .2 * Math.min(1, env * 1.3)), 0, 0, 7); x.stroke() }
   else { const m = MOUTH[a.mood] || 0; x.beginPath(); if (m == 0) { x.moveTo(mx - r * .25, my); x.lineTo(mx + r * .25, my) } else { x.arc(mx, my + m * r * .18, r * .28, m > 0 ? .15 * Math.PI : 1.15 * Math.PI, m > 0 ? .85 * Math.PI : 1.85 * Math.PI) } x.stroke() }
@@ -131,6 +140,7 @@ function drawProp(p, t) {
   const px = (p.x == null ? .5 : p.x) * W + (p.enter === 'slide' ? (1 - E.out3(age / .6)) * 300 : 0), py = GROUND - (p.y || 0) + dy;
   x.save(); x.translate(px, py); x.scale(sc, sc); x.globalAlpha = a; x.strokeStyle = FG; x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round'; x.fillStyle = FG;
   if (!PR[p.type]) throw new Error('unknown prop ' + p.type); PR[p.type](p); x.restore(); p._px = px; p._top = py - 100 * sc;
+  if (p.enter === 'drop' && p.y === 0) { const d = age - .5; if (d > 0 && d < .4) { const u = d / .4; x.save(); x.globalAlpha = (1 - u) * .5; x.strokeStyle = FG; x.lineWidth = 2; for (const sg of [-1, 1]) { x.beginPath(); x.arc(px + sg * (30 + u * 50), GROUND - 4 - u * 8, 4 + u * 6, 0, 7); x.stroke() } x.restore() } }
 }
 function subtitle(t) {
   const p = phraseIdx(t), b = B[p] || {}, lt = t - PT[p]; if (b.big) return;
@@ -153,6 +163,10 @@ window.STYLE = {
   async init() { build() },
   render(t) {
     x.fillStyle = BG; x.fillRect(0, 0, W, H);
+    // camera: slow push-in over the whole video, small shake when a prop lands
+    let shake = 0; for (const q of PROPS) if (q.enter === 'drop' && q.died == null) { const d = t - (q.born + .5); if (d > 0 && d < .25) shake += 5 * (1 - d / .25) }
+    let punch = 0; B.forEach((b, i) => { if (b && (b.punch || b.hl && b.punch !== false)) { const d = t - PT[i]; if (d > 0 && d < .6) punch += .045 * Math.min(1, d / .06) * Math.exp(-d * 7) } });
+    const zoom = 1 + .045 * clamp(t / DUR) + punch; x.save(); x.translate(360 + Math.sin(t * 90) * shake, 700 + Math.cos(t * 77) * shake); x.scale(zoom, zoom); x.translate(-360, -700);
     // ground line
     x.strokeStyle = 'rgba(200,200,215,.45)'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, GROUND); x.lineTo(W, GROUND); x.stroke();
     const p = phraseIdx(t), b = B[p] || {}; const speaker = b.speaker; const env = envAt(t);
@@ -161,6 +175,9 @@ window.STYLE = {
     for (const l of LABELS) { if (t < l.t0 || (l.t1 != null && t > l.t1)) continue; let tx = (l.x == null ? .5 : l.x) * W, ty = 300;
       if (l.at && ACT[l.at] && ACT[l.at].hands) { tx = ACT[l.at].hands.head[0]; ty = ACT[l.at].hands.top - 40 } else if (l.at) { const pr = PROPS.find(q => q.id === l.at); if (pr && pr._px != null) { tx = pr._px; ty = pr._top - 24 } }
       labelBox(l.text, tx, ty, l.color, E.lin((t - l.t0) / .2), E.back((t - l.t0) / .3)) }
+    x.restore();
+    const vg = x.createRadialGradient(360, 640, 120, 360, 640, 960); for (let k = 0; k <= 8; k++) { const u = k / 8; vg.addColorStop(u, `rgba(0,0,0,${(.4 * u * u * (3 - 2 * u)).toFixed(4)})`) } x.fillStyle = vg; x.fillRect(0, 0, W, H);
+    if (STORY.progress_bar) { x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(40, 14, W - 80, 5); x.fillStyle = RED; x.fillRect(40, 14, (W - 80) * clamp(t / DUR), 5) }
     subtitle(t); bigText(t);
     for (const f of FADES) { const d = Math.abs(t - f); if (d < .2) { x.fillStyle = `rgba(16,8,24,${1 - d / .2})`; x.fillRect(0, 0, W, H) } }
   }
