@@ -26,7 +26,12 @@ const POSES = {
   reach: [4, 0, 100, 5, -8, 3, 8, 0, -8, 0],
   shrug: [0, 6, 28, 70, 24, 70, 3, 0, -3, 0],
   hold_hand: [2, 0, 24, 6, -6, 3, 3, 0, -3, 0],
-  hand_up: [0, 0, 150, -6, -4, 3, 3, 0, -3, 0]
+  hand_up: [0, 0, 150, -6, -4, 3, 3, 0, -3, 0],
+  think: [2, 8, 55, 125, -6, 3, 3, 0, -3, 0],
+  facepalm: [8, 14, 60, 120, -6, 3, 3, 0, -3, 0],
+  cross_arms: [0, 0, 38, 105, 34, 105, 3, 0, -3, 0],
+  run: [14, 0, 55, -70, -55, -70, 38, -50, -34, 10],
+  cheer: [-2, -6, 165, -10, 150, -10, 3, 0, -3, 0]
 };
 const MOUTH = { neutral: 0, sad: -1, happy: 1 };
 function fk(p, h, dir) {
@@ -87,6 +92,14 @@ const PR = {
   door(p) { x.beginPath(); x.rect(-45, -230, 90, 230); x.moveTo(-45, -230); x.lineTo(-70, -215); x.lineTo(-70, 10); x.lineTo(-45, 0); x.stroke() },
   board(p) { const w = p.w || 470, hh = p.h || 110; x.beginPath(); x.rect(-w / 2, -hh, w, hh); x.stroke(); txt(p.text || '', 0, -hh / 2, 44, FG) },
   chairs(p) { const n = p.n || 4; for (let i = 0; i < n; i++) { const cx = (i - (n - 1) / 2) * 90; x.beginPath(); x.moveTo(cx - 20, 0); x.lineTo(cx - 20, -60); x.lineTo(cx + 20, -60); x.lineTo(cx + 20, 0); x.moveTo(cx - 20, -60); x.lineTo(cx - 22, -120); x.stroke() } },
+  phone(p) { x.beginPath(); x.roundRect(-18, -64, 36, 64, 7); x.stroke(); x.beginPath(); x.moveTo(-6, -8); x.lineTo(6, -8); x.stroke() },
+  bulb(p) { x.fillStyle = RED; x.beginPath(); x.arc(0, -56, 26, 0, 7); x.stroke(); x.globalAlpha *= .35; x.fill(); x.globalAlpha /= .35; x.beginPath(); x.moveTo(-12, -28); x.lineTo(-12, -14); x.lineTo(12, -14); x.lineTo(12, -28); x.stroke(); for (let i = 0; i < 6; i++) { const a = -Math.PI + i * Math.PI / 5; x.beginPath(); x.moveTo(Math.cos(a) * 38, -56 + Math.sin(a) * 38); x.lineTo(Math.cos(a) * 52, -56 + Math.sin(a) * 52); x.stroke() } },
+  arrow(p) { const L = p.len || 120, d = p.dir === 'down' ? -1 : 1; x.strokeStyle = RED; x.lineWidth = 8; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, d * -L); x.moveTo(-22, d * -L + d * 26); x.lineTo(0, d * -L); x.lineTo(22, d * -L + d * 26); x.stroke() },
+  coin(p) { const r = p.r || 30; x.fillStyle = RED; x.beginPath(); x.arc(0, -r, r, 0, 7); x.stroke(); x.globalAlpha *= .3; x.fill(); x.globalAlpha /= .3; x.beginPath(); x.arc(0, -r, r * .62, 0, 7); x.stroke() },
+  warning(p) { x.strokeStyle = RED; x.beginPath(); x.moveTo(0, -90); x.lineTo(46, -10); x.lineTo(-46, -10); x.closePath(); x.stroke(); x.fillStyle = RED; x.beginPath(); x.rect(-3, -66, 6, 30); x.fill(); x.beginPath(); x.arc(0, -24, 4, 0, 7); x.fill() },
+  cross(p) { const r = p.r || 34; x.strokeStyle = RED; x.lineWidth = 12; x.beginPath(); x.moveTo(-r, -2 * r); x.lineTo(r, 0); x.moveTo(r, -2 * r); x.lineTo(-r, 0); x.stroke() },
+  tick(p) { const r = p.r || 34; x.strokeStyle = FG; x.lineWidth = 12; x.beginPath(); x.moveTo(-r, -r); x.lineTo(-r * .25, -r * .2); x.lineTo(r, -r * 2); x.stroke() },
+  trophy(p) { x.beginPath(); x.moveTo(-34, -110); x.lineTo(34, -110); x.lineTo(24, -62); x.quadraticCurveTo(0, -44, -24, -62); x.closePath(); x.moveTo(0, -50); x.lineTo(0, -22); x.moveTo(-22, -22); x.lineTo(22, -22); x.lineTo(22, 0); x.lineTo(-22, 0); x.closePath(); x.stroke() },
   text(p) { txt(p.text || '', 0, 0, p.size || 40, p.color === 'red' ? RED : FG) }
 };
 function txt(s, px, py, size, col) { x.save(); x.font = `700 ${size}px ${K}`; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(s, px, py); x.restore() }

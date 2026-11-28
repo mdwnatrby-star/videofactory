@@ -1,0 +1,17 @@
+{
+ "name": "demo_stick_props",
+ "lang": "ar",
+ "meta": {"title": "عرض الحركات والأدوات الجديدة"},
+ "cast": {"nour": {"kind": "adult", "voice_hz": 190}, "salem": {"kind": "adult", "voice_hz": 115}},
+ "phrases": ["فكرة جديدة", "لكن الوقت ضيق", "ماذا أفعل الآن", "ابدأ فوراً", "وانتبه للمخاطر", "نجحنا"],
+ "scenes": [{"type": "stick", "from": 0}],
+ "captions": "karaoke",
+ "beats": [
+  {"speaker": "nour", "actors": [{"id": "nour", "x": 0.7, "dir": -1, "pose": "think"}, {"id": "salem", "x": 0.3, "dir": 1, "pose": "cross_arms"}], "props": [{"type": "bulb", "x": 0.7, "y": 330, "enter": "pop"}]},
+  {"speaker": "salem", "actors": [{"id": "salem", "pose": "facepalm", "mood": "sad"}], "props": [{"type": "phone", "x": 0.5, "enter": "drop"}, {"type": "coin", "x": 0.6, "enter": "drop"}]},
+  {"speaker": "nour", "actors": [{"id": "nour", "pose": "shrug"}], "props": [{"type": "arrow", "x": 0.3, "y": 250, "dir": "down", "enter": "pop"}]},
+  {"speaker": "salem", "actors": [{"id": "salem", "pose": "run", "x": 0.5}], "props": [{"type": "tick", "x": 0.8, "enter": "pop"}]},
+  {"speaker": "nour", "actors": [{"id": "nour", "pose": "point"}], "props": [{"type": "warning", "x": 0.25, "enter": "pop"}, {"type": "cross", "x": 0.5, "enter": "pop"}]},
+  {"speaker": "salem", "actors": [{"id": "salem", "pose": "cheer", "mood": "happy"}, {"id": "nour", "pose": "cheer", "mood": "happy"}], "clear": true, "props": [{"type": "trophy", "x": 0.5, "enter": "drop"}]}
+ ]
+}

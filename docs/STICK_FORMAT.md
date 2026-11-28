@@ -12,7 +12,7 @@ Rules of thumb
 - Use `label` at most every second beat, short text (1 to 3 words). `color: red` for the key idea.
 - Keep the red accent rare: one `hl` word per few lines, hearts, clock, sun.
 - End with a beat that has `big`: two lines, the second red, usually a question to the viewer.
-- Poses: stand walk sit wave point hold offer slump kneel hands_up hug reach shrug hold_hand hand_up. Sit needs a desk or chair prop nearby for realism.
+- Poses: stand walk sit wave point hold offer slump kneel hands_up hug reach shrug hold_hand hand_up think facepalm cross_arms run cheer. Sit needs a desk or chair prop nearby for realism.
 - Keep two figures at least 0.25 apart in x. Props near a figure overlap it; place them 0.15 or more away.
 Example: stories/demo_stick_reply.json.
 
@@ -25,3 +25,5 @@ End card: in the last beat set `big` and hide the actors with `{"id":"x","show":
 - 60 to 90 s example: stories/demo_stick_story_60s.json (original story, 35 lines).
 - v0.3.1: karaoke word times now snap to envelope dips (`WT` in timing.js); override with `word_starts` (list of lists, N+1 times per phrase). Still an estimate, no speech recognition.
 - v0.3: `captions: "karaoke"` (estimated word timing), `loop: true` (tail cross-fade), `vf.py draft` for rule-based first drafts, progress bar also in infographic/news.
+
+- v0.3.2: new poses think, facepalm, cross_arms, run, cheer; new props phone, bulb, arrow (dir up|down, len), coin, warning, cross, tick, trophy.

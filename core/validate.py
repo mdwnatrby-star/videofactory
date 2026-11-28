@@ -3,8 +3,8 @@ import json
 SCENE_FIELDS = {
  "hook": ["title"], "hub": ["title", "center"], "input": ["query"], "steps": ["steps"], "cards": ["title", "items"], "timeline": ["labels", "from_val", "to_val"], "cta": ["question", "button"]}
 ICONS = {"passport", "id", "med", "contract", "mic", "check", "shield", "doc", "lock"}
-PROPS = {"desk", "calendar", "clock", "stack", "heart", "frame", "jar", "sun", "scale", "laptop", "spotlight", "door", "board", "chairs", "text"}
-POSES = {"stand", "walk", "sit", "wave", "point", "hold", "offer", "slump", "kneel", "hands_up", "hug", "reach", "shrug", "hold_hand", "hand_up"}
+PROPS = {"desk", "calendar", "clock", "stack", "heart", "frame", "jar", "sun", "scale", "laptop", "spotlight", "door", "board", "chairs", "phone", "bulb", "arrow", "coin", "warning", "cross", "tick", "trophy", "text"}
+POSES = {"stand", "walk", "sit", "wave", "point", "hold", "offer", "slump", "kneel", "hands_up", "hug", "reach", "shrug", "hold_hand", "hand_up", "think", "facepalm", "cross_arms", "run", "cheer"}
 ENTER = {"drop", "pop", "fade", "slide", "none"}
 def check(story, style):
     e = []

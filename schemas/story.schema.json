@@ -22,10 +22,10 @@
    "hl": {"type": "string", "description": "substring of the phrase shown in red"},
    "actors": {"type": "array", "items": {"type": "object", "required": ["id"], "properties": {
      "id": {"type": "string"}, "x": {"type": "number", "minimum": 0, "maximum": 1}, "dir": {"enum": [-1, 1]},
-     "pose": {"enum": ["stand", "walk", "sit", "wave", "point", "hold", "offer", "slump", "kneel", "hands_up", "hug", "reach", "shrug", "hold_hand", "hand_up"]},
+     "pose": {"enum": ["stand", "walk", "sit", "wave", "point", "hold", "offer", "slump", "kneel", "hands_up", "hug", "reach", "shrug", "hold_hand", "hand_up", "think", "facepalm", "cross_arms", "run", "cheer"]},
      "mood": {"enum": ["neutral", "sad", "happy"]}, "show": {"type": "boolean"}, "delay": {"type": "number"}}}},
    "props": {"type": "array", "items": {"type": "object", "required": ["type"], "properties": {
-     "type": {"enum": ["desk", "calendar", "clock", "stack", "heart", "frame", "jar", "sun", "scale", "laptop", "spotlight", "door", "board", "chairs", "text"]},
+     "type": {"enum": ["desk", "calendar", "clock", "stack", "heart", "frame", "jar", "sun", "scale", "laptop", "spotlight", "door", "board", "chairs", "phone", "bulb", "arrow", "coin", "warning", "cross", "tick", "trophy", "text"]},
      "x": {"type": "number", "minimum": 0, "maximum": 1}, "y": {"type": "number"}, "n": {"type": "integer"}, "text": {"type": "string"}, "frac": {"type": "number"},
      "enter": {"enum": ["drop", "pop", "fade", "slide", "none"]}, "delay": {"type": "number"}, "id": {"type": "string"}}}},
    "label": {"type": ["object", "null"], "properties": {"text": {"type": "string"}, "at": {"type": "string", "description": "cast id or prop id to float above"}, "x": {"type": "number"}, "color": {"enum": ["red", "white"]}}},
