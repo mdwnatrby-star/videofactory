@@ -27,3 +27,7 @@ End card: in the last beat set `big` and hide the actors with `{"id":"x","show":
 - v0.3: `captions: "karaoke"` (estimated word timing), `loop: true` (tail cross-fade), `vf.py draft` for rule-based first drafts, progress bar also in infographic/news.
 
 - v0.3.2: new poses think, facepalm, cross_arms, run, cheer; new props phone, bulb, arrow (dir up|down, len), coin, warning, cross, tick, trophy.
+
+
+## Visual Director and object interaction
+See [VISUAL_DIRECTION.md](VISUAL_DIRECTION.md) for independent image meaning, camera framing, subtitle-free beats, expressive moods/gaze, and hand-attached props. Set `visual_director: true` to enable structural plan checks. New props: `bread`, `envelope`, `tie`, and `bag`; `props[].attach` anchors an object to an actor's `F` or `B` hand.

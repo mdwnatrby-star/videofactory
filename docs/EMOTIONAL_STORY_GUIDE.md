@@ -32,7 +32,7 @@ Set in the story JSON: `"genre": "emotional"`, `"meta": {"fiction": true}`, `"ar
 - Avoid cliches: "the world is cruel", "tears fell like rain", "destiny", "life goes on".
 
 ## Production notes (stick style)
-- Slow the pace at the peak: a still beat with no `punch`, then the zoom hit on the turning line.
+- Slow the pace at the peak: hold the image when needed; use camera movement on the turning action only when it clarifies the change.
 - Colour: red only for the 1 or 2 key words of the whole story (e.g. "mother").
 - Music optional and quiet; if used, duck under the voice. Voice quality decides everything: use a real, warm human-like voice file, not the placeholder tone.
 - A human must read the script (and later hear the voice) before publishing. The checker cannot judge feeling.
@@ -41,4 +41,5 @@ Set in the story JSON: `"genre": "emotional"`, `"meta": {"fiction": true}`, `"ar
 1. Write the script as lines with a beat note per line (see stories/emotional/*.md).
 2. `python3 vf.py lint --story stories/emotional/X.json --style stick`
 3. Human review of the text. Fix.
-4. Only then build beats (props, poses, `punch`) and render.
+4. Build independently directed visual beats using `docs/VISUAL_DIRECTION.md`; only then render.
+5. Do not force a new image, red accent, or zoom onto every line. A purposeful held image can be stronger than motion.

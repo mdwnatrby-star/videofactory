@@ -1,0 +1,27 @@
+name: Video Factory quality checks
+
+on:
+  push:
+    branches: [main, "feat/visual-director-interactions"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Python syntax
+        run: python -m py_compile vf.py core/*.py qa/*.py audio/*.py
+      - name: Stick renderer JavaScript syntax
+        run: node --check styles/stick/style.js
+      - name: Story schema JSON syntax
+        run: python -c "import json; json.load(open('schemas/story.schema.json', encoding='utf-8'))"

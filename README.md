@@ -4,7 +4,7 @@ Makes vertical (720x1280, 24 fps) narrated short videos from a story file plus a
 Each frame is drawn by code in headless Chrome (WebGL or Canvas2D), then ffmpeg encodes video and a synthesized, ducked sound bed is mixed under the voice.
 Built for Arabic (right-to-left, shaped text), works with any text.
 
-Styles: `documentary` (3D WebGL scene engine, camera moves, depth of field, grain), `infographic` (Canvas2D diagrams, 3D wireframe orb, isometric tiles, kinetic type), `news` (simple broadcast layout, starter). `stick` (dark flat 2D stick-figure dialogue with one red accent; see docs/STICK_FORMAT.md). Agent runbook: docs/AGENT_GUIDE.md. Reference analysis: docs/DECONSTRUCTION_REPORT.md.
+Styles: `documentary` (3D WebGL scene engine, camera moves, depth of field, grain), `infographic` (Canvas2D diagrams, 3D wireframe orb, isometric tiles, kinetic type), `news` (simple broadcast layout, starter). `stick` (dark flat 2D stick-figure storytelling with independent visual direction, hand-attached objects and directed camera framing; see docs/STICK_FORMAT.md and docs/VISUAL_DIRECTION.md). Agent runbook: docs/AGENT_GUIDE.md. Reference analysis: docs/DECONSTRUCTION_REPORT.md.
 
 ## Requirements
 - Linux, Python 3.10+, Node.js 18+ (no npm packages), ffmpeg with libx264/aac, Google Chrome or Chromium (set `CHROME_BIN` if it is not `google-chrome`).
@@ -73,3 +73,7 @@ Add the type to every style (`PREP`/`SHOT` in documentary, `SCN` in infographic,
 
 ## v0.2: short vertical videos (60 to 90 s)
 `./run.sh stories/demo_stick_story_60s.json stick my_voice.wav` with `PLATFORM=tiktok` for a 1080x1920 export at -14 LUFS, `python3 vf.py lint ...` for retention advice, `MUSIC=bed.wav` for an optional music bed. See docs/AGENT_GUIDE.md section 3b.
+
+
+## Independent visual direction (Stick)
+Set `visual_director: true` and add `visual.intent`, `visual.subtext`, and `visual.action` to each authored beat. The image layer should add meaning rather than illustrate the spoken line. Camera framing, subtitle-free beats, expressive gaze/moods, and hand-attached props are supported. Run `python3 vf.py visual-audit --story stories/my_story.json` for structural coverage. This audit does not judge emotional meaning; final mute/image-only/full-playback review remains required. See [docs/VISUAL_DIRECTION.md](docs/VISUAL_DIRECTION.md).
