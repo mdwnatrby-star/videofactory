@@ -1,0 +1,10 @@
+{"name":"demo_stick_bubbles","lang":"ar","meta":{"title":"عرض الرسائل والمطر"},
+ "cast":{"hiba":{"kind":"child","scale":0.8,"voice_hz":230}},
+ "phrases":["كتبتُ له ثلاثمئة رسالة","نجحتُ في الامتحان","جدتي مرضت","ولم يردّ على واحدة"],
+ "scenes":[{"type":"stick","from":0}],
+ "beats":[
+  {"speaker":"hiba","weather":"rain","actors":[{"id":"hiba","x":0.3,"dir":1,"pose":"hold","mood":"sad","gaze":"down"}],"props":[{"type":"bubbles","id":"chat","x":0.6,"y":330,"enter":"none","items":[{"text":"كيف حالك يا عمر","side":"out","delay":0}]}]},
+  {"speaker":"hiba","props":[{"type":"bubbles","id":"chat2","x":0.6,"y":330,"enter":"none","items":[{"text":"كيف حالك يا عمر","side":"out","delay":-5},{"text":"نجحتُ في الامتحان","side":"out","delay":0.3}]}]},
+  {"speaker":"hiba","props":[{"type":"bubbles","id":"chat3","x":0.6,"y":330,"enter":"none","items":[{"text":"كيف حالك يا عمر","side":"out","delay":-5},{"text":"نجحتُ في الامتحان","side":"out","delay":-5},{"text":"جدتي مرضت","side":"out","delay":0.3}]}]},
+  {"speaker":"hiba","weather":"none","big":[{"text":"لا ردّ","size":60,"color":"red"}],"clear":true,"actors":[{"id":"hiba","show":false}]}
+ ]}

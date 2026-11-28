@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Stick camera: stronger close/detail zoom, edge clamping, picture raised when zoomed, infinite ground line. Beat field `weather: rain|none` (rain overlay), prop `bubbles` (chat bubbles that pop in). New `stories/demo_stick_bubbles.json`; end card for the emotional proof split into 3 lines. Test for weather/bubbles validation.
 - Merged PR #1: visual-direction layer for Stick (per-beat `visual` block, camera shot/focus/move, gaze, hand-attached props, `vf.py visual-audit`, tests, CI).
 - Added emotional proof story `stories/emotional/khubz_ummi_visual.json` (placeholder tone voice, visual proof only).
 - Added AGENTS.md, CONTRIBUTING.md, PR template, docs/ROADMAP.md.

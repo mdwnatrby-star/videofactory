@@ -31,3 +31,5 @@ End card: in the last beat set `big` and hide the actors with `{"id":"x","show":
 
 ## Visual Director and object interaction
 See [VISUAL_DIRECTION.md](VISUAL_DIRECTION.md) for independent image meaning, camera framing, subtitle-free beats, expressive moods/gaze, and hand-attached props. Set `visual_director: true` to enable structural plan checks. New props: `bread`, `envelope`, `tie`, and `bag`; `props[].attach` anchors an object to an actor's `F` or `B` hand.
+
+- v0.4: beat `weather` (`rain` or `none`, stays until changed). Prop `bubbles`: `{type:'bubbles', x, y, items:[{text, side:'out'|'in', delay, red}]}` chat bubbles stacked upward, each pops in at its delay (seconds after the prop appears). Camera shots now: wide .95x, medium 1.12x, close 1.65x, detail 2.2x, clamped so the view stays inside the scene.

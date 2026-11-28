@@ -318,6 +318,7 @@
   },
   {
    "speaker": "yassine",
+   "weather": "rain",
    "clear": true,
    "actors": [
     {
@@ -603,6 +604,7 @@
   },
   {
    "speaker": "yassine",
+   "weather": "none",
    "clear": true,
    "actors": [
     {
@@ -822,13 +824,18 @@
    "speaker": "yassine",
    "big": [
     {
-     "text": "هل أخجلك يوماً من تحبّ؟ وماذا فعلت؟",
-     "size": 42,
+     "text": "هل أخجلك يوماً من تحبّ؟",
+     "size": 44,
+     "color": "white"
+    },
+    {
+     "text": "وماذا فعلت؟",
+     "size": 44,
      "color": "white"
     },
     {
      "text": "قصة من وحي الخيال",
-     "size": 34,
+     "size": 30,
      "color": "white"
     }
    ],

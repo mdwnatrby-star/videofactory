@@ -126,6 +126,8 @@ const PR = {
   envelope(p) { x.beginPath(); x.rect(-48, -62, 96, 62); x.moveTo(-48, -62); x.lineTo(0, -22); x.lineTo(48, -62); x.stroke() },
   tie(p) { x.beginPath(); x.moveTo(-14, -75); x.lineTo(14, -75); x.lineTo(10, -48); x.lineTo(23, -8); x.lineTo(0, 0); x.lineTo(-23, -8); x.lineTo(-10, -48); x.closePath(); x.stroke() },
   bag(p) { x.beginPath(); x.roundRect(-42, -62, 84, 62, 10); x.moveTo(-22, -62); x.quadraticCurveTo(-22, -98, 0, -98); x.quadraticCurveTo(22, -98, 22, -62); x.stroke() },
+  bubbles(p) { const items = p.items || []; const bw = 330; let yy = -(items.length * 78); items.forEach((it, i) => { const age = (p._age || 0) - (it.delay != null ? it.delay : i * .7); if (age < 0) { yy += 78; return } const a = clamp(age / .25), out = it.side !== 'in'; x.save(); x.globalAlpha *= a; const bx = out ? -bw / 2 + 25 : -bw / 2 - 25;
+      x.fillStyle = out ? '#2b2b35' : '#1c1c24'; x.strokeStyle = out ? FG : 'rgba(242,242,244,.5)'; x.lineWidth = 3; x.beginPath(); x.roundRect(bx, yy, bw, 60, 20); x.fill(); x.stroke(); txt(it.text || '', bx + bw / 2, yy + 30, 30, it.red ? RED : FG); x.restore(); yy += 78 }) },
   text(p) { txt(p.text || '', 0, 0, p.size || 40, p.color === 'red' ? RED : FG) }
 };
 function txt(s, px, py, size, col) { x.save(); x.font = `700 ${size}px ${K}`; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(s, px, py); x.restore() }
@@ -191,11 +193,12 @@ function drawProp(p, t) {
   x.save(); x.translate(px, py);
   if (attachment && attachment.rotation) x.rotate(attachment.rotation * Math.PI / 180);
   x.scale(sc, sc); x.globalAlpha = a; x.strokeStyle = FG; x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round'; x.fillStyle = FG;
-  if (!PR[p.type]) throw new Error('unknown prop ' + p.type); PR[p.type](p); x.restore(); p._px = px; p._top = py - 100 * sc;
+  p._age = age; if (!PR[p.type]) throw new Error('unknown prop ' + p.type); PR[p.type](p); x.restore(); p._px = px; p._top = py - 100 * sc;
   if (!attachment && p.enter === 'drop' && p.y === 0) { const d = age - .5; if (d > 0 && d < .4) { const u = d / .4; x.save(); x.globalAlpha = (1 - u) * .5; x.strokeStyle = FG; x.lineWidth = 2; for (const sg of [-1, 1]) { x.beginPath(); x.arc(px + sg * (30 + u * 50), GROUND - 4 - u * 8, 4 + u * 6, 0, 7); x.stroke() } x.restore() } }
 }
 function speechEnd(p) { const a = Math.floor(PT[p] * FPS), e = p + 1 < PT.length ? Math.floor(PT[p + 1] * FPS) : ENV.length; let last = a; for (let i = a; i < Math.min(e, ENV.length); i++) if (ENV[i] > .08) last = i; return Math.max(PT[p] + .4, (last + 1) / FPS) }
 // karaoke captions: each word lights up as it is spoken. Word times are ESTIMATED from the phrase's speech span and word length (no phoneme alignment).
+const clamp2 = (v, a, b) => Math.max(a, Math.min(b, v));
 function karaoke(t, p, s, y0, lh) {
   const words = STORY.phrases[p].split(' '), t0 = PT[p], t1 = speechEnd(p); const tot = words.reduce((q, w) => q + w.length + 1, 0); let cum = 0; const ws = words.map(w => { const a = t0 + (t1 - t0) * cum / tot; cum += w.length + 1; return a });
   if (typeof WT !== 'undefined' && WT[p] && WT[p].length === words.length + 1) { for (let q = 0; q < words.length; q++) ws[q] = WT[p][q]; }
@@ -209,6 +212,14 @@ function karaoke(t, p, s, y0, lh) {
       right -= x.measureText(w).width + sp; wi++;
     });
   });
+}
+// weather: beat field `weather: "rain"` turns rain on, `"none"` turns it off; it stays until changed
+function weatherAt(t) { let w = 'none', since = 0; B.forEach((b, i) => { if (b && b.weather && PT[i] <= t) { w = b.weather; since = PT[i] } }); return { w, since } }
+function rain(t) {
+  const { w, since } = weatherAt(t); if (w !== 'rain') return; const a = clamp((t - since) / .8);
+  x.save(); x.strokeStyle = `rgba(170,190,225,${(.38 * a).toFixed(3)})`; x.lineWidth = 2; x.lineCap = 'round';
+  for (let i = 0; i < 110; i++) { const sx = (i * 137.3) % (W + 160) - 80, sp = 900 + (i * 53) % 500, len = 28 + (i * 17) % 34, y = ((t * sp + i * 211) % (H + 120)) - 60; x.beginPath(); x.moveTo(sx, y); x.lineTo(sx - len * .28, y + len); x.stroke() }
+  x.fillStyle = `rgba(20,30,60,${(.16 * a).toFixed(3)})`; x.fillRect(0, 0, W, H); x.restore();
 }
 function subtitle(t) {
   const p = phraseIdx(t), b = B[p] || {}, lt = t - PT[p]; if (b.big || (b.visual && b.visual.hide_subtitle)) return;
@@ -245,7 +256,7 @@ window.STYLE = {
     let shake = 0; for (const q of PROPS) if (q.enter === 'drop' && q.died == null) { const d = t - (q.born + .5); if (d > 0 && d < .25) shake += 5 * (1 - d / .25) }
     let punch = 0; B.forEach((b, i) => { if (b && (b.punch || b.hl && b.punch !== false)) { const d = t - PT[i]; if (d > 0 && d < .6) punch += .045 * Math.min(1, d / .06) * Math.exp(-d * 7) } });
     const p = phraseIdx(t), b = B[p] || {}, camera = (b.visual && b.visual.camera) || {};
-    const shotZoom = ({ wide: .92, medium: 1, close: 1.13, detail: 1.25 })[camera.shot || 'medium'] || 1;
+    const shotZoom = ({ wide: .95, medium: 1.12, close: 1.65, detail: 2.2 })[camera.shot || 'medium'] || 1;
     const duration = Math.max(.25, camera.duration || .9), progress = clamp((t - PT[p]) / duration);
     const directedZoom = camera.move === 'push' ? lerp(1, shotZoom, progress) : camera.move === 'pull' ? lerp(shotZoom, 1, progress) : shotZoom;
     const zoom = (1 + .045 * clamp(t / DUR) + punch) * directedZoom;
@@ -260,8 +271,11 @@ window.STYLE = {
         if (state) { focusX = state.cx; focusY = GROUND - state.h * .78 - (state.lift || 0); }
       } else if (prop) { focusX = prop.x == null ? 360 : prop.x * W; focusY = GROUND - (prop.y || 0) - 90 * (prop.s || 1); }
     }
-    x.save(); x.translate(360 + Math.sin(t * 90) * shake, 700 + Math.cos(t * 77) * shake); x.scale(zoom, zoom); x.translate(-focusX, -focusY);
-    x.strokeStyle = 'rgba(200,200,215,.45)'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, GROUND); x.lineTo(W, GROUND); x.stroke();
+    // keep the view inside the world horizontally so figures are never cut by the frame edge
+    { const half = 360 / zoom; focusX = half * 2 >= W ? 360 : clamp2(focusX, half, W - half); }
+    const camY = 700 - Math.max(0, zoom - 1.1) * 190; // raise the picture when zoomed so feet stay above the subtitle
+    x.save(); x.translate(360 + Math.sin(t * 90) * shake, camY + Math.cos(t * 77) * shake); x.scale(zoom, zoom); x.translate(-focusX, -focusY);
+    x.strokeStyle = 'rgba(200,200,215,.45)'; x.lineWidth = 2; x.beginPath(); x.moveTo(-1500, GROUND); x.lineTo(W + 1500, GROUND); x.stroke();
     const speaker = b.speaker, env = envAt(t);
     for (const pr of PROPS) if (!pr.attach) drawProp(pr, t);
     for (const id in ACT) { const st = actorState(ACT[id], t); if (!st) continue; Object.assign(ACT[id], st); drawFigure(ACT[id], t, speaker === id, env) }
@@ -270,6 +284,7 @@ window.STYLE = {
       if (l.at && ACT[l.at] && ACT[l.at].hands) { tx = ACT[l.at].hands.head[0]; ty = ACT[l.at].hands.top - 40 } else if (l.at) { const pr = PROPS.find(q => q.id === l.at); if (pr && pr._px != null) { tx = pr._px; ty = pr._top - 24 } }
       labelBox(l.text, tx, ty, l.color, E.lin((t - l.t0) / .2), E.back((t - l.t0) / .3)) }
     x.restore();
+    rain(t);
     const vg = x.createRadialGradient(360, 640, 120, 360, 640, 960); for (let k = 0; k <= 8; k++) { const u = k / 8; vg.addColorStop(u, `rgba(0,0,0,${(.4 * u * u * (3 - 2 * u)).toFixed(4)})`) } x.fillStyle = vg; x.fillRect(0, 0, W, H);
     if (STORY.progress_bar) { x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(40, 14, W - 80, 5); x.fillStyle = RED; x.fillRect(40, 14, (W - 80) * clamp(t / DUR), 5) }
     subtitle(t); bigText(t);

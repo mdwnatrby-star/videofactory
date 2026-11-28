@@ -3,7 +3,7 @@ import json
 SCENE_FIELDS = {
  "hook": ["title"], "hub": ["title", "center"], "input": ["query"], "steps": ["steps"], "cards": ["title", "items"], "timeline": ["labels", "from_val", "to_val"], "cta": ["question", "button"]}
 ICONS = {"passport", "id", "med", "contract", "mic", "check", "shield", "doc", "lock"}
-PROPS = {"desk", "calendar", "clock", "stack", "heart", "frame", "jar", "sun", "scale", "laptop", "spotlight", "door", "board", "chairs", "phone", "bulb", "arrow", "coin", "warning", "cross", "tick", "trophy", "text", "bread", "envelope", "tie", "bag"}
+PROPS = {"desk", "calendar", "clock", "stack", "heart", "frame", "jar", "sun", "scale", "laptop", "spotlight", "door", "board", "chairs", "phone", "bulb", "arrow", "coin", "warning", "cross", "tick", "trophy", "bubbles", "text", "bread", "envelope", "tie", "bag"}
 POSES = ["stand","walk","sit","wave","point","hold","offer","slump","kneel","hands_up","hug","reach","shrug","hold_hand","hand_up","think","facepalm","cross_arms","run","cheer","withdraw","hesitate","protect","open_hands","lean_in","listen","turn_away","reach_back"]
 MOODS = ["neutral","sad","happy","worried","angry","relieved","shy","tired"]
 GAZES = {"forward", "away", "toward", "down", "up"}
@@ -43,6 +43,7 @@ def check(story, style):
         if not cast: e.append("cast is required for the stick style")
         for i, bt in enumerate(b):
             if not bt: continue
+            if bt.get("weather") not in (None, "rain", "none"): e.append(f"beats[{i}].weather must be 'rain' or 'none'")
             if bt.get("speaker") and bt["speaker"] not in cast: e.append(f"beats[{i}].speaker '{bt['speaker']}' not in cast")
             for a in bt.get("actors", []):
                 if a.get("id") not in cast: e.append(f"beats[{i}].actors: unknown id '{a.get('id')}'")

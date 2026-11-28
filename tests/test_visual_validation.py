@@ -31,5 +31,14 @@ class VisualStoryValidationTests(unittest.TestCase):
         self.story["beats"][0]["props"][0]["attach"]["actor"] = "missing"
         self.assertTrue(any("unknown actor" in e for e in check(self.story, "stick")))
 
+
+class WeatherBubbleTests(unittest.TestCase):
+    def test_weather_and_bubbles(self):
+        st = {"name": "w", "phrases": ["a"], "scenes": [{"type": "stick", "from": 0}], "cast": {"h": {"kind": "child"}},
+              "beats": [{"weather": "rain", "props": [{"type": "bubbles", "items": [{"text": "hi"}]}]}]}
+        self.assertEqual(check(st, "stick"), [])
+        st["beats"][0]["weather"] = "snow"
+        self.assertTrue(any("weather" in e for e in check(st, "stick")))
+
 if __name__ == "__main__":
     unittest.main()
