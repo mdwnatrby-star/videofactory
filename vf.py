@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Video Factory CLI.
+  python3 vf.py doctor
+  python3 vf.py render --story stories/mira.json --style documentary --voice my.wav --out build/mira_doc
+  python3 vf.py render --story stories/demo_transit.json --style infographic --placeholder-voice --out build/demo
+Options: --fps 24  --frames A:B (partial render for previews)  --jobs 2 (parallel Chrome processes)
+"""
+import argparse, json, os, shutil, subprocess, sys, glob, time, copy
+ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ROOT)
+from audio import timing, placeholder, mix
+from qa import qa as QA
+from core import validate as VAL
+STYLES = ["documentary", "infographic", "news", "stick"]
+
+def sh(cmd, **k): return subprocess.run(cmd, check=True, **k)
+
+def doctor():
+    ok = True
+    for name, cmd in [("node", ["node", "-v"]), ("ffmpeg", ["ffmpeg", "-version"]), ("chrome", [os.environ.get("CHROME_BIN", "google-chrome"), "--version"])]:
+        try: print(name, subprocess.run(cmd, capture_output=True, text=True).stdout.splitlines()[0])
+        except Exception as e: print(name, "MISSING", e); ok = False
+    try:
+        import numpy, scipy; print("numpy", numpy.__version__, "scipy", scipy.__version__)
+    except Exception as e: print("python deps MISSING (pip install -r requirements.txt)"); ok = False
+    return 0 if ok else 1
+
+def page_html(work, story, style):
+    fonts = os.path.join(ROOT, "fonts")
+    ff = ""
+    for fam, w, f in [("Noto Kufi Arabic", 900, "NotoKufiArabic-Black.ttf"), ("Noto Kufi Arabic", 700, "NotoKufiArabic-Bold.ttf"), ("Noto Kufi Arabic", 400, "NotoKufiArabic-Regular.ttf"), ("Noto Naskh Arabic", 700, "NotoNaskhArabic-Bold.ttf"), ("Noto Naskh Arabic", 400, "NotoNaskhArabic-Regular.ttf")]:
+        ff += f'@font-face{{font-family:"{fam}";font-weight:{w};src:url("file://{fonts}/{f}")}}\n'
+    s = lambda p: f'<script src="file://{p}"></script>'
+    need_gl = style == "documentary"
+    html = f'<!doctype html><html><head><meta charset="utf-8"><style>{ff}html,body{{margin:0;background:#000}}canvas{{display:block}}</style></head><body><canvas id="c" width="720" height="1280"></canvas>\n'
+    html += s(f"{work}/story.js") + s(f"{work}/timing.js") + s(f"{ROOT}/core/common.js")
+    if need_gl: html += s(f"{ROOT}/core/gl3d.js")
+    html += s(f"{ROOT}/core/engine.js") + s(f"{ROOT}/styles/{style}/style.js")
+    html += "<script>window.ready=(async()=>{await loadFonts();await STYLE.init();return true})();function render(t){STYLE.render(t)}</script></body></html>"
+    open(f"{work}/page.html", "w").write(html)
+
+def render_frames(work, frames, fps, dur, jobs, rng):
+    total = int(round(dur * fps)); a, b = rng if rng else (0, total)
+    b = min(b, total); chunks = []; n = b - a
+    for j in range(jobs):
+        s = a + n * j // jobs; e = a + n * (j + 1) // jobs
+        if e > s: chunks.append((s, e))
+    procs = [subprocess.Popen(["node", f"{ROOT}/core/cdp.mjs", f"{work}/page.html", frames, str(fps), str(dur), str(s), str(e), "1"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for s, e in chunks]
+    for p in procs:
+        out = p.communicate()[0]
+        if p.returncode: print(out); raise SystemExit("render failed")
+    return b - a
+
+def main():
+    ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd")
+    sub.add_parser("doctor")
+    vv = sub.add_parser("validate"); vv.add_argument("--story", required=True); vv.add_argument("--style", choices=STYLES, required=True)
+    r = sub.add_parser("render"); r.add_argument("--story", required=True); r.add_argument("--style", choices=STYLES, required=True)
+    r.add_argument("--voice"); r.add_argument("--placeholder-voice", action="store_true"); r.add_argument("--out", required=True)
+    r.add_argument("--fps", type=int, default=24); r.add_argument("--frames"); r.add_argument("--jobs", type=int, default=2)
+    r.add_argument("--crf", type=int, default=24); r.add_argument("--resume", action="store_true", help="keep existing frames and render only missing ones (use after an interrupted run)")
+    a = ap.parse_args()
+    if a.cmd == "doctor": return doctor()
+    if a.cmd == "validate":
+        errs = VAL.check(json.load(open(a.story)), a.style)
+        print("OK" if not errs else "\n".join("ERROR: " + e for e in errs)); return 1 if errs else 0
+    if a.cmd != "render": ap.print_help(); return 1
+    out = os.path.abspath(a.out); work = out + "/work"; frames = work + "/frames"
+    if not a.resume: shutil.rmtree(work, ignore_errors=True)
+    os.makedirs(frames, exist_ok=True)
+    if a.resume: os.environ["VF_RESUME"] = "1"
+    story = json.load(open(a.story)); name = story.get("name", "video")
+    errs = VAL.check(story, a.style)
+    if errs: raise SystemExit("story invalid:\n" + "\n".join("  " + e for e in errs))
+    # resolve asset paths to absolute file URLs
+    for k, v in (story.get("assets") or {}).items():
+        p = v if os.path.isabs(v) else os.path.join(ROOT, v) if os.path.exists(os.path.join(ROOT, v)) else os.path.join(os.path.dirname(os.path.abspath(a.story)), v)
+        if not os.path.exists(p): raise SystemExit(f"asset not found: {v}")
+        story["assets"][k] = "file://" + p
+    # voice
+    voice = os.path.join(work, "voice_in.wav")
+    if a.voice: sh(["ffmpeg", "-y", "-loglevel", "error", "-i", a.voice, "-ac", "1", "-ar", "48000", voice])
+    elif a.placeholder_voice:
+        cast = story.get("cast") or {}; sp = [(b or {}).get("speaker") for b in (story.get("beats") or [])] or [None] * len(story["phrases"])
+        placeholder.make(story["phrases"], voice, pitches=[(cast.get(s) or {}).get("voice_hz") or (260 if (cast.get(s) or {}).get("kind") == "child" else 120) if s else None for s in sp])
+    else: raise SystemExit("give --voice file.wav or --placeholder-voice")
+    vnorm = os.path.join(work, "voice_norm.wav"); mix.loudnorm_voice(voice, vnorm)
+    t = timing.analyze(vnorm, story["phrases"], a.fps)
+    if story.get("phrase_starts") and len(story["phrase_starts"]) == len(story["phrases"]): t["pt"] = story["phrase_starts"]; t["method"] = "manual (story.phrase_starts)"
+    json.dump(t, open(f"{work}/timing.json", "w"))
+    timing.write_js(t, f"{work}/timing.js")
+    open(f"{work}/story.js", "w").write("window.STORY=" + json.dumps(story, ensure_ascii=False) + ";")
+    print(f"voice {t['dur']}s, phrase timing: {t['method']}")
+    page_html(work, story, a.style)
+    rng = tuple(int(x) for x in a.frames.split(":")) if a.frames else None
+    t0 = time.time(); n = render_frames(work, frames, a.fps, t["dur"], a.jobs, rng); print(f"rendered {n} frames in {time.time()-t0:.0f}s")
+    # scene times for the audio cues
+    st = copy.deepcopy(story)
+    for i, sc in enumerate(st["scenes"]): sc["t0"] = 0 if i == 0 else t["pt"][sc["from"]]
+    for i, sc in enumerate(st["scenes"]): sc["t1"] = st["scenes"][i + 1]["t0"] if i + 1 < len(st["scenes"]) else t["dur"]; sc["d"] = sc["t1"] - sc["t0"]
+    final = f"{work}/audio_final.wav"; mix.build(st, t, vnorm, a.style, final, work)
+    mp4 = f"{out}/{name}_{a.style}.mp4"
+    sh(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(a.fps), "-i", f"{frames}/%05d.jpg", "-i", final, "-c:v", "libx264", "-preset", "medium", "-crf", str(a.crf), "-maxrate", "4M", "-bufsize", "8M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-shortest", mp4])
+    if rng:
+        print("partial render (preview), skipping QA:", mp4); return 0
+    rep = QA.run(mp4, vnorm, frames, a.fps, f"{out}/{name}_{a.style}_qa.json", a.style)
+    QA.contact_sheet(mp4, f"{out}/{name}_{a.style}_contact.png", t["dur"])
+    print(json.dumps({k: rep[k] for k in ("loudness_LUFS", "true_peak_dBFS", "voice_lag_ms", "freeze_segments", "black_segments", "automated_pass")}))
+    print("wrote", mp4)
+    return 0
+
+if __name__ == "__main__": sys.exit(main())
