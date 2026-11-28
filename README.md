@@ -1,5 +1,7 @@
 # Video Factory
 
+**Working on this repo (human or agent): start with `AGENTS.md`, then `docs/ROADMAP.md`.**
+
 Makes vertical (720x1280, 24 fps) narrated short videos from a story file plus a voice WAV, entirely on the command line, with no GPU.
 Each frame is drawn by code in headless Chrome (WebGL or Canvas2D), then ffmpeg encodes video and a synthesized, ducked sound bed is mixed under the voice.
 Built for Arabic (right-to-left, shaped text), works with any text.

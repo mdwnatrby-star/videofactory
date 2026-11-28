@@ -1,0 +1,18 @@
+# Changelog
+
+## Unreleased
+- Merged PR #1: visual-direction layer for Stick (per-beat `visual` block, camera shot/focus/move, gaze, hand-attached props, `vf.py visual-audit`, tests, CI).
+- Added emotional proof story `stories/emotional/khubz_ummi_visual.json` (placeholder tone voice, visual proof only).
+- Added AGENTS.md, CONTRIBUTING.md, PR template, docs/ROADMAP.md.
+
+## 0.3.x
+- Emotional story guide and lint; three fictional Arabic scripts (stories/emotional/).
+- New poses (think, facepalm, cross_arms, run, cheer) and props (phone, bulb, arrow, coin, warning, cross, tick, trophy).
+- Karaoke word times snap to voice-envelope dips; `word_starts` override.
+- `vf.py draft` (dialogue, listicle, before_after), karaoke captions, loop ending, progress bars.
+
+## 0.2
+- Platform presets (tiktok, reels, shorts), retention lint, music hook, loudness chain, stick style v0.2.
+
+## 0.1
+- Core renderer, validation, four styles (documentary, infographic, news, stick), audio, QA.
