@@ -25,7 +25,7 @@ Goal (owner decision): ONE repo specialised in Stickman 3D vertical videos (stor
 7. Tests cover validation and audit only; no render regression tests.
 
 ## Priorities
-0. Stickman 3D: judge motion at full frame rate (only frames inspected so far), richer faces/hands, clothes and hair, more sets (school, home, crowd silhouettes), contact (hand on object, hug), footsteps/rain sound effects, real-voice proof.
+0. Stickman 3D: judge motion at full frame rate (only frames inspected so far), richer faces/hands, clothes and hair, more sets (school, home, crowd silhouettes), contact (hand on object, hug), real-voice proof. (Generated ambience, rain, footsteps, thud, rustle: done, not yet heard by a person.)
 1. Render the spatial3d proof and inspect several distinct worlds, camera moves and object scales.
 2. Add render regression tests/contact-sheet comparison across all visual languages.
 3. Continue Stick framing and performance refinement without letting it define every format.

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- stickman3d audio: generated ambience per world (street, room, field, studio, void), rain bed, footsteps for walk/run, thud for fall, cloth rustle for hug, coin and door foley. No samples, deterministic. Placeholder voice only; not heard by a person.
+- New philosophical test story `stories/philosophy/ma_la_tamlik.json` (fiction, 36 s placeholder).
+- Fix: visual audit now accepts `low` and `over_shoulder` shots (renderer already supported them).
 - Merged the multi-format director and spatial3d renderer (hybrid per-scene styles). CI now runs on main and PRs only.
 - New primary style `stickman3d` (docs/STICKMAN3D.md): rigged 3D stickman, 3D props and sets, light moods, 3D rain, camera rig; `fall` pose; beat fields `world`, `light`, actor `z`, camera `angle`/`orbit`/`from`/`tight`. `character_narrative` now routes to stickman3d; `legacy_stick_2d` routes to stick.
 - Add explicit per-scene visual-language routing, shared-timeline hybrid rendering and a mixed-engine proof fixture.

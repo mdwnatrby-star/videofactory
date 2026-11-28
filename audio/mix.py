@@ -117,6 +117,47 @@ def build(story, timing, voice_norm, style, out_wav, tmp, music=None, lufs=-16):
                 elif pr.get("enter") == "pop": place(bed, pop(500), tb, .5)
             for ad in b.get("actors") or []:
                 if ad.get("x") is not None: place(bed, tick(300, .1), t0 + (ad.get("delay") or 0), .15)
+        if style == "stickman3d":
+            # generated ambience and foley (no samples): world tone, rain, footsteps, thuds. Deterministic.
+            def step(heavy=False):
+                n = int(.14 * SR); t = np.arange(n) / SR
+                th = (np.sin(2 * np.pi * (95 if heavy else 130) * t) * np.exp(-t * 38)).astype(np.float32)
+                return th * .9 + filt(noise(n), 'low', [900]) * np.exp(-t * 55) * .5
+            def coin():
+                n = int(.5 * SR); t = np.arange(n) / SR
+                return ((np.sin(2 * np.pi * 2637 * t) + .6 * np.sin(2 * np.pi * 3520 * t)) * np.exp(-t * 9)).astype(np.float32) * .18
+            beats = story.get("beats") or []; pt = timing["pt"]; dur = timing["dur"]
+            ends = [pt[i + 1] if i + 1 < len(pt) else dur for i in range(len(pt))]
+            world = (story["scenes"][0].get("world") if story.get("scenes") else None) or "studio"
+            env_w = np.zeros(N, np.float32); wmap = {}
+            rain_on = np.zeros(N, np.float32); weather = "none"
+            amb = {"street": (filt(noise(N), 'band', [70, 260]) * .9, .09), "room": (filt(noise(N), 'band', [90, 400]) * .5, .03),
+                   "field": (filt(noise(N), 'band', [250, 1400]) * (.5 + .5 * np.sin(2 * np.pi * .13 * tt)), .06),
+                   "studio": (filt(noise(N), 'band', [80, 300]) * .4, .02), "void": (np.sin(2 * np.pi * 61 * tt).astype(np.float32) * .5, .03)}
+            for i, b in enumerate(beats):
+                a0, a1 = int(pt[i] * SR), min(N, int(ends[i] * SR))
+                if b and b.get("world"): world = b["world"]
+                if b and b.get("weather"): weather = b["weather"]
+                if a1 <= a0: continue
+                src, g = amb.get(world, amb["studio"]); bed[a0:a1] += src[a0:a1] * g
+                if weather == "rain": rain_on[a0:a1] = 1
+                if not b: continue
+                t0, t1 = pt[i], ends[i]
+                for ad in b.get("actors") or []:
+                    if ad.get("show") is False: continue
+                    pose = ad.get("pose")
+                    if pose in ("walk", "run"):
+                        gap = .55 if pose == "walk" else .3; k = 0; tt0 = t0 + (ad.get("delay") or 0) + .1
+                        while tt0 < min(t1, t0 + 3.2): place(bed, step(pose == "run"), tt0, .35 if k % 2 else .28); tt0 += gap; k += 1
+                    if pose == "fall": place(bed, boom(.6, 70), t0 + .35, .9); place(bed, filt(noise(int(.3 * SR)), 'low', [600]), t0 + .35, .5)
+                    if pose == "hug": place(bed, filt(noise(int(.5 * SR)), 'band', [800, 3000]) * np.hanning(int(.5 * SR)).astype(np.float32), t0 + .15, .12)
+                for pr in b.get("props") or []:
+                    if pr.get("type") == "coin": place(bed, coin(), t0 + .45, .8)
+                    if pr.get("type") == "door": place(bed, boom(.4, 85), t0 + .3, .6)
+            if rain_on.any():
+                r = rain_on.copy(); k = int(.8 * SR); r = np.convolve(r, np.ones(k, np.float32) / k, 'same')
+                rn = filt(noise(N), 'band', [1800, 7500]) * .075 + filt(noise(N), 'band', [300, 900]) * .05
+                rn = rn * (.85 + .15 * np.sin(2 * np.pi * .21 * tt)); bed += rn * r
         gain = .8
     else:  # news
         bed = filt(noise(N), 'band', [80, 300]) * .12 + np.sin(2 * np.pi * 73.4 * tt) * .08

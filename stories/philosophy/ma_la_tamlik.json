@@ -1,0 +1,349 @@
+{
+ "name": "rih_wa_insan",
+ "lang": "ar",
+ "genre": "philosophy",
+ "visual_director": true,
+ "captions": "karaoke",
+ "progress_bar": true,
+ "meta": {
+  "title": "ما لا تملكه",
+  "fiction": true
+ },
+ "arc": {
+  "pain": 0,
+  "turn": 8,
+  "hope": 10
+ },
+ "cast": {
+  "man": {
+   "kind": "adult",
+   "voice_hz": 125
+  },
+  "elder": {
+   "kind": "adult",
+   "voice_hz": 100,
+   "color": "#cdbfa4"
+  }
+ },
+ "phrases": [
+  "كان رجل يقف كل صباح على التلّ ويصرخ في الريح.",
+  "يريدها أن تهدأ، وأن تتوقف عن قلب كل شيء.",
+  "لكن الريح لم تسمعه يوماً.",
+  "قال له شيخ يمرّ: أنت لا تملك الريح.",
+  "تملك شيئاً واحداً فقط، كيف تقف حين تهبّ.",
+  "جلس الرجل طويلاً، وفكّر.",
+  "كم من الأشياء قضى عمره يحاول أن يحكمها؟",
+  "كلام الناس، وأحكامهم، وما سيحدث غداً.",
+  "ثم نهض، وفتح يديه للريح بدل أن يقاتلها.",
+  "لم تتغير الريح، لكنه تغيّر.",
+  "وصار يمشي في وجهها مطمئناً.",
+  "ما الشيء الذي تحاول أن تحكمه، وليس بيدك؟"
+ ],
+ "scenes": [
+  {
+   "type": "stick",
+   "from": 0,
+   "world": "field"
+  }
+ ],
+ "beats": [
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.5,
+     "pose": "hands_up",
+     "mood": "angry",
+     "gaze": "up",
+     "dir": 1
+    }
+   ],
+   "visual": {
+    "intent": "peak",
+    "subtext": "He shouts at what he cannot control.",
+    "action": "He raises his fists to the wind.",
+    "camera": {
+     "shot": "wide",
+     "move": "push",
+     "focus": "man"
+    }
+   },
+   "light": "dusk",
+   "weather": "none",
+   "world": "field"
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.5,
+     "pose": "cross_arms",
+     "mood": "angry",
+     "gaze": "up"
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "Frustration.",
+    "action": "He stands tense.",
+    "camera": {
+     "shot": "medium",
+     "move": "push",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.5,
+     "pose": "slump",
+     "mood": "sad"
+    }
+   ],
+   "visual": {
+    "intent": "pause",
+    "subtext": "The wind ignores him.",
+    "action": "His shoulders drop.",
+    "camera": {
+     "shot": "close",
+     "move": "hold",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "elder",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.3,
+     "pose": "listen",
+     "mood": "worried",
+     "gaze": "toward"
+    },
+    {
+     "id": "elder",
+     "x": 0.8,
+     "pose": "point",
+     "mood": "neutral",
+     "dir": -1,
+     "gaze": "toward"
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "A passing elder speaks.",
+    "action": "The elder walks in and points at the horizon.",
+    "camera": {
+     "shot": "wide",
+     "move": "pull",
+     "focus": "elder"
+    }
+   }
+  },
+  {
+   "speaker": "elder",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.3,
+     "pose": "listen",
+     "mood": "neutral",
+     "gaze": "toward"
+    },
+    {
+     "id": "elder",
+     "x": 0.8,
+     "pose": "open_hands",
+     "mood": "neutral",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "turn",
+    "subtext": "The one thing he owns.",
+    "action": "The elder opens his hands.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "elder"
+    }
+   }
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.5,
+     "pose": "sit",
+     "mood": "tired",
+     "gaze": "down"
+    },
+    {
+     "id": "elder",
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "pause",
+    "subtext": "He sits and thinks.",
+    "action": "He sits on the ground.",
+    "camera": {
+     "shot": "medium",
+     "move": "push",
+     "focus": "man"
+    }
+   },
+   "light": "cold"
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.5,
+     "pose": "think",
+     "mood": "worried",
+     "gaze": "up"
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "Years of trying to control.",
+    "action": "He rests his chin on his hand.",
+    "camera": {
+     "shot": "close",
+     "move": "push",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.5,
+     "pose": "shrug",
+     "mood": "tired",
+     "gaze": "away"
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "Other people, the future.",
+    "action": "He shrugs, tired.",
+    "camera": {
+     "shot": "close",
+     "move": "hold",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.5,
+     "pose": "open_hands",
+     "mood": "relieved",
+     "gaze": "up"
+    }
+   ],
+   "visual": {
+    "intent": "turn",
+    "subtext": "He stops fighting.",
+    "action": "He stands and opens his hands.",
+    "camera": {
+     "shot": "low",
+     "move": "push",
+     "focus": "man"
+    }
+   },
+   "light": "warm"
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.5,
+     "pose": "stand",
+     "mood": "relieved",
+     "gaze": "up"
+    }
+   ],
+   "visual": {
+    "intent": "peak",
+    "subtext": "Nothing changed outside.",
+    "action": "He breathes.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.3,
+     "pose": "walk",
+     "mood": "happy",
+     "gaze": "toward"
+    }
+   ],
+   "visual": {
+    "intent": "hope",
+    "subtext": "Walking into the wind.",
+    "action": "He walks forward, calm.",
+    "camera": {
+     "shot": "wide",
+     "move": "pull",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.5,
+     "pose": "point",
+     "mood": "neutral",
+     "gaze": "toward"
+    }
+   ],
+   "visual": {
+    "intent": "question",
+    "subtext": "The question to the viewer.",
+    "action": "He points at the viewer.",
+    "camera": {
+     "shot": "close",
+     "move": "push",
+     "focus": "man"
+    }
+   },
+   "light": "day",
+   "big": [
+    {
+     "text": "لا تملك الريح"
+    },
+    {
+     "text": "تملك وقفتك",
+     "color": "red"
+    }
+   ]
+  }
+ ]
+}
