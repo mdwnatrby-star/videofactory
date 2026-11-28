@@ -23,7 +23,7 @@ for(let f=s;f<e;f+=step){
   if(process.env.VF_RESUME&&fs.existsSync(`${outDir}/${String(f).padStart(5,'0')}.jpg`))continue;
   const t=f/parseFloat(fps);
   const ev1=await send('Runtime.evaluate',{expression:`render(${t})`,returnByValue:true});
-  if(ev1.result?.exceptionDetails){console.error('render error at',f,JSON.stringify(ev1.result.exceptionDetails).slice(0,800));process.exit(3)}
+  if(ev1.result?.exceptionDetails){console.error('render error at',f,ev1.result.exceptionDetails?.exception?.description||JSON.stringify(ev1.result.exceptionDetails));process.exit(3)}
   const sh=await send('Page.captureScreenshot',{format:'jpeg',quality:92});
   fs.writeFileSync(`${outDir}/${String(f).padStart(5,'0')}.jpg`,Buffer.from(sh.result.data,'base64'));
   if(f%48===0)console.log('frame',f,'/',total,((Date.now()-t0)/1000).toFixed(0)+'s');
