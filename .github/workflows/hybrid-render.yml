@@ -1,0 +1,48 @@
+name: Hybrid visual-language render
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feat/multiformat-director-spatial3d]
+jobs:
+  hybrid-render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Unit tests and syntax checks
+        run: |
+          python -m unittest discover -s tests -v
+          python -m py_compile vf.py core/*.py audio/*.py qa/*.py
+          node --check core/common.js
+          node --check core/engine.js
+          node --check styles/documentary/style.js
+          node --check styles/infographic/style.js
+          node --check styles/news/style.js
+          node --check styles/stick/style.js
+          node --check styles/spatial3d/style.js
+          python -c "import json; json.load(open('schemas/story.schema.json', encoding='utf-8'))"
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Validate hybrid fixture
+        run: python vf.py validate --story stories/demos/multiformat_hybrid.json --style auto
+      - name: Lint hybrid fixture
+        run: python vf.py lint --story stories/demos/multiformat_hybrid.json --style auto --platform generic
+      - name: Render mixed-engine preview
+        run: python vf.py render --story stories/demos/multiformat_hybrid.json --style auto --placeholder-voice --out build/hybrid-ci --fps 8 --jobs 1
+      - name: Upload proof
+        uses: actions/upload-artifact@v4
+        with:
+          name: hybrid-visual-language-render-proof
+          path: |
+            build/hybrid-ci/*.mp4
+            build/hybrid-ci/*_contact.png
+            build/hybrid-ci/*_qa.json
+          if-no-files-found: error

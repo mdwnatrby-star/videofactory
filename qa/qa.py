@@ -3,7 +3,7 @@ import subprocess, json, re, glob, os
 import numpy as np
 from scipy import signal
 
-def run(mp4, voice_norm, frames_dir, fps, report_path, style=None, phrases=None, pt=None, dur=None, lufs=-16, platform='generic', lint=None):
+def run(mp4, voice_norm, frames_dir, fps, report_path, style=None, phrases=None, pt=None, dur=None, lufs=-16, platform='generic', lint=None, render_styles=None):
     r = {}
     p = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-of", "json", mp4], capture_output=True, text=True).stdout)
     v = [s for s in p["streams"] if s["codec_type"] == "video"][0]; a = [s for s in p["streams"] if s["codec_type"] == "audio"][0]
@@ -20,7 +20,9 @@ def run(mp4, voice_norm, frames_dir, fps, report_path, style=None, phrases=None,
     m_ = np.frombuffer(raw, np.float32); v_ = np.frombuffer(ref, np.float32); L = min(len(m_), len(v_))
     c = signal.correlate(m_[:L], v_[:L], mode="full", method="fft"); r["voice_lag_ms"] = round((np.argmax(c) - (L - 1)) / 6000 * 1000, 1)
     # frozen / black segments
-    f = subprocess.run(["ffmpeg", "-nostats", "-i", mp4, "-vf", f"freezedetect=n=0.001:d={4.0 if style == 'stick' else 1.0},blackdetect=d=0.2:pix_th=0.05", "-an", "-f", "null", "-"], capture_output=True, text=True).stderr
+    slow_hold_styles = {"stick", "spatial3d"}
+    freeze_limit = 4.0 if style in ("stick", "spatial3d") or slow_hold_styles.intersection(render_styles or []) else 1.0
+    f = subprocess.run(["ffmpeg", "-nostats", "-i", mp4, "-vf", f"freezedetect=n=0.001:d={freeze_limit},blackdetect=d=0.2:pix_th=0.05", "-an", "-f", "null", "-"], capture_output=True, text=True).stderr
     r["freeze_segments"] = len(re.findall("freeze_start", f)); r["black_segments"] = len(re.findall("black_start", f))
     # text overflow flags from the renderer
     ov = []

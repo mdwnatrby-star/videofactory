@@ -72,13 +72,46 @@
               "cards",
               "timeline",
               "cta",
-              "stick"
+              "stick",
+              "spatial3d"
             ]
           },
           "from": {
             "type": "integer",
             "minimum": 0,
             "description": "first phrase index of the scene; scenes[0].from = 0, strictly increasing"
+          },
+          "world": {
+            "enum": [
+              "space",
+              "studio",
+              "city",
+              "room",
+              "forest",
+              "gallery",
+              "abstract",
+              "void"
+            ]
+          },
+          "camera": {
+            "$ref": "#/$defs/spatialCamera"
+          },
+          "objects": {
+            "type": "array",
+            "maxItems": 120,
+            "items": {
+              "$ref": "#/$defs/spatialObject"
+            }
+          },
+          "visual_language": {
+            "enum": [
+              "stick",
+              "documentary",
+              "infographic",
+              "news",
+              "spatial3d"
+            ],
+            "description": "Optional explicit renderer for this scene. Overrides the project-level visual-language fallback."
           }
         }
       }
@@ -128,6 +161,52 @@
     "visual_director": {
       "type": "boolean",
       "description": "Enable structural checks for an authored independent visual-narrative plan."
+    },
+    "director": {
+      "type": "object",
+      "description": "Explicit creative brief metadata. Routing never guesses from script wording.",
+      "properties": {
+        "content_mode": {
+          "enum": [
+            "character_narrative",
+            "cinematic_documentary",
+            "data_explainer",
+            "news_analysis",
+            "spatial_explainer",
+            "product_visualization",
+            "abstract_visual"
+          ]
+        },
+        "visual_language": {
+          "enum": [
+            "auto",
+            "stick",
+            "documentary",
+            "infographic",
+            "news",
+            "spatial3d"
+          ]
+        },
+        "world": {
+          "enum": [
+            "space",
+            "studio",
+            "city",
+            "room",
+            "forest",
+            "gallery",
+            "abstract",
+            "void"
+          ]
+        },
+        "variation": {
+          "enum": [
+            "low",
+            "balanced",
+            "high"
+          ]
+        }
+      }
     }
   },
   "$defs": {
@@ -257,7 +336,8 @@
                   "warning",
                   "cross",
                   "tick",
-                  "trophy", "bubbles",
+                  "trophy",
+                  "bubbles",
                   "text",
                   "bread",
                   "envelope",
@@ -445,6 +525,161 @@
               }
             }
           }
+        }
+      }
+    },
+    "spatialObject": {
+      "type": "object",
+      "required": [
+        "shape"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "shape": {
+          "enum": [
+            "cube",
+            "sphere",
+            "cylinder",
+            "cone",
+            "torus",
+            "plane",
+            "pyramid"
+          ]
+        },
+        "position": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "scale": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "rotation": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "label": {
+          "type": "string"
+        },
+        "motion": {
+          "enum": [
+            "spin",
+            "spin_x",
+            "float",
+            "pulse",
+            "orbit"
+          ]
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "amplitude": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "phase": {
+          "type": "number"
+        }
+      }
+    },
+    "spatialCamera": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "target": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "fov": {
+          "type": "number",
+          "minimum": 24,
+          "maximum": 90
+        },
+        "motion": {
+          "enum": [
+            "static",
+            "orbit",
+            "dolly_in",
+            "dolly_out",
+            "crane"
+          ]
         }
       }
     }

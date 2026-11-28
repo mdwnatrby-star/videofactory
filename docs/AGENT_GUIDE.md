@@ -5,7 +5,7 @@ Goal: turn a plain-text brief into a finished vertical video with this factory. 
 ## 0. Inputs
 - A brief (plain text). Example: stories/example_brief.txt.
 - A voice recording or synthesized speech WAV of the phrases, in order, with a short pause between sentences. You must produce this; the factory has no voice. For a dry run use `--placeholder-voice` (tones, not speech).
-- Style: `stick` (dialogue with stick figures), or `documentary`, `infographic`, `news`. See docs/SCENE_TYPES.md and docs/STICK_FORMAT.md.
+- Visual language: `stick`, `documentary`, `infographic`, `news`, or `spatial3d`. Choose with explicit `director.content_mode` and `--style auto`, or specify `--style` manually. Do not force Stick/story structure onto data, product, abstract or spatial concepts. See docs/DIRECTOR_AND_SPATIAL3D.md.
 
 ## 1. One-time setup (on the machine that runs it)
 ```
@@ -89,3 +89,7 @@ Deliver the MP4 and contact sheet, plus a note stating: which voice was used (re
 
 ## 7. Content rules
 Write original scripts, characters and scenes. The style is a look (dark background, one red accent, stick puppets, props that drop in); do not recreate another creator's story, characters or footage. Do not put secrets or tool names in the video or captions.
+
+
+## Multi-format projects
+Classify each new brief explicitly with `director.content_mode`: character narrative, cinematic documentary, data explainer, news analysis, spatial explainer, product visualization or abstract visual. Do not infer the mode from a keyword in the script. Use `--style auto` only after setting that metadata. For spatial scenes, change the world, object layout and camera when the visual idea changes. The current CLI uses one renderer for a complete output; it does not yet composite multiple renderer families within one MP4.

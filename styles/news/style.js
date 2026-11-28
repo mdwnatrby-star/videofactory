@@ -11,7 +11,7 @@ function bullets(sc) {
   if (sc.chips) return sc.chips; if (sc.steps) return sc.steps.map(s => s.label); if (sc.items) return sc.items.map(s => s.label);
   if (sc.labels) return sc.labels.map(s => s.a + ' ' + s.b); if (sc.button) return [sc.button]; if (sc.query) return [sc.query]; return sc.ticker || [] }
 function drawText(s, px, py, size, col, w = 900, maxw = 600, f = K) { size = fit(s, maxw, size, w, f); x.font = `${w} ${size}px ${f}`; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(s, px, py) }
-window.STYLE = {
+window.VF_RENDERERS = window.VF_RENDERERS || {}; window.VF_RENDERERS.news = {
   async init() {},
   render(t) {
     const k = shotIdx(t), sc = SC[k], lt = t - sc.t0;

@@ -71,6 +71,38 @@ def build(story, timing, voice_norm, style, out_wav, tmp, music=None, lufs=-16):
             for k in range(len(items)): place(bed, pop(380 + 60 * k), cue_times(sc, [k / max(1, len(items)) * .85])[0], .6)
             place(bed, pop(300), sc["t0"] + .1, .8)
         gain = .7
+    elif style == "spatial3d":
+        pad = (np.sin(2 * np.pi * 55 * tt) * .18 + np.sin(2 * np.pi * 82.4 * tt) * .12) * (.65 + .35 * np.sin(2 * np.pi * .07 * tt))
+        bed = pad + filt(noise(N), 'band', [180, 700]) * .035
+        for i, c in enumerate(cuts):
+            if i: place(bed, whoosh(.8, True), c - .35, .28)
+        for sc in story["scenes"]:
+            for i, obj in enumerate(sc.get("objects") or []):
+                if obj.get("motion") in ("pulse", "orbit", "spin"):
+                    place(bed, chime([392, 494, 587, 659][i % 4], .7), sc["t0"] + .25 + i * .12, .13)
+        gain = .42
+    elif style == "hybrid":
+        # One continuous bed; restrained accents follow each scene's selected renderer.
+        bed = (np.sin(2 * np.pi * 55 * tt) * .12 + np.sin(2 * np.pi * 82.4 * tt) * .08) * (.7 + .3 * np.sin(2 * np.pi * .08 * tt))
+        bed += filt(noise(N), 'band', [180, 900]) * .025
+        for i, sc in enumerate(story["scenes"]):
+            profile, t0 = sc.get("visual_language", "infographic"), sc["t0"]
+            if profile == "documentary":
+                place(bed, boom(1.0, 52), t0, .35)
+                if i: place(bed, whoosh(.7, True), t0 - .3, .24)
+            elif profile == "infographic":
+                place(bed, pop(420), t0 + .08, .28)
+                items = sc.get("chips") or sc.get("steps") or sc.get("items") or sc.get("labels") or []
+                for k in range(min(6, len(items))): place(bed, tick(1100 + k * 120, .055), t0 + .35 + k * .18, .14)
+            elif profile == "news":
+                place(bed, pop(270), t0 + .06, .3)
+                place(bed, tick(1900, .045), t0 + .28, .16)
+            elif profile == "spatial3d":
+                place(bed, chime(392 + (i % 4) * 65, .9), t0 + .18, .22)
+                if i: place(bed, whoosh(.8, True), t0 - .3, .2)
+            elif profile == "stick":
+                place(bed, tick(340, .08), t0 + .1, .12)
+        gain = .48
     elif style == "stick":
         bed = filt(noise(N), 'band', [60, 400]) * .05
         place(bed, boom(.5, 60), 0, .0)
