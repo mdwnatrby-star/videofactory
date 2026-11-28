@@ -1,0 +1,330 @@
+{
+  "name": "network_paths_3d",
+  "lang": "ar",
+  "director": {
+    "content_mode": "spatial_explainer",
+    "visual_language": "auto",
+    "world": "space",
+    "variation": "high"
+  },
+  "meta": {
+    "title": "كيف تجد البيانات طريقها؟"
+  },
+  "captions": "plain",
+  "progress_bar": true,
+  "phrases": [
+    "تبدأ الإشارة من جهازك كنبضة صغيرة.",
+    "ثم تنتقل بين عقد كثيرة، وليس عبر طريق واحد.",
+    "كل عقدة تساعد في تمرير البيانات إلى التالية.",
+    "إذا تعطل مسار، تبحث الشبكة عن طريق بديل.",
+    "وفي النهاية تصل البيانات إلى الخادم المطلوب."
+  ],
+  "scenes": [
+    {
+      "type": "spatial3d",
+      "from": 0,
+      "world": "abstract",
+      "title": "نبضة البداية",
+      "camera": {
+        "position": [
+          0,
+          2.8,
+          8
+        ],
+        "target": [
+          0,
+          1,
+          0
+        ],
+        "fov": 40,
+        "motion": "dolly_in"
+      },
+      "objects": [
+        {
+          "id": "pulse",
+          "shape": "sphere",
+          "position": [
+            0,
+            1.2,
+            0
+          ],
+          "scale": [
+            1.1,
+            1.1,
+            1.1
+          ],
+          "color": "#62e4dc",
+          "motion": "pulse",
+          "label": "الإشارة"
+        },
+        {
+          "id": "ring",
+          "shape": "torus",
+          "position": [
+            0,
+            1.2,
+            0
+          ],
+          "scale": [
+            2.3,
+            2.3,
+            2.3
+          ],
+          "color": "#f5b85b",
+          "rotation": [
+            70,
+            0,
+            0
+          ],
+          "motion": "spin"
+        }
+      ]
+    },
+    {
+      "type": "spatial3d",
+      "from": 1,
+      "world": "space",
+      "title": "عقد متعددة",
+      "camera": {
+        "position": [
+          0,
+          5,
+          12
+        ],
+        "target": [
+          0,
+          1,
+          0
+        ],
+        "fov": 48,
+        "motion": "orbit"
+      },
+      "objects": [
+        {
+          "id": "n1",
+          "shape": "sphere",
+          "position": [
+            -3,
+            1,
+            0
+          ],
+          "scale": [
+            0.65,
+            0.65,
+            0.65
+          ],
+          "color": "#62d6cb",
+          "motion": "float",
+          "label": "عقدة"
+        },
+        {
+          "id": "n2",
+          "shape": "sphere",
+          "position": [
+            0,
+            2,
+            -1
+          ],
+          "scale": [
+            0.75,
+            0.75,
+            0.75
+          ],
+          "color": "#e8ad5b",
+          "motion": "pulse"
+        },
+        {
+          "id": "n3",
+          "shape": "sphere",
+          "position": [
+            3,
+            1,
+            0
+          ],
+          "scale": [
+            0.65,
+            0.65,
+            0.65
+          ],
+          "color": "#7e9cff",
+          "motion": "float"
+        },
+        {
+          "id": "link1",
+          "shape": "cylinder",
+          "position": [
+            -1.5,
+            1.5,
+            -0.5
+          ],
+          "scale": [
+            0.12,
+            3.4,
+            0.12
+          ],
+          "rotation": [
+            0,
+            0,
+            -62
+          ],
+          "color": "#d9e8ff"
+        },
+        {
+          "id": "link2",
+          "shape": "cylinder",
+          "position": [
+            1.5,
+            1.5,
+            -0.5
+          ],
+          "scale": [
+            0.12,
+            3.4,
+            0.12
+          ],
+          "rotation": [
+            0,
+            0,
+            62
+          ],
+          "color": "#d9e8ff"
+        }
+      ]
+    },
+    {
+      "type": "spatial3d",
+      "from": 3,
+      "world": "city",
+      "title": "مسار بديل",
+      "camera": {
+        "position": [
+          0,
+          7,
+          13
+        ],
+        "target": [
+          0,
+          2,
+          0
+        ],
+        "fov": 50,
+        "motion": "crane"
+      },
+      "objects": [
+        {
+          "id": "route-a",
+          "shape": "torus",
+          "position": [
+            -2,
+            1.2,
+            -2
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ],
+          "rotation": [
+            80,
+            0,
+            0
+          ],
+          "color": "#ffbf68",
+          "motion": "spin"
+        },
+        {
+          "id": "route-b",
+          "shape": "torus",
+          "position": [
+            2,
+            1.2,
+            -2
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ],
+          "rotation": [
+            80,
+            0,
+            0
+          ],
+          "color": "#65ddd2",
+          "motion": "spin"
+        },
+        {
+          "id": "signal",
+          "shape": "sphere",
+          "position": [
+            0,
+            2,
+            1
+          ],
+          "scale": [
+            0.55,
+            0.55,
+            0.55
+          ],
+          "color": "#ffffff",
+          "motion": "float"
+        }
+      ]
+    },
+    {
+      "type": "spatial3d",
+      "from": 4,
+      "world": "gallery",
+      "title": "الوصول",
+      "camera": {
+        "position": [
+          0,
+          3,
+          9
+        ],
+        "target": [
+          0,
+          1,
+          0
+        ],
+        "fov": 42,
+        "motion": "dolly_in"
+      },
+      "objects": [
+        {
+          "id": "server",
+          "shape": "cube",
+          "position": [
+            0,
+            1.3,
+            0
+          ],
+          "scale": [
+            1.7,
+            2.4,
+            1.1
+          ],
+          "color": "#617b9e",
+          "motion": "pulse",
+          "label": "الخادم"
+        },
+        {
+          "id": "signal-end",
+          "shape": "sphere",
+          "position": [
+            0,
+            3.1,
+            0
+          ],
+          "scale": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "color": "#65ddd2",
+          "motion": "float"
+        }
+      ]
+    }
+  ]
+}
