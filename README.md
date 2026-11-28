@@ -6,7 +6,7 @@ Makes vertical (720x1280, 24 fps) narrated short videos from a story file plus a
 Each frame is drawn by code in headless Chrome (WebGL or Canvas2D), then ffmpeg encodes video and a synthesized, ducked sound bed is mixed under the voice.
 Built for Arabic (right-to-left, shaped text), works with any text.
 
-Styles: `documentary` (3D WebGL scene engine, camera moves, depth of field, grain), `infographic` (Canvas2D diagrams, 3D wireframe orb, isometric tiles, kinetic type), `news` (simple broadcast layout, starter). `stick` (dark flat 2D stick-figure storytelling with independent visual direction, hand-attached objects and directed camera framing; see docs/STICK_FORMAT.md and docs/VISUAL_DIRECTION.md). Agent runbook: docs/AGENT_GUIDE.md. Reference analysis: docs/DECONSTRUCTION_REPORT.md.
+Visual languages are distinct production choices: `stick` (character performance), `documentary` (cinematic layered environment), `infographic` (data and systems), `news` (broadcast/editorial), and `spatial3d` (procedural 3D objects and environments). Use explicit `director.content_mode` metadata with `--style auto` when the right language should be selected from the project brief. See docs/DIRECTOR_AND_SPATIAL3D.md. Agent runbook: docs/AGENT_GUIDE.md.
 
 ## Requirements
 - Linux, Python 3.10+, Node.js 18+ (no npm packages), ffmpeg with libx264/aac, Google Chrome or Chromium (set `CHROME_BIN` if it is not `google-chrome`).
@@ -38,7 +38,7 @@ audio/timing.py       loudness envelope + phrase start estimation from silence g
 audio/mix.py          loudnorm voice, synthesized pads/wind/ticks/whooshes/booms/pops, envelope ducking, soft limit, final loudnorm
 audio/placeholder.py  speech-like tone for tests
 qa/qa.py              ffprobe, loudness, true peak, voice sync lag, freeze/black detection, text overflow, contact sheets
-styles/<name>/style.js  one file per style: implements the 7 scene types and transitions
+styles/<name>/style.js  one renderer per visual language (including spatial3d)
 stories/*.json        story specs (phrases + scenes)
 assets/               images used by stories
 fonts/                bundled Arabic fonts + notice
@@ -79,3 +79,7 @@ Add the type to every style (`PREP`/`SHOT` in documentary, `SCN` in infographic,
 
 ## Independent visual direction (Stick)
 Set `visual_director: true` and add `visual.intent`, `visual.subtext`, and `visual.action` to each authored beat. The image layer should add meaning rather than illustrate the spoken line. Camera framing, subtitle-free beats, expressive gaze/moods, and hand-attached props are supported. Run `python3 vf.py visual-audit --story stories/my_story.json` for structural coverage. This audit does not judge emotional meaning; final mute/image-only/full-playback review remains required. See [docs/VISUAL_DIRECTION.md](docs/VISUAL_DIRECTION.md).
+
+
+## Multi-format director
+The factory is not limited to narrated stories. Project modes include character narrative, cinematic documentary, data explainer, news analysis, spatial explainer, product visualization and abstract visual work. Add `director.content_mode`; `--style auto` routes from explicit metadata and stops rather than guessing when that metadata is missing. The `spatial3d` renderer creates procedural 3D meshes and allows a different world and camera for each shot. Read [docs/DIRECTOR_AND_SPATIAL3D.md](docs/DIRECTOR_AND_SPATIAL3D.md).

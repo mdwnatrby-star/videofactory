@@ -2,7 +2,7 @@ name: Video Factory quality checks
 
 on:
   push:
-    branches: [main, "feat/visual-director-interactions"]
+    branches: [main, "feat/visual-director-interactions", "feat/multiformat-director-spatial3d"]
   pull_request:
     branches: [main]
 
@@ -23,5 +23,12 @@ jobs:
         run: python -m py_compile vf.py core/*.py qa/*.py audio/*.py
       - name: Stick renderer JavaScript syntax
         run: node --check styles/stick/style.js
+      - name: Spatial renderer JavaScript syntax
+        run: node --check styles/spatial3d/style.js
       - name: Story schema JSON syntax
         run: python -c "import json; json.load(open('schemas/story.schema.json', encoding='utf-8'))"
+
+      - name: Validate multi-format fixtures
+        run: |
+          python vf.py validate --story stories/demos/network_paths_3d.json --style auto
+          python vf.py lint --story stories/demos/network_paths_3d.json --style auto --platform generic

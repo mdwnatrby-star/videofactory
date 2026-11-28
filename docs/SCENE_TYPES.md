@@ -2,7 +2,7 @@
 
 A story file (`stories/*.json`) has `phrases` (the subtitle lines, in order) and `scenes`.
 Each scene starts at the start time of phrase `from` (scene 0 must use `from: 0`) and lasts until the next scene starts.
-All three styles implement all seven scene types. Text is Arabic (RTL), but any text works.
+Documentary, infographic and news share the seven editorial scene types. Stick uses its own beat timeline. Spatial3d uses a separate scene type and object/camera specification. Text is Arabic (RTL), but any text works.
 
 | type | purpose | fields |
 |---|---|---|
@@ -22,3 +22,7 @@ Story `assets`: `backdrop` (documentary hub image, any 720x1280-ish portrait pho
 Cue timing inside a scene: `sc.cue(f)` returns the time at fraction f (0 to 1) of the scene span. Items reveal at evenly spaced fractions.
 
 Optional story field `phrase_starts` (seconds, one per phrase): overrides the estimated timing. Use when auto detection mis-splits your voice.
+
+
+## Spatial 3D scene
+A `spatial3d` scene uses `world`, optional `title`, `camera`, and `objects`. Worlds: space, studio, city, room, forest, gallery, abstract, void. Primitive shapes: cube, sphere, cylinder, cone, torus, plane, pyramid. Each scene may use a distinct world/camera/object arrangement. See [DIRECTOR_AND_SPATIAL3D.md](DIRECTOR_AND_SPATIAL3D.md) for full format and explicit style routing.
