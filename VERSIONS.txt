@@ -1,0 +1,6 @@
+Tested with:
+  Python 3.10.12, numpy 2.2.6, scipy 1.15.3 (see requirements.txt)
+  Node.js v22 (no npm packages needed)
+  ffmpeg 4.4.2 (needs libx264, aac, loudnorm, ebur128, freezedetect, blackdetect, tile)
+  Google Chrome 157 (headless, software WebGL via SwiftShader; set CHROME_BIN to use another binary or Chromium)
+  Linux x86_64, 2 CPU cores, 2 GB RAM, no GPU
