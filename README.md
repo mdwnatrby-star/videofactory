@@ -9,7 +9,7 @@ Built for Arabic (right-to-left, shaped text), works with any text.
 Visual languages are distinct production choices: `stick` (character performance), `documentary` (cinematic layered environment), `infographic` (data and systems), `news` (broadcast/editorial), and `spatial3d` (procedural 3D objects and environments). Use explicit `director.content_mode` metadata with `--style auto` when the right language should be selected from the project brief. See docs/DIRECTOR_AND_SPATIAL3D.md. Agent runbook: docs/AGENT_GUIDE.md.
 
 ## Requirements
-- Linux, Python 3.10+, Node.js 18+ (no npm packages), ffmpeg with libx264/aac, Google Chrome or Chromium (set `CHROME_BIN` if it is not `google-chrome`).
+- Linux, Python 3.10+, Node.js 22+ (no npm packages; required for the built-in WebSocket client in core/cdp.mjs), ffmpeg with libx264/aac, Google Chrome or Chromium (set `CHROME_BIN` if it is not `google-chrome`).
 - `pip install -r requirements.txt` (numpy, scipy). Exact tested versions are in `VERSIONS.txt`.
 - Check: `python3 vf.py doctor`
 - Fonts are bundled in `fonts/` (see LICENSES.md). Chrome loads them from there, nothing needs installing system-wide.
