@@ -34,3 +34,17 @@ jobs:
         run: |
           python vf.py validate --story stories/demos/network_paths_3d.json --style auto
           python vf.py lint --story stories/demos/network_paths_3d.json --style auto --platform generic
+      - name: Render spatial3d preview (placeholder voice)
+        run: |
+          python vf.py doctor
+          python vf.py render --story stories/demos/network_paths_3d.json --style auto --placeholder-voice --fps 8 --jobs 2 --out build/network_paths_3d
+      - name: Upload spatial3d render proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spatial3d-render-proof
+          path: |
+            build/network_paths_3d/*.mp4
+            build/network_paths_3d/*_contact.png
+            build/network_paths_3d/*_qa.json
+          if-no-files-found: ignore
