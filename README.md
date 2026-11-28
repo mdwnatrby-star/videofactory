@@ -6,7 +6,9 @@ Makes vertical (720x1280, 24 fps) narrated short videos from a story file plus a
 Each frame is drawn by code in headless Chrome (WebGL or Canvas2D), then ffmpeg encodes video and a synthesized, ducked sound bed is mixed under the voice.
 Built for Arabic (right-to-left, shaped text), works with any text.
 
-Visual languages are distinct production choices: `stick` (character performance), `documentary` (cinematic layered environment), `infographic` (data and systems), `news` (broadcast/editorial), and `spatial3d` (procedural 3D objects and environments). Use explicit `director.content_mode` metadata with `--style auto` when the right language should be selected from the project brief. See docs/DIRECTOR_AND_SPATIAL3D.md. Agent runbook: docs/AGENT_GUIDE.md.
+**Identity: this is a Stickman 3D video repo.** The primary style is `stickman3d` (a rigged, lit 3D stickman with a camera rig, docs/STICKMAN3D.md) for stories, philosophy and explainers. The older 2D `stick` style is kept as a legacy/fallback. The other languages below are support styles.
+
+Visual languages are distinct production choices: `stickman3d` (primary: 3D stickman actor), `stick` (legacy 2D), `documentary` (cinematic layered environment), `infographic` (data and systems), `news` (broadcast/editorial), and `spatial3d` (procedural 3D objects and environments). Use explicit `director.content_mode` metadata with `--style auto` when the right language should be selected from the project brief. See docs/DIRECTOR_AND_SPATIAL3D.md. Agent runbook: docs/AGENT_GUIDE.md.
 
 ## Requirements
 - Linux, Python 3.10+, Node.js 22+ (no npm packages; required for the built-in WebSocket client in core/cdp.mjs), ffmpeg with libx264/aac, Google Chrome or Chromium (set `CHROME_BIN` if it is not `google-chrome`).

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Merged the multi-format director and spatial3d renderer (hybrid per-scene styles). CI now runs on main and PRs only.
+- New primary style `stickman3d` (docs/STICKMAN3D.md): rigged 3D stickman, 3D props and sets, light moods, 3D rain, camera rig; `fall` pose; beat fields `world`, `light`, actor `z`, camera `angle`/`orbit`/`from`/`tight`. `character_narrative` now routes to stickman3d; `legacy_stick_2d` routes to stick.
 - Add explicit per-scene visual-language routing, shared-timeline hybrid rendering and a mixed-engine proof fixture.
 - Separate the documentary WebGL canvas for compositing with Canvas2D renderers; add per-scene audio cues for hybrid exports.
 - Give spatial3d its own square pyramid mesh and correct primitive face winding/back-face handling.

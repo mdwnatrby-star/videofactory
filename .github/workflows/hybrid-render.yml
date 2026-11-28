@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [feat/multiformat-director-spatial3d]
+    branches: [main]
 jobs:
   hybrid-render:
     runs-on: ubuntu-latest
@@ -28,6 +28,7 @@ jobs:
           node --check styles/news/style.js
           node --check styles/stick/style.js
           node --check styles/spatial3d/style.js
+          for f in styles/stickman3d/*.js; do node --check "$f"; done
           python -c "import json; json.load(open('schemas/story.schema.json', encoding='utf-8'))"
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg

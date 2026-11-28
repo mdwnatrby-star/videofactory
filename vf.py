@@ -12,7 +12,7 @@ from audio import timing, placeholder, mix
 from qa import qa as QA
 from core import validate as VAL, lint as LINT, autostage as AUTO, visual_audit as VISUAL_AUDIT
 from core.director import resolve_style, resolve_scene_styles
-STYLES = ["documentary", "infographic", "news", "stick", "spatial3d"]
+STYLES = ["documentary", "infographic", "news", "stick", "spatial3d", "stickman3d"]
 STYLE_CHOICES = STYLES + ["auto"]
 # export presets: final size, video crf/bitrate cap, loudness target (LUFS). Rendering is always 720x1280; larger sizes are upscaled with lanczos (honest: no extra detail).
 PLATFORMS = {"generic": dict(size=None, crf=24, maxrate="4M", lufs=-16), "tiktok": dict(size="1080x1920", crf=20, maxrate="9M", lufs=-14), "reels": dict(size="1080x1920", crf=20, maxrate="9M", lufs=-14), "shorts": dict(size="1080x1920", crf=20, maxrate="9M", lufs=-14)}
@@ -54,9 +54,11 @@ def page_html(work, story, styles, default_style):
     html += s(f"{ROOT}/core/engine.js")
     html += '<script>window.VF_DEFAULT_STYLE=' + json.dumps(default_style) + ';window.VF_RENDERERS={};</script>'
     for name in styles:
+        for lib in sorted(glob.glob(f"{ROOT}/styles/{name}/lib*.js")) + [f"{ROOT}/styles/{name}/rig.js", f"{ROOT}/styles/{name}/props.js", f"{ROOT}/styles/{name}/worlds.js"]:
+            if os.path.exists(lib): html += s(lib)
         html += s(f"{ROOT}/styles/{name}/style.js")
     names_json = json.dumps(styles)
-    html += '<script>window.STYLE={async init(){const names=' + names_json + ';for(const name of names){const r=window.VF_RENDERERS[name];if(!r)throw new Error("renderer not loaded: "+name);await r.init()}},render(t){const sc=SC[shotIdx(t)],name=visualLanguageOf(sc),r=window.VF_RENDERERS[name];if(!r)throw new Error("renderer not loaded for scene: "+name);r.render(t);if(name==="documentary"){const out=document.getElementById("c").getContext("2d");out.clearRect(0,0,W,H);out.drawImage(document.getElementById("c_doc"),0,0,W,H)}}};window.ready=(async()=>{await loadFonts();await STYLE.init();return true})();function render(t){STYLE.render(t);const sc=SC[shotIdx(t)];if(STORY.progress_bar&&visualLanguageOf(sc)!=="stick"){const g=document.getElementById("c").getContext("2d");if(g){g.fillStyle="rgba(255,255,255,.18)";g.fillRect(40,14,W-80,5);g.fillStyle="#e8303c";g.fillRect(40,14,(W-80)*clamp(t/DUR),5)}}}</script></body></html>'
+    html += '<script>window.STYLE={async init(){const names=' + names_json + ';for(const name of names){const r=window.VF_RENDERERS[name];if(!r)throw new Error("renderer not loaded: "+name);await r.init()}},render(t){const sc=SC[shotIdx(t)],name=visualLanguageOf(sc),r=window.VF_RENDERERS[name];if(!r)throw new Error("renderer not loaded for scene: "+name);r.render(t);if(name==="documentary"){const out=document.getElementById("c").getContext("2d");out.clearRect(0,0,W,H);out.drawImage(document.getElementById("c_doc"),0,0,W,H)}}};window.ready=(async()=>{await loadFonts();await STYLE.init();return true})();function render(t){STYLE.render(t);const sc=SC[shotIdx(t)];if(STORY.progress_bar&&!["stick","stickman3d"].includes(visualLanguageOf(sc))){const g=document.getElementById("c").getContext("2d");if(g){g.fillStyle="rgba(255,255,255,.18)";g.fillRect(40,14,W-80,5);g.fillStyle="#e8303c";g.fillRect(40,14,(W-80)*clamp(t/DUR),5)}}}</script></body></html>'
     open(f"{work}/page.html", "w").write(html)
 
 def render_frames(work, frames, fps, dur, jobs, rng):

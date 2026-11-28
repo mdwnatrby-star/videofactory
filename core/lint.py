@@ -12,7 +12,7 @@ def check(story, style, platform=None):
     first = ph[0]
     if len(first) > 55: w.append("hook: first line is longer than 55 characters; open with a short, specific line (a question, a number, a contradiction)")
     visual_mode = bool(story.get("visual_director"))
-    if style == "stick" or any(s.get("visual_language") == "stick" for s in (story.get("scenes") or [])):
+    if style in ("stick", "stickman3d") or any(s.get("visual_language") in ("stick", "stickman3d") for s in (story.get("scenes") or [])):
         b = story.get("beats") or []
         emotional_mode = story.get("genre") == "emotional"
         if b:

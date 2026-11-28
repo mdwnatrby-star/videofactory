@@ -1,0 +1,303 @@
+{
+ "name": "demo_stickman3d_poses",
+ "lang": "ar",
+ "genre": "demo",
+ "captions": "karaoke",
+ "progress_bar": true,
+ "cast": {
+  "a": {
+   "kind": "adult",
+   "voice_hz": 120
+  },
+  "b": {
+   "kind": "adult",
+   "accent": "clip",
+   "voice_hz": 170
+  }
+ },
+ "phrases": [
+  "يقف وحيداً ويتنفس ببطء.",
+  "يمشي نحو الضوء.",
+  "ثم يركض حين يتأخر الوقت.",
+  "ويجلس ليرتاح قليلاً.",
+  "يشير إلى ما يراه بعيداً.",
+  "ويفكر في كل ما حدث.",
+  "ثم يأتي صديق ويحتضنه.",
+  "وفي لحظة يتعثر ويسقط.",
+  "فيمدّ له صديقه يده.",
+  "وينهضان معاً تحت مطر خفيف."
+ ],
+ "scenes": [
+  {
+   "type": "stick",
+   "from": 0,
+   "world": "field"
+  }
+ ],
+ "beats": [
+  {
+   "actors": [
+    {
+     "id": "a",
+     "x": 0.35,
+     "dir": 1,
+     "pose": "stand",
+     "mood": "neutral"
+    },
+    {
+     "id": "b",
+     "show": false,
+     "x": 0.9,
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "intro",
+    "subtext": "alone",
+    "action": "stands",
+    "camera": {
+     "shot": "medium",
+     "move": "push",
+     "focus": "a",
+     "orbit": 14
+    }
+   },
+   "world": "studio"
+  },
+  {
+   "actors": [
+    {
+     "id": "a",
+     "x": 0.75,
+     "dir": 1,
+     "pose": "walk"
+    }
+   ],
+   "visual": {
+    "intent": "walk",
+    "subtext": "toward",
+    "action": "walks",
+    "camera": {
+     "shot": "wide",
+     "move": "hold",
+     "focus": "a"
+    }
+   }
+  },
+  {
+   "actors": [
+    {
+     "id": "a",
+     "x": 0.2,
+     "dir": -1,
+     "pose": "run",
+     "mood": "worried"
+    }
+   ],
+   "visual": {
+    "intent": "run",
+    "subtext": "late",
+    "action": "runs",
+    "camera": {
+     "shot": "wide",
+     "move": "hold",
+     "focus": "a",
+     "angle": -18
+    }
+   }
+  },
+  {
+   "actors": [
+    {
+     "id": "a",
+     "x": 0.3,
+     "dir": 1,
+     "pose": "sit",
+     "mood": "tired"
+    }
+   ],
+   "props": [
+    {
+     "type": "chairs",
+     "x": 0.3,
+     "n": 1,
+     "enter": "none"
+    }
+   ],
+   "visual": {
+    "intent": "rest",
+    "subtext": "tired",
+    "action": "sits",
+    "camera": {
+     "shot": "medium",
+     "move": "pull",
+     "focus": "a"
+    }
+   }
+  },
+  {
+   "actors": [
+    {
+     "id": "a",
+     "x": 0.5,
+     "dir": 1,
+     "pose": "point",
+     "mood": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "type": "arrow",
+     "x": 0.8,
+     "dir": "down",
+     "len": 140,
+     "enter": "drop"
+    }
+   ],
+   "visual": {
+    "intent": "point",
+    "subtext": "look",
+    "action": "points",
+    "camera": {
+     "shot": "close",
+     "move": "hold",
+     "focus": "a",
+     "angle": 16
+    }
+   }
+  },
+  {
+   "actors": [
+    {
+     "id": "a",
+     "pose": "think",
+     "mood": "worried",
+     "gaze": "up"
+    },
+    {
+     "id": "b",
+     "show": false
+    }
+   ],
+   "props": [
+    {
+     "type": "bulb",
+     "x": 0.6,
+     "enter": "pop"
+    }
+   ],
+   "visual": {
+    "intent": "think",
+    "subtext": "thinking",
+    "action": "thinks",
+    "camera": {
+     "shot": "close",
+     "move": "push",
+     "focus": "a",
+     "angle": -10
+    }
+   }
+  },
+  {
+   "actors": [
+    {
+     "id": "a",
+     "x": 0.4,
+     "dir": 1,
+     "pose": "hug",
+     "mood": "relieved"
+    },
+    {
+     "id": "b",
+     "x": 0.58,
+     "dir": -1,
+     "pose": "hug",
+     "mood": "happy",
+     "show": true
+    }
+   ],
+   "visual": {
+    "intent": "hug",
+    "subtext": "comfort",
+    "action": "hug",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "a",
+     "orbit": -20
+    }
+   }
+  },
+  {
+   "actors": [
+    {
+     "id": "a",
+     "x": 0.5,
+     "dir": 1,
+     "pose": "fall",
+     "mood": "worried"
+    },
+    {
+     "id": "b",
+     "pose": "reach",
+     "mood": "worried"
+    }
+   ],
+   "visual": {
+    "intent": "fall",
+    "subtext": "slip",
+    "action": "falls",
+    "camera": {
+     "shot": "wide",
+     "move": "hold",
+     "focus": "a"
+    }
+   }
+  },
+  {
+   "actors": [
+    {
+     "id": "b",
+     "pose": "offer",
+     "mood": "happy"
+    }
+   ],
+   "visual": {
+    "intent": "help",
+    "subtext": "hand",
+    "action": "offers",
+    "camera": {
+     "shot": "over_shoulder",
+     "focus": "a",
+     "from": "b"
+    }
+   }
+  },
+  {
+   "actors": [
+    {
+     "id": "a",
+     "x": 0.45,
+     "pose": "stand",
+     "mood": "relieved"
+    },
+    {
+     "id": "b",
+     "pose": "stand"
+    }
+   ],
+   "weather": "rain",
+   "light": "cold",
+   "visual": {
+    "intent": "end",
+    "subtext": "together",
+    "action": "stand",
+    "camera": {
+     "shot": "wide",
+     "move": "pull",
+     "focus": "a"
+    }
+   }
+  }
+ ]
+}

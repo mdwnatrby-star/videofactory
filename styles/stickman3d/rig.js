@@ -1,0 +1,123 @@
+// stickman3d / rig.js: the 3D stickman. Joints, capsule limbs, sphere head, face (eyes, brows, mouth, blink), pose library.
+// A pose is [lean, tilt, armNear1, armNear2, armFar1, armFar2, legNear1, legNear2, legFar1, legFar2, spreadNear, spreadFar]
+// angles in degrees measured from "hanging straight down", + = forward. The last two spread the arms sideways (depth).
+(() => {
+const rad = d => d * Math.PI / 180;
+const P = (a, sn = 6, sf = 6) => a.concat([sn, sf]);
+const POSES = {
+  stand: P([0, 0, 6, 4, -6, 3, 3, 0, -3, 0]),
+  walk: P([3, 0, 10, 8, -10, 8, 3, 0, -3, 0]),
+  sit: P([4, 0, 62, 38, 58, 40, 90, -90, 90, -90]),
+  wave: P([0, 0, 150, -14, -6, 3, 3, 0, -3, 0], 22),
+  point: P([2, 0, 88, 2, -6, 3, 3, 0, -3, 0], 4),
+  hold: P([0, 0, 78, 14, 72, 14, 3, 0, -3, 0], -14, -14),
+  offer: P([2, 2, 84, 6, 80, 6, 3, 0, -3, 0], -6, -6),
+  slump: P([12, 16, -4, 2, -8, 2, 4, 0, -2, 0]),
+  kneel: P([4, 0, 40, 30, 36, 30, 88, -90, 8, -80]),
+  hands_up: P([0, 0, 160, -8, 150, -8, 3, 0, -3, 0], 24, 24),
+  hug: P([8, 6, 55, 70, 50, 70, 3, 0, -3, 0], -26, -26),
+  reach: P([4, 0, 100, 5, -8, 3, 8, 0, -8, 0], 6),
+  shrug: P([0, 6, 28, 70, 24, 70, 3, 0, -3, 0], 30, 30),
+  hold_hand: P([2, 0, 24, 6, -6, 3, 3, 0, -3, 0]),
+  hand_up: P([0, 0, 150, -6, -4, 3, 3, 0, -3, 0], 14),
+  think: P([2, 8, 55, 125, -6, 3, 3, 0, -3, 0], -20),
+  facepalm: P([8, 14, 60, 120, -6, 3, 3, 0, -3, 0], -22),
+  cross_arms: P([0, 0, 38, 105, 34, 105, 3, 0, -3, 0], -30, -30),
+  run: P([14, 0, 55, -70, -55, -70, 38, -50, -34, 10]),
+  cheer: P([-2, -6, 165, -10, 150, -10, 3, 0, -3, 0], 26, 26),
+  withdraw: P([11, -12, 2, 18, -8, 8, 5, 0, -4, 0], -8, -8),
+  hesitate: P([-2, 9, 38, 24, -12, 8, 3, 0, -3, 0], -10),
+  protect: P([7, -5, 72, 28, 66, 24, 4, 0, -3, 0], -24, -24),
+  open_hands: P([0, 0, 102, 38, 98, 35, 3, 0, -3, 0], 18, 18),
+  lean_in: P([-9, 8, 22, 12, -8, 6, 3, 0, -3, 0]),
+  listen: P([1, 11, 8, 18, -8, 8, 3, 0, -3, 0]),
+  turn_away: P([7, -18, -10, 12, -18, 12, 3, 0, -3, 0]),
+  reach_back: P([3, -8, 112, 12, -35, 22, 3, 0, -3, 0]),
+  fall: P([84, -12, 84, 6, 92, 4, -84, 0, -90, 4], 16, 16)
+};
+const YAW = { turn_away: -.95, fall: .35, run: .15, walk: .18, listen: .5, lean_in: .5 };
+const MOUTH = { neutral: 0, sad: -1, happy: 1, worried: -2, angry: -3, relieved: 2, shy: -4, tired: -5 };
+const SKIN = '#e9e7f0', DIM = '#bfbccb', RED = '#e8303c';
+function fk(p, h, child) {
+  const L = { t: .30 * h, u: .15 * h, f: .14 * h, th: .225 * h, sh: .225 * h, hr: (child ? .115 : .1) * h };
+  const seg = (o, a, len) => [o[0] + Math.sin(rad(a)) * len, o[1] + Math.cos(rad(a)) * len]; // [forward, down]
+  const [lean, tilt, aN1, aN2, aF1, aF2, lN1, lN2, lF1, lF2] = p;
+  const hip = [0, 0], sh = [Math.sin(rad(lean)) * L.t, -Math.cos(rad(lean)) * L.t];
+  const nk = L.hr * 1.2 + .02 * h, th = lean + tilt;
+  const hd = [sh[0] + Math.sin(rad(th)) * nk, sh[1] - Math.cos(rad(th)) * nk];
+  const elN = seg(sh, aN1, L.u), haN = seg(elN, aN1 + aN2, L.f), elF = seg(sh, aF1, L.u), haF = seg(elF, aF1 + aF2, L.f);
+  const kN = seg(hip, lN1, L.th), ftN = seg(kN, lN1 + lN2, L.sh), kF = seg(hip, lF1, L.th), ftF = seg(kF, lF1 + lF2, L.sh);
+  const ext = Math.max(ftN[1], ftF[1], kN[1] * .98, kF[1] * .98, 0);
+  return { hip, sh, hd, elN, haN, elF, haF, kN, ftN, kF, ftF, ext, L, th: rad(th) };
+}
+// draw one figure. a = {x,z,h,child,dir,curPose,mood,gaze,alpha,lift,poseName,color,accent,yaw}
+function drawFigure(a, t, speaking, env, ph0) {
+  const pose = a.curPose.slice(), h = a.h;
+  pose[0] += Math.sin(t * 2.1 + ph0) * .9; pose[1] += Math.sin(t * 1.3 + ph0) * .8 + (speaking ? env * 3 : 0);
+  pose[2] += Math.sin(t * 1.7 + ph0) * 1.6 + (speaking ? env * 9 : 0); pose[4] += Math.sin(t * 1.5 + ph0 + 1) * 1.4;
+  const j = fk(pose, h, a.child), d = a.dir, yaw = .5 + (a.yawOff || 0) + Math.sin(t * .6 + ph0) * .04;
+  const fwd = [d * Math.cos(yaw), 0, Math.sin(yaw)], side = [-d * Math.sin(yaw), 0, Math.cos(yaw)], Y = [0, 1, 0];
+  const base = [a.x, (a.lift || 0) + j.ext + .03 * h, a.z];
+  const at = (q, s) => S3.add(S3.add(base, S3.mul(fwd, q[0])), S3.add(S3.mul(Y, -q[1]), S3.mul(side, s || 0)));
+  const sw = .115 * h, hw = .05 * h, sprN = Math.sin(rad(pose[10])), sprF = Math.sin(rad(pose[11]));
+  const armSide = (spr, k, sgn) => sgn * (sw + spr * k * h);
+  const col = a.color || SKIN, dim = a.dimColor || DIM, rl = .026 * h, rt = .062 * h;
+  const hipN = at(j.hip, hw), hipF = at(j.hip, -hw), shN = at(j.sh, sw), shF = at(j.sh, -sw);
+  const elN = at(j.elN, armSide(sprN, .15, 1)), haN = at(j.haN, armSide(sprN, .29, 1)), elF = at(j.elF, armSide(sprF, .15, -1)), haF = at(j.haF, armSide(sprF, .29, -1));
+  const kN = at(j.kN, hw * 1.1), ftN = at(j.ftN, hw * 1.2), kF = at(j.kF, -hw * 1.1), ftF = at(j.ftF, -hw * 1.2);
+  const head = at(j.hd, 0), r = j.L.hr, hip = at(j.hip, 0), sh = at(j.sh, 0);
+  const a0 = S3.alpha; S3.alpha = a0 * a.alpha;
+  // contact shadow
+  S3.disc([a.x, 0, a.z], h * .24, h * .12, 'rgba(0,0,0,' + (.34 * a.alpha).toFixed(3) + ')');
+  // torso, hips, shoulders
+  S3.cap(hip, sh, rt, col); S3.cap(hipN, hipF, rt * .8, col); S3.cap(shF, shN, rt * .7, col);
+  // far limbs (dim), near limbs
+  S3.cap(hipF, kF, rl * 1.15, dim); S3.cap(kF, ftF, rl, dim); S3.cap(ftF, S3.add(ftF, S3.mul(fwd, .06 * h)), rl * .95, dim);
+  S3.cap(shF, elF, rl, dim); S3.cap(elF, haF, rl * .92, dim); S3.ball(haF, rl * 1.15, dim); S3.ball(kF, rl * 1.12, dim); S3.ball(elF, rl * 1.0, dim);
+  S3.cap(hipN, kN, rl * 1.15, col); S3.cap(kN, ftN, rl, col); S3.cap(ftN, S3.add(ftN, S3.mul(fwd, .07 * h)), rl * 1.0, col);
+  S3.cap(shN, elN, rl, col); S3.cap(elN, haN, rl * .92, col); S3.ball(haN, rl * 1.2, col); S3.ball(kN, rl * 1.12, col); S3.ball(elN, rl, col);
+  S3.cap(sh, head, rl * 1.5, col);       // neck
+  S3.ball(head, r, col);
+  // head frame
+  const th = j.th, fH = S3.add(S3.mul(fwd, Math.cos(th)), S3.mul(Y, -Math.sin(th))), uH = S3.add(S3.mul(fwd, Math.sin(th)), S3.mul(Y, Math.cos(th)));
+  const sp = S3.proj(head);
+  if (sp) {
+    const surf = (u, v, lift) => { const dz = Math.sqrt(Math.max(0, 1 - u * u - v * v)); return S3.add(head, S3.add(S3.add(S3.mul(fH, r * (dz + (lift || 0))), S3.mul(side, r * u)), S3.mul(uH, r * v))) };
+    const vis = q => { const n = S3.norm(S3.sub(q, head)); return S3.dot(n, S3.norm(S3.sub(S3.cam.P, q))) > .12 };
+    const blink = ((t + ph0 * .9) % 3.4) < .12 ? .15 : 1, gx = a.gaze === 'away' ? -.1 : a.gaze === 'toward' ? .1 : 0, gy = a.gaze === 'down' ? -.09 : a.gaze === 'up' ? .08 : 0;
+    const eyes = [[.36 + gx, .1 + gy], [-.3 + gx, .1 + gy]].map(e => ({ q: surf(e[0], e[1]), u: e[0], v: e[1] }));
+    const mo = a.mood, brows = [];
+    if (['sad', 'worried', 'angry', 'shy', 'tired'].includes(mo)) for (const [k, inward] of [[.36, 1], [-.3, -1]]) {
+      const tl = mo === 'angry' ? -inward * .16 : mo === 'worried' ? -inward * -.1 : mo === 'tired' ? .02 : inward * .09;
+      brows.push([surf(k - .17, .36 - tl * .9), surf(k + .17, .36 + tl * .9)]);
+    }
+    let mouth = [], open = 0; const my = -.42, mx = .1;
+    const curve = (k, w) => { const m = []; for (let i = 0; i <= 8; i++) { const u = -1 + i / 4; m.push([mx + u * w, my + k * (1 - u * u)]) } return m };  // k<0 smile, k>0 frown
+    if (speaking) open = .05 + .2 * Math.min(1, env * 1.3);
+    else if (mo === 'angry') mouth = [[mx - .22, my - .04], [mx + .22, my + .05]];
+    else if (mo === 'tired') mouth = [[mx - .18, my], [mx + .18, my]];
+    else if (mo === 'worried' || mo === 'shy') open = .08;
+    else if (mo === 'sad') mouth = curve(.11, .22);
+    else if (mo === 'happy') mouth = curve(-.15, .26);
+    else if (mo === 'relieved') mouth = curve(-.09, .2);
+    else mouth = [[mx - .24, my], [mx + .24, my]];
+    const zf = sp[2] - r * .55;
+    S3.push(zf, g => {
+      const R = r * sp[3], er = Math.max(2, R * .1);
+      g.fillStyle = '#16101f'; g.strokeStyle = '#16101f'; g.lineCap = 'round'; g.lineJoin = 'round';
+      for (const e of eyes) { if (!vis(e.q)) continue; const s = S3.proj(e.q); g.beginPath(); g.ellipse(s[0], s[1], er, er * 1.25 * blink, 0, 0, 7); g.fill() }
+      g.lineWidth = Math.max(2, R * .07);
+      for (const b of brows) { const p0 = b[0], p1 = b[1]; if (!vis(p0) || !vis(p1)) continue; const s0 = S3.proj(p0), s1 = S3.proj(p1); g.beginPath(); g.moveTo(s0[0], s0[1]); g.lineTo(s1[0], s1[1]); g.stroke() }
+      g.lineWidth = Math.max(2, R * .075);
+      if (open) { const c = surf(mx, my + .02); if (vis(c)) { const s = S3.proj(c); g.fillStyle = '#2a1626'; g.beginPath(); g.ellipse(s[0], s[1], R * .17, R * (open * 1.3), 0, 0, 7); g.fill() } }
+      else if (mouth.length) { g.beginPath(); let started = false; for (const m of mouth) { const q = surf(m[0], m[1]); if (!vis(q)) { started = false; continue } const s = S3.proj(q); if (!started) { g.moveTo(s[0], s[1]); started = true } else g.lineTo(s[0], s[1]) } g.stroke() }
+    });
+    if (a.accent === 'clip') S3.ball(surf(-.2, .72, -.2), r * .2, RED);
+  }
+  // seat under a sitting figure
+  if (a.poseName === 'sit') { const sy = hip[1] - .03 * h; S3.box([a.x - d * .03 * h, sy / 2 - .02, a.z - side[2] * 0], [.42 * h * .45, sy, .42 * h * .45], '#5d4a6e', { yaw: 0 }) }
+  S3.alpha = a0;
+  return { hands: { F: haN, B: haF }, head, top: head[1] + r, headR: r, base, feetN: ftN, feetF: ftF, fwd, side };
+}
+window.SM3 = { POSES, YAW, drawFigure, fk, MOUTH };
+})();

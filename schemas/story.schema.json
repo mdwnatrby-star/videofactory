@@ -73,7 +73,8 @@
               "timeline",
               "cta",
               "stick",
-              "spatial3d"
+              "spatial3d",
+              "stickman3d"
             ]
           },
           "from": {
@@ -109,7 +110,8 @@
               "documentary",
               "infographic",
               "news",
-              "spatial3d"
+              "spatial3d",
+              "stickman3d"
             ],
             "description": "Optional explicit renderer for this scene. Overrides the project-level visual-language fallback."
           }
@@ -184,7 +186,8 @@
             "documentary",
             "infographic",
             "news",
-            "spatial3d"
+            "spatial3d",
+            "stickman3d"
           ]
         },
         "world": {
@@ -272,7 +275,8 @@
                   "lean_in",
                   "listen",
                   "turn_away",
-                  "reach_back"
+                  "reach_back",
+                  "fall"
                 ]
               },
               "mood": {
@@ -494,7 +498,9 @@
                     "wide",
                     "medium",
                     "close",
-                    "detail"
+                    "detail",
+                    "low",
+                    "over_shoulder"
                   ]
                 },
                 "focus": {

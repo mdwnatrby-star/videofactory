@@ -1,6 +1,8 @@
 """Explicit project-mode to visual-language routing. No keyword or prose guessing."""
 STYLE_BY_CONTENT_MODE = {
-    "character_narrative": "stick",
+    "character_narrative": "stickman3d",
+    "stickman_story": "stickman3d",
+    "legacy_stick_2d": "stick",
     "cinematic_documentary": "documentary",
     "data_explainer": "infographic",
     "news_analysis": "news",
@@ -8,7 +10,7 @@ STYLE_BY_CONTENT_MODE = {
     "product_visualization": "spatial3d",
     "abstract_visual": "spatial3d",
 }
-SUPPORTED_STYLES = set(STYLE_BY_CONTENT_MODE.values()) | {"stick", "documentary", "infographic", "news", "spatial3d"}
+SUPPORTED_STYLES = set(STYLE_BY_CONTENT_MODE.values()) | {"stick", "documentary", "infographic", "news", "spatial3d", "stickman3d"}
 
 def resolve_style(story, requested):
     if requested != "auto":
@@ -30,7 +32,7 @@ def resolve_style(story, requested):
     if "spatial3d" in kinds:
         return "spatial3d"
     if kinds and kinds <= {"stick"} and story.get("cast") and story.get("beats"):
-        return "stick"
+        return "stickman3d"
     raise ValueError("style auto needs director.content_mode or director.visual_language, or a manual --style. The factory will not guess from script wording.")
 
 

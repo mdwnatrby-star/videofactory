@@ -100,10 +100,10 @@ def build(story, timing, voice_norm, style, out_wav, tmp, music=None, lufs=-16):
             elif profile == "spatial3d":
                 place(bed, chime(392 + (i % 4) * 65, .9), t0 + .18, .22)
                 if i: place(bed, whoosh(.8, True), t0 - .3, .2)
-            elif profile == "stick":
+            elif profile in ("stick", "stickman3d"):
                 place(bed, tick(340, .08), t0 + .1, .12)
         gain = .48
-    elif style == "stick":
+    elif style in ("stick", "stickman3d"):
         bed = filt(noise(N), 'band', [60, 400]) * .05
         place(bed, boom(.5, 60), 0, .0)
         for i, b in enumerate(story.get("beats") or []):

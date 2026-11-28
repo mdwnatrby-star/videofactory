@@ -2,7 +2,7 @@ name: Video Factory quality checks
 
 on:
   push:
-    branches: [main, "feat/visual-director-interactions", "feat/multiformat-director-spatial3d"]
+    branches: [main]
   pull_request:
     branches: [main]
 
@@ -27,6 +27,8 @@ jobs:
         run: node --check styles/stick/style.js
       - name: Spatial renderer JavaScript syntax
         run: node --check styles/spatial3d/style.js
+      - name: Stickman 3D JavaScript syntax
+        run: for f in styles/stickman3d/*.js; do node --check "$f"; done
       - name: Story schema JSON syntax
         run: python -c "import json; json.load(open('schemas/story.schema.json', encoding='utf-8'))"
 
@@ -42,6 +44,8 @@ jobs:
         run: |
           python vf.py doctor
           python vf.py render --story stories/demos/network_paths_3d.json --style auto --placeholder-voice --fps 8 --jobs 2 --out build/network_paths_3d
+      - name: Render stickman3d preview (placeholder voice)
+        run: python vf.py render --story stories/demo_stickman3d_poses.json --style stickman3d --placeholder-voice --fps 8 --jobs 2 --out build/stickman3d
       - name: Upload spatial3d render proof
         if: always()
         uses: actions/upload-artifact@v4
@@ -51,4 +55,6 @@ jobs:
             build/network_paths_3d/*.mp4
             build/network_paths_3d/*_contact.png
             build/network_paths_3d/*_qa.json
+            build/stickman3d/*.mp4
+            build/stickman3d/*_contact.png
           if-no-files-found: ignore

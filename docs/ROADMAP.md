@@ -1,11 +1,12 @@
 # Roadmap and status (single source of truth; update it with every change)
 
-Goal: a multi-format visual production factory for vertical video: character performance, cinematic documentary, data and infographic, editorial/news, spatial 3D, product visualization and abstract visual work. 60 to 90 seconds is a common target, not a content restriction. Virality cannot be guaranteed; the project builds craft and production reliability.
+Goal (owner decision): ONE repo specialised in Stickman 3D vertical videos (stories, philosophy, explainers). Everything else is support. One branch (main). 60 to 90 seconds is a common target, not a content restriction. Virality cannot be guaranteed; the project builds craft and production reliability.
 
 ## Style status
 | Style | Status |
 |---|---|
-| stick | Main style. Karaoke captions, loop, punch zooms, progress bar, 28 poses, 27 props, visual director layer (camera, gaze, attached props), audit. |
+| stickman3d | PRIMARY. Rigged 3D stickman (capsule/sphere body, blinking face, 29 poses incl. fall), 3D props, 5 sets (studio, void, street, room, field), light moods, 3D rain, camera rig (wide, medium, close, detail, low, over-shoulder, push/pull, orbit, auto group framing, edge clamp). Reads the stick story format. First version: faces and clothing are simple, no sound effects, motion between poses is interpolated only. |
+| stick | Legacy 2D fallback. Karaoke captions, loop, punch zooms, progress bar, 28 poses, 27 props, visual director layer (camera, gaze, attached props), audit. |
 | documentary | Works (WebGL, slow). Missing: punch, lint hooks, transitions parity, progress bar untested. |
 | infographic | Works. Progress bar only; missing punch and transitions parity. |
 | news | Starter (about 40 lines). |
@@ -24,6 +25,7 @@ Goal: a multi-format visual production factory for vertical video: character per
 7. Tests cover validation and audit only; no render regression tests.
 
 ## Priorities
+0. Stickman 3D: judge motion at full frame rate (only frames inspected so far), richer faces/hands, clothes and hair, more sets (school, home, crowd silhouettes), contact (hand on object, hug), footsteps/rain sound effects, real-voice proof.
 1. Render the spatial3d proof and inspect several distinct worlds, camera moves and object scales.
 2. Add render regression tests/contact-sheet comparison across all visual languages.
 3. Continue Stick framing and performance refinement without letting it define every format.

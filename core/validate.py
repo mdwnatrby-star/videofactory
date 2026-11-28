@@ -4,14 +4,17 @@ SCENE_FIELDS = {
  "hook": ["title"], "hub": ["title", "center"], "input": ["query"], "steps": ["steps"], "cards": ["title", "items"], "timeline": ["labels", "from_val", "to_val"], "cta": ["question", "button"], "spatial3d": ["world"]}
 ICONS = {"passport", "id", "med", "contract", "mic", "check", "shield", "doc", "lock"}
 PROPS = {"desk", "calendar", "clock", "stack", "heart", "frame", "jar", "sun", "scale", "laptop", "spotlight", "door", "board", "chairs", "phone", "bulb", "arrow", "coin", "warning", "cross", "tick", "trophy", "bubbles", "text", "bread", "envelope", "tie", "bag"}
-POSES = ["stand","walk","sit","wave","point","hold","offer","slump","kneel","hands_up","hug","reach","shrug","hold_hand","hand_up","think","facepalm","cross_arms","run","cheer","withdraw","hesitate","protect","open_hands","lean_in","listen","turn_away","reach_back"]
+POSES = ["stand","walk","sit","wave","point","hold","offer","slump","kneel","hands_up","hug","reach","shrug","hold_hand","hand_up","think","facepalm","cross_arms","run","cheer","withdraw","hesitate","protect","open_hands","lean_in","listen","turn_away","reach_back","fall"]
 MOODS = ["neutral","sad","happy","worried","angry","relieved","shy","tired"]
 GAZES = {"forward", "away", "toward", "down", "up"}
-SHOTS = {"wide", "medium", "close", "detail"}
+SHOTS = {"wide", "medium", "close", "detail", "low", "over_shoulder"}
 CAMERA_MOVES = {"hold", "push", "pull"}
 ENTER = {"drop", "pop", "fade", "slide", "none"}
 SPATIAL_WORLDS = {"space", "studio", "city", "room", "forest", "gallery", "abstract", "void"}
-VISUAL_LANGUAGES = {"documentary", "infographic", "news", "stick", "spatial3d"}
+VISUAL_LANGUAGES = {"documentary", "infographic", "news", "stick", "spatial3d", "stickman3d"}
+STICK_FORMAT = ("stick", "stickman3d")
+WORLDS3 = {"studio", "void", "street", "room", "field"}
+LIGHTS3 = {"day", "warm", "cold", "dusk", "night", "dim"}
 SPATIAL_SHAPES = {"cube", "sphere", "cylinder", "cone", "torus", "plane", "pyramid"}
 SPATIAL_MOTIONS = {"spin", "spin_x", "float", "pulse", "orbit"}
 CAMERA_MOTIONS = {"static", "orbit", "dolly_in", "dolly_out", "crane"}
@@ -38,8 +41,9 @@ def check(story, style):
         if scene_style not in VISUAL_LANGUAGES:
             e.append(f"scenes[{i}].visual_language must resolve to one of {sorted(VISUAL_LANGUAGES)}")
             continue
-        if scene_style == "stick":
-            if t != "stick": e.append(f"scenes[{i}].type must be 'stick' for the stick visual language")
+        if scene_style in STICK_FORMAT:
+            if t != "stick": e.append(f"scenes[{i}].type must be 'stick' for the {scene_style} visual language")
+            if scene_style == "stickman3d" and s.get("world") and s["world"] not in WORLDS3: e.append(f"scenes[{i}].world '{s['world']}' unknown for stickman3d; use {sorted(WORLDS3)}")
             continue
         if scene_style == "spatial3d" and t != "spatial3d":
             e.append(f"scenes[{i}].type must be 'spatial3d' for the spatial3d visual language")
@@ -86,13 +90,15 @@ def check(story, style):
                 if camera.get("fov") is not None and (not isinstance(camera["fov"], (int, float)) or isinstance(camera["fov"], bool) or not 24 <= camera["fov"] <= 90):
                     e.append(f"scenes[{i}].camera.fov must be between 24 and 90")
                 if camera.get("motion") and camera["motion"] not in CAMERA_MOTIONS: e.append(f"scenes[{i}].camera.motion must be one of {sorted(CAMERA_MOTIONS)}")
-    if any((s.get("visual_language") or style) == "stick" for s in sc):
+    if any((s.get("visual_language") or style) in STICK_FORMAT for s in sc):
         b = story.get("beats"); cast = story.get("cast") or {}
         if not isinstance(b, list) or len(b) != len(ph): return e + ["beats must be a list with exactly one entry (object or null) per phrase"]
         if not cast: e.append("cast is required for the stick style")
         for i, bt in enumerate(b):
             if not bt: continue
             if bt.get("weather") not in (None, "rain", "none"): e.append(f"beats[{i}].weather must be 'rain' or 'none'")
+            if bt.get("world") is not None and bt["world"] not in WORLDS3: e.append(f"beats[{i}].world must be one of {sorted(WORLDS3)}")
+            if bt.get("light") is not None and bt["light"] not in LIGHTS3: e.append(f"beats[{i}].light must be one of {sorted(LIGHTS3)}")
             if bt.get("speaker") and bt["speaker"] not in cast: e.append(f"beats[{i}].speaker '{bt['speaker']}' not in cast")
             for a in bt.get("actors", []):
                 if a.get("id") not in cast: e.append(f"beats[{i}].actors: unknown id '{a.get('id')}'")
@@ -100,6 +106,7 @@ def check(story, style):
                 if a.get("mood") and a["mood"] not in MOODS: e.append(f"beats[{i}] unknown mood '{a['mood']}'; use {sorted(MOODS)}")
                 if a.get("gaze") and a["gaze"] not in GAZES: e.append(f"beats[{i}] unknown gaze '{a['gaze']}'; use {sorted(GAZES)}")
                 if a.get("x") is not None and not 0 <= a["x"] <= 1: e.append(f"beats[{i}] actor x must be 0..1")
+                if a.get("z") is not None and not (isinstance(a["z"], (int, float)) and -1 <= a["z"] <= 1): e.append(f"beats[{i}] actor z must be -1..1 (stickman3d depth)")
             for p in bt.get("props", []):
                 if p.get("type") not in PROPS: e.append(f"beats[{i}] unknown prop type '{p.get('type')}'; use {sorted(PROPS)}")
                 if p.get("enter") and p["enter"] not in ENTER: e.append(f"beats[{i}] unknown enter '{p['enter']}'")
@@ -117,6 +124,9 @@ def check(story, style):
                     camera = visual.get("camera") or {}
                     if camera.get("shot") and camera["shot"] not in SHOTS: e.append(f"beats[{i}].visual.camera.shot must be one of {sorted(SHOTS)}")
                     if camera.get("move") and camera["move"] not in CAMERA_MOVES: e.append(f"beats[{i}].visual.camera.move must be one of {sorted(CAMERA_MOVES)}")
+                    if camera.get("from") is not None and camera["from"] not in cast: e.append(f"beats[{i}].visual.camera.from '{camera['from']}' not in cast")
+                    for key in ("angle", "orbit"):
+                        if camera.get(key) is not None and not isinstance(camera[key], (int, float)): e.append(f"beats[{i}].visual.camera.{key} must be a number of degrees")
                     for axis in ("x", "y"):
                         if camera.get(axis) is not None and not 0 <= camera[axis] <= 1: e.append(f"beats[{i}].visual.camera.{axis} must be between 0 and 1")
             if bt.get("punch") not in (None, True, False): e.append(f"beats[{i}].punch must be true or false")

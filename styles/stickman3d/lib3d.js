@@ -1,0 +1,181 @@
+// stickman3d / lib3d.js: a tiny software 3D layer on Canvas2D (no WebGL, no GPU).
+// World units are metres: x right, y up, z toward the camera. Everything drawn in a frame is queued as an "item"
+// with a camera depth, then sorted far to near (painter's algorithm). Good enough for readable, shaded stickmen.
+(() => {
+const TAU = Math.PI * 2;
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const len = a => Math.hypot(a[0], a[1], a[2]);
+const norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l] };
+const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+const rgbCache = {};
+function rgb(hex) {
+  if (Array.isArray(hex)) return hex;
+  if (rgbCache[hex]) return rgbCache[hex];
+  const s = String(hex || '#cccccc').replace('#', '');
+  return rgbCache[hex] = [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
+}
+const S3 = {
+  items: [], decals: [], cam: null, alpha: 1,
+  light: { dir: norm([-.45, .8, .55]), amb: .42, col: [1, 1, 1] },
+  fog: { col: [16, 8, 24], start: 7, end: 38, max: .75 },
+  add, sub, mul, dot, cross, len, norm, mix, rgb
+};
+// ---------- camera ----------
+S3.setCamera = function (P, T, fov, cy) {
+  const forward = norm(sub(T, P)), right = norm(cross(forward, [0, 1, 0])), up = cross(right, forward);
+  S3.cam = { P, T, fov, forward, right, up, f: (H * .5) / Math.tan(fov * Math.PI / 360), cx: W * .5, cy: cy == null ? H * .44 : cy };
+  S3.items = []; S3.decals = [];
+};
+S3.toCam = p => { const r = sub(p, S3.cam.P); return [dot(r, S3.cam.right), dot(r, S3.cam.up), dot(r, S3.cam.forward)] };
+S3.proj = function (p) {
+  const c = S3.toCam(p); if (c[2] < .15) return null; const k = S3.cam.f / c[2];
+  return [S3.cam.cx + c[0] * k, S3.cam.cy - c[1] * k, c[2], k];
+};
+S3.depth = p => dot(sub(p, S3.cam.P), S3.cam.forward);
+// ---------- colour / light ----------
+function fogK(z) { const f = S3.fog; return Math.min(f.max, Math.max(0, (z - f.start) / (f.end - f.start)) * f.max) }
+S3.shade = function (col, k, z) {
+  const c = rgb(col), L = S3.light.col; let o = [c[0] * k * L[0], c[1] * k * L[1], c[2] * k * L[2]];
+  o = mix(o, S3.fog.col, fogK(z)); return o;
+};
+const css = (c, a) => a == null || a >= 1 ? `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})` : `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+S3.css = css;
+function push(z, draw) { S3.items.push({ z, a: S3.alpha, draw }) }
+S3.push = push;
+// ---------- primitives ----------
+// capsule between two world points (limbs, torso, thin parts). Cylinder-style shading across the stroke.
+S3.cap = function (a, b, r, col) {
+  const pa = S3.proj(a), pb = S3.proj(b); if (!pa || !pb) return;
+  const z = (pa[2] + pb[2]) / 2, w = Math.max(1.5, r * (pa[3] + pb[3]));
+  const dx = pb[0] - pa[0], dy = pb[1] - pa[1], l = Math.hypot(dx, dy);
+  push(z, g => {
+    g.lineCap = 'round';
+    if (l < .5) { g.fillStyle = css(S3.shade(col, .9, z)); g.beginPath(); g.arc(pa[0], pa[1], w / 2, 0, TAU); g.fill(); return }
+    let nx = -dy / l, ny = dx / l; if (nx * -.55 + ny * -.83 < 0) { nx = -nx; ny = -ny }  // normal points to the lit side (upper left)
+    const mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2, h = w / 2;
+    const gr = g.createLinearGradient(mx + nx * h, my + ny * h, mx - nx * h, my - ny * h);
+    gr.addColorStop(0, css(S3.shade(col, .86, z))); gr.addColorStop(.3, css(S3.shade(col, 1.08, z)));
+    gr.addColorStop(.7, css(S3.shade(col, .68, z))); gr.addColorStop(1, css(S3.shade(col, .38, z)));
+    g.strokeStyle = gr; g.lineWidth = w; g.beginPath(); g.moveTo(pa[0], pa[1]); g.lineTo(pb[0], pb[1]); g.stroke();
+  });
+};
+S3.ball = function (c, r, col, opt) {
+  const p = S3.proj(c); if (!p) return; const R = Math.max(1, r * p[3]);
+  push(p[2], g => {
+    const gr = g.createRadialGradient(p[0] - R * .34, p[1] - R * .38, R * .08, p[0], p[1], R);
+    gr.addColorStop(0, css(S3.shade(col, 1.22, p[2]))); gr.addColorStop(.55, css(S3.shade(col, .85, p[2]))); gr.addColorStop(1, css(S3.shade(col, .36, p[2])));
+    g.fillStyle = gr; g.beginPath(); g.arc(p[0], p[1], R, 0, TAU); g.fill();
+    if (opt && opt.glow) { g.globalCompositeOperation = 'lighter'; const gg = g.createRadialGradient(p[0], p[1], R * .5, p[0], p[1], R * 3.2); gg.addColorStop(0, css(rgb(opt.glow), .45)); gg.addColorStop(1, css(rgb(opt.glow), 0)); g.fillStyle = gg; g.beginPath(); g.arc(p[0], p[1], R * 3.2, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over' }
+  });
+};
+// faces: array of polygons (arrays of world points) of ONE convex object; centre is used to orient normals outward.
+S3.faces = function (polys, center, col, opt) {
+  opt = opt || {}; const P = S3.cam.P, L = S3.light, out = [];
+  for (const poly of polys) {
+    let n = norm(cross(sub(poly[1], poly[0]), sub(poly[2], poly[0])));
+    let fc = [0, 0, 0]; for (const q of poly) fc = add(fc, q); fc = mul(fc, 1 / poly.length);
+    if (dot(n, sub(fc, center)) < 0) n = mul(n, -1);
+    if (!opt.two && dot(n, sub(P, fc)) <= 0) continue;
+    const sp = []; let ok = true; for (const q of poly) { const s = S3.proj(q); if (!s) { ok = false; break } sp.push(s) }
+    if (!ok) continue;
+    const k = (opt.flat ? 1 : L.amb + (1 - L.amb) * Math.max(0, dot(n, L.dir)) + .12 * Math.max(0, n[1]));
+    out.push({ sp, z: S3.depth(fc), k });
+  }
+  if (!out.length) return;
+  out.sort((a, b) => b.z - a.z);
+  const z = out.reduce((s, f) => s + f.z, 0) / out.length;
+  push(z, g => {
+    for (const f of out) {
+      g.beginPath(); f.sp.forEach((s, i) => i ? g.lineTo(s[0], s[1]) : g.moveTo(s[0], s[1])); g.closePath();
+      g.fillStyle = css(S3.shade(opt.emit ? col : col, opt.emit ? 1 : f.k, f.z), opt.alpha); g.fill();
+      if (!opt.noEdge) { g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 1; g.stroke() }
+    }
+  });
+};
+function rot(p, yaw, pitch) {
+  let [x, y, z] = p; if (pitch) { const c = Math.cos(pitch), s = Math.sin(pitch); [y, z] = [y * c - z * s, y * s + z * c] }
+  if (yaw) { const c = Math.cos(yaw), s = Math.sin(yaw); [x, z] = [x * c + z * s, -x * s + z * c] }
+  return [x, y, z];
+}
+S3.rot = rot;
+S3.box = function (c, size, col, opt) {
+  opt = opt || {}; const h = [size[0] / 2, size[1] / 2, size[2] / 2], v = [];
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) v.push(add(rot([sx * h[0], sy * h[1], sz * h[2]], opt.yaw, opt.pitch), c));
+  // v index = sx*4+sy*2+sz with (-1,+1) -> (0,1)
+  const f = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]];
+  S3.faces(f.map(q => q.map(i => v[i])), c, col, opt);
+};
+S3.prism = function (c, r, h, col, opt) { // vertical cylinder (pitch/yaw allowed) with n sides; rt = top radius for cones
+  opt = opt || {}; const n = opt.n || 14, rt = opt.rt == null ? r : opt.rt, polys = [], bot = [], top = [];
+  const pt = (a, rr, y) => add(rot([Math.cos(a) * rr, y, Math.sin(a) * rr], opt.yaw, opt.pitch), c);
+  for (let i = 0; i < n; i++) {
+    const a = TAU * i / n, b = TAU * (i + 1) / n;
+    polys.push([pt(a, r, -h / 2), pt(b, r, -h / 2), pt(b, rt, h / 2), pt(a, rt, h / 2)]); bot.push(pt(a, r, -h / 2)); top.push(pt(a, rt, h / 2));
+  }
+  polys.push(bot); if (rt > 1e-4) polys.push(top);
+  S3.faces(polys, c, col, Object.assign({ noEdge: true }, opt));
+};
+S3.ellipsoid = function (c, r, col, opt) {
+  opt = opt || {}; const la = 10, lo = 16, v = [], polys = [];
+  for (let a = 0; a <= la; a++) { const p = -Math.PI / 2 + Math.PI * a / la; for (let b = 0; b <= lo; b++) { const q = TAU * b / lo; v.push(add(rot([Math.cos(p) * Math.cos(q) * r[0], Math.sin(p) * r[1], Math.cos(p) * Math.sin(q) * r[2]], opt.yaw, opt.pitch), c)) } }
+  for (let a = 0; a < la; a++) for (let b = 0; b < lo; b++) { const i = a * (lo + 1) + b, j = i + lo + 1; polys.push([v[i], v[j], v[j + 1], v[i + 1]]) }
+  S3.faces(polys, c, col, Object.assign({ noEdge: true }, opt));
+};
+// flat polygon (double sided) given in world points
+S3.flat = (pts, col, opt) => { let c = [0, 0, 0]; for (const q of pts) c = add(c, q); c = mul(c, 1 / pts.length); S3.faces([pts], c, col, Object.assign({ two: true }, opt || {})) };
+// billboard: draw with 2D canvas calls at a world point; fn works in "stick pixels" (188 px = 1 m)
+S3.billboard = function (pos, fn, unit) {
+  const p = S3.proj(pos); if (!p) return; const s = p[3] / (unit || 188);
+  push(p[2], g => { g.save(); g.translate(p[0], p[1]); g.scale(s, s); fn(g, s, p); g.restore() });
+};
+// ground decals (drawn after the floor, before items)
+S3.disc = function (c, rx, rz, fill, n) {
+  const pts = []; n = n || 22; for (let i = 0; i < n; i++) { const a = TAU * i / n, s = S3.proj([c[0] + Math.cos(a) * rx, 0.003, c[2] + Math.sin(a) * rz]); if (!s) return; pts.push(s) }
+  const a0 = S3.alpha; S3.decals.push(g => { g.globalAlpha = a0; g.fillStyle = fill; g.beginPath(); pts.forEach((s, i) => i ? g.lineTo(s[0], s[1]) : g.moveTo(s[0], s[1])); g.closePath(); g.fill() });
+};
+S3.ring = function (c, r, stroke, w) {
+  const pts = []; for (let i = 0; i <= 20; i++) { const a = TAU * i / 20, s = S3.proj([c[0] + Math.cos(a) * r, 0.003, c[2] + Math.sin(a) * r]); if (!s) return; pts.push(s) }
+  S3.decals.push(g => { g.strokeStyle = stroke; g.lineWidth = w || 1.5; g.beginPath(); pts.forEach((s, i) => i ? g.lineTo(s[0], s[1]) : g.moveTo(s[0], s[1])); g.stroke() });
+};
+// ---------- ground plane with perspective grid ----------
+function clipNear(poly) {
+  const out = [], near = .2;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length], ina = a[2] >= near, inb = b[2] >= near;
+    if (ina) out.push(a);
+    if (ina !== inb) { const t = (near - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, near]) }
+  }
+  return out;
+}
+S3.ground = function (g, nearCol, farCol, gridCol, gridA, opt) {
+  opt = opt || {}; const R = 80, cam = S3.cam;
+  const poly = clipNear([[-R, 0, -R], [R, 0, -R], [R, 0, R], [-R, 0, R]].map(p => S3.toCam(p)));
+  if (poly.length < 3) return;
+  const sp = poly.map(c => { const k = cam.f / c[2]; return [cam.cx + c[0] * k, cam.cy - c[1] * k] });
+  const ys = sp.map(p => p[1]), top = Math.min(...ys), bot = Math.max(H, ...ys);
+  const gr = g.createLinearGradient(0, top, 0, Math.min(bot, top + 900)); gr.addColorStop(0, css(farCol)); gr.addColorStop(1, css(nearCol));
+  g.fillStyle = gr; g.beginPath(); sp.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill();
+  if (!gridA) return;
+  g.lineWidth = 1.2; const seg = (a, b) => {
+    let ca = S3.toCam(a), cb = S3.toCam(b), near = .2; if (ca[2] < near && cb[2] < near) return;
+    if (ca[2] < near) { const t = (near - ca[2]) / (cb[2] - ca[2]); ca = [ca[0] + (cb[0] - ca[0]) * t, ca[1] + (cb[1] - ca[1]) * t, near] }
+    else if (cb[2] < near) { const t = (near - cb[2]) / (ca[2] - cb[2]); cb = [cb[0] + (ca[0] - cb[0]) * t, cb[1] + (ca[1] - cb[1]) * t, near] }
+    const k1 = cam.f / ca[2], k2 = cam.f / cb[2], zm = (ca[2] + cb[2]) / 2;
+    g.strokeStyle = css(gridCol, gridA * (1 - Math.min(1, Math.max(0, (zm - 3) / 11)))); g.beginPath();
+    g.moveTo(cam.cx + ca[0] * k1, cam.cy - ca[1] * k1); g.lineTo(cam.cx + cb[0] * k2, cam.cy - cb[1] * k2); g.stroke();
+  };
+  const step = opt.step || 1;
+  for (let x = -16; x <= 16; x += step) seg([x, 0, -40], [x, 0, 14]);
+  for (let z = -40; z <= 14; z += step) seg([-16, 0, z], [16, 0, z]);
+};
+S3.flush = function (g) {
+  for (const d of S3.decals) d(g);
+  S3.items.sort((a, b) => b.z - a.z);
+  for (const it of S3.items) { g.save(); g.globalAlpha = it.a; it.draw(g); g.restore() }
+};
+window.S3 = S3;
+})();

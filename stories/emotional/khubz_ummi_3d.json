@@ -1,0 +1,875 @@
+{
+ "name": "khubz_ummi_3d",
+ "lang": "ar",
+ "genre": "emotional",
+ "visual_director": true,
+ "captions": "karaoke",
+ "progress_bar": true,
+ "meta": {
+  "title": "خبز أمي",
+  "fiction": true
+ },
+ "arc": {
+  "pain": 0,
+  "turn": 14,
+  "hope": 18
+ },
+ "cast": {
+  "yassine": {
+   "kind": "child",
+   "scale": 0.75,
+   "voice_hz": 230
+  },
+  "mother": {
+   "kind": "adult",
+   "accent": "clip",
+   "voice_hz": 170
+  },
+  "kid": {
+   "kind": "child",
+   "scale": 0.75,
+   "voice_hz": 240
+  },
+  "teacher": {
+   "kind": "adult",
+   "voice_hz": 115
+  }
+ },
+ "phrases": [
+  "كنت أمشي من الطريق الآخر كي لا أراها.",
+  "أمي تبيع المسمّن أمام باب مدرستي.",
+  "خمسة دراهم للقطعة، وأصابعها مشقّقة من الفرن.",
+  "في الصف الخامس قال أحدهم: ابن بائعة الخبز.",
+  "لم أردّ عليه. نظرتُ إلى حذائي.",
+  "وفي البيت لم أقل لها شيئاً، لكنها فهمت.",
+  "صارت تقف عند الزاوية البعيدة حتى لا تُحرجني.",
+  "تبتعد عن الباب لأجلي، وأنا أسمح لها بذلك.",
+  "ثم جاء يوم المطر في ديسمبر.",
+  "خرجتُ من المدرسة والشارع فارغ إلا من أمي.",
+  "كانت واقفة تحت المطر، تحمي الخبز بمعطفها.",
+  "وكانت هي مبلّلة تماماً.",
+  "رأتني، وابتسمت ابتسامة صغيرة كأنها تعتذر.",
+  "تعتذر لي، وهي التي تقف تحت المطر لأجلي.",
+  "مشيتُ نحوها أمام الجميع وأخذتُ الصينية.",
+  "قلتُ بصوت عالٍ: هذه أمي، والمسمّن الذي تأكلونه كل صباح من يدها.",
+  "صمت الجميع. ثم اشترى الأستاذ خمس قطع.",
+  "لم يضحك أحد بعدها.",
+  "في المساء كتبتُ موضوع التعبير: يدا أمي.",
+  "كتبتُ عن الشقوق في أصابعها، وعن رائحة الدقيق في معطفها.",
+  "قرأه الأستاذ أمام القسم كله.",
+  "وفي نهاية السنة جلست أمي في الصف الأول بالقاعة.",
+  "كانت أول مرة تجلس فيها وهي لا تبيع شيئاً.",
+  "اليوم أقف بجانبها كل صباح.",
+  "لا أخجل، بل أحمل الصينية.",
+  "هل أخجلك يوماً من تحبّ؟ وماذا فعلت؟"
+ ],
+ "scenes": [
+  {
+   "type": "stick",
+   "from": 0,
+   "world": "street"
+  }
+ ],
+ "beats": [
+  {
+   "speaker": "yassine",
+   "actors": [
+    {
+     "id": "yassine",
+     "x": 0.3,
+     "dir": -1,
+     "pose": "turn_away",
+     "mood": "shy",
+     "gaze": "away"
+    },
+    {
+     "id": "mother",
+     "x": 0.9,
+     "dir": -1,
+     "pose": "stand",
+     "mood": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "id": "bread",
+     "type": "bread",
+     "enter": "none",
+     "attach": {
+      "actor": "mother",
+      "hand": "F",
+      "dx": 0,
+      "dy": -12
+     }
+    }
+   ],
+   "visual": {
+    "intent": "avoid",
+    "subtext": "He does not want to be seen near her.",
+    "action": "He walks away from the far figure at the edge of the frame.",
+    "camera": {
+     "shot": "wide",
+     "move": "push",
+     "focus": "yassine"
+    },
+    "composition": "Large empty space between them."
+   },
+   "light": "dusk"
+  },
+  {
+   "speaker": "yassine",
+   "actors": [
+    {
+     "id": "mother",
+     "pose": "hold",
+     "gaze": "down"
+    }
+   ],
+   "props": [
+    {
+     "type": "door",
+     "x": 0.1,
+     "enter": "fade"
+    }
+   ],
+   "label": {
+    "text": "أمام المدرسة",
+    "x": 0.5
+   },
+   "visual": {
+    "intent": "establish",
+    "subtext": "Her work happens at his school door.",
+    "action": "She holds the bread at the school door.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "mother"
+    }
+   }
+  },
+  {
+   "speaker": "yassine",
+   "actors": [
+    {
+     "id": "mother",
+     "mood": "tired"
+    }
+   ],
+   "props": [
+    {
+     "type": "coin",
+     "x": 0.62,
+     "enter": "pop"
+    }
+   ],
+   "visual": {
+    "intent": "detail",
+    "subtext": "Small money, hard work.",
+    "action": "Close on her hands and the bread.",
+    "camera": {
+     "shot": "close",
+     "move": "push",
+     "focus": "mother"
+    }
+   }
+  },
+  {
+   "speaker": "yassine",
+   "actors": [
+    {
+     "id": "yassine",
+     "x": 0.35,
+     "dir": -1,
+     "pose": "stand",
+     "mood": "sad",
+     "gaze": "down"
+    },
+    {
+     "id": "kid",
+     "x": 0.6,
+     "dir": 1,
+     "pose": "point",
+     "mood": "happy"
+    }
+   ],
+   "visual": {
+    "intent": "wound",
+    "subtext": "A child casually hurts him.",
+    "action": "The other child points at him; he looks at the ground.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "yassine"
+    }
+   }
+  },
+  {
+   "speaker": "yassine",
+   "actors": [
+    {
+     "id": "yassine",
+     "pose": "slump",
+     "mood": "sad",
+     "gaze": "down"
+    },
+    {
+     "id": "kid",
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "silence",
+    "subtext": "He lets himself down.",
+    "action": "He says nothing and looks at his shoes.",
+    "camera": {
+     "shot": "close",
+     "move": "push",
+     "focus": "yassine"
+    }
+   }
+  },
+  {
+   "speaker": "yassine",
+   "clear": true,
+   "actors": [
+    {
+     "id": "yassine",
+     "x": 0.25,
+     "dir": 1,
+     "pose": "stand",
+     "mood": "neutral",
+     "gaze": "away"
+    },
+    {
+     "id": "mother",
+     "x": 0.75,
+     "dir": -1,
+     "pose": "withdraw",
+     "mood": "worried",
+     "gaze": "down"
+    }
+   ],
+   "visual": {
+    "intent": "unspoken",
+    "subtext": "She understands without a word.",
+    "action": "She lowers her eyes; he does not look at her.",
+    "camera": {
+     "shot": "wide",
+     "move": "hold"
+    },
+    "composition": "Two figures turned slightly away."
+   }
+  },
+  {
+   "speaker": "yassine",
+   "actors": [
+    {
+     "id": "mother",
+     "x": 0.93,
+     "dir": -1,
+     "pose": "withdraw",
+     "mood": "tired"
+    }
+   ],
+   "props": [
+    {
+     "id": "bread",
+     "type": "bread",
+     "enter": "none",
+     "attach": {
+      "actor": "mother",
+      "hand": "F",
+      "dx": 0,
+      "dy": -12
+     }
+    }
+   ],
+   "visual": {
+    "intent": "distance",
+    "subtext": "She makes herself small for him.",
+    "action": "She stands at the far corner of the street.",
+    "camera": {
+     "shot": "wide",
+     "move": "pull",
+     "focus": "mother"
+    },
+    "composition": "Very large gap; she is at the edge."
+   }
+  },
+  {
+   "speaker": "yassine",
+   "actors": [
+    {
+     "id": "yassine",
+     "x": 0.2,
+     "pose": "turn_away",
+     "mood": "shy",
+     "gaze": "away"
+    }
+   ],
+   "visual": {
+    "intent": "guilt",
+    "subtext": "He sees what he allows.",
+    "action": "He glances back, then looks away.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "yassine"
+    }
+   }
+  },
+  {
+   "speaker": "yassine",
+   "weather": "rain",
+   "clear": true,
+   "actors": [
+    {
+     "id": "yassine",
+     "show": false
+    },
+    {
+     "id": "mother",
+     "show": false
+    }
+   ],
+   "label": {
+    "text": "ديسمبر",
+    "x": 0.5
+   },
+   "visual": {
+    "intent": "pause",
+    "subtext": "The weather changes before the story does.",
+    "action": "Empty stage held for a moment.",
+    "camera": {
+     "shot": "wide",
+     "move": "hold"
+    },
+    "composition": "Dark empty frame; only the word."
+   },
+   "light": "cold"
+  },
+  {
+   "speaker": "yassine",
+   "actors": [
+    {
+     "id": "yassine",
+     "show": true,
+     "x": 0.2,
+     "dir": 1,
+     "pose": "stand",
+     "mood": "neutral",
+     "gaze": "forward"
+    }
+   ],
+   "visual": {
+    "intent": "arrival",
+    "subtext": "The street is empty.",
+    "action": "He comes out of the school and stops.",
+    "camera": {
+     "shot": "wide",
+     "move": "hold",
+     "focus": "yassine"
+    }
+   }
+  },
+  {
+   "speaker": "yassine",
+   "actors": [
+    {
+     "id": "mother",
+     "show": true,
+     "x": 0.72,
+     "dir": -1,
+     "pose": "protect",
+     "mood": "tired",
+     "gaze": "toward"
+    }
+   ],
+   "props": [
+    {
+     "id": "bread",
+     "type": "bread",
+     "enter": "none",
+     "attach": {
+      "actor": "mother",
+      "hand": "F",
+      "dx": 0,
+      "dy": -12
+     }
+    }
+   ],
+   "hl": "الخبز",
+   "visual": {
+    "intent": "peak",
+    "subtext": "She protects the bread, not herself.",
+    "action": "She stands in the rain with her coat over the bread.",
+    "camera": {
+     "shot": "medium",
+     "move": "push",
+     "focus": "mother"
+    },
+    "composition": "She is alone in the right side of the frame."
+   }
+  },
+  {
+   "speaker": "yassine",
+   "actors": [
+    {
+     "id": "mother",
+     "mood": "tired"
+    }
+   ],
+   "visual": {
+    "intent": "hold",
+    "subtext": "The cost is visible.",
+    "action": "The image holds on her, soaked.",
+    "camera": {
+     "shot": "close",
+     "move": "hold",
+     "focus": "mother"
+    }
+   }
+  },
+  {
+   "speaker": "yassine",
+   "actors": [
+    {
+     "id": "mother",
+     "pose": "stand",
+     "mood": "shy",
+     "gaze": "toward"
+    }
+   ],
+   "visual": {
+    "intent": "apology",
+    "subtext": "She apologizes for existing in his way.",
+    "action": "A small smile toward him.",
+    "camera": {
+     "shot": "close",
+     "move": "hold",
+     "focus": "mother"
+    }
+   }
+  },
+  {
+   "speaker": "yassine",
+   "actors": [
+    {
+     "id": "yassine",
+     "mood": "worried",
+     "gaze": "toward",
+     "pose": "listen"
+    }
+   ],
+   "visual": {
+    "intent": "realization",
+    "subtext": "He sees it for the first time.",
+    "action": "He looks at her and stops moving.",
+    "camera": {
+     "shot": "close",
+     "move": "push",
+     "focus": "yassine"
+    },
+    "hide_subtitle": false
+   }
+  },
+  {
+   "speaker": "yassine",
+   "punch": true,
+   "actors": [
+    {
+     "id": "yassine",
+     "x": 0.55,
+     "pose": "reach",
+     "mood": "neutral",
+     "gaze": "toward"
+    },
+    {
+     "id": "mother",
+     "x": 0.75,
+     "pose": "open_hands",
+     "mood": "worried"
+    }
+   ],
+   "props": [
+    {
+     "id": "bread",
+     "type": "bread",
+     "enter": "none",
+     "attach": {
+      "actor": "yassine",
+      "hand": "F",
+      "dx": 0,
+      "dy": -12
+     }
+    }
+   ],
+   "visual": {
+    "intent": "turn",
+    "subtext": "He chooses her in front of everyone.",
+    "action": "He walks to her and takes the tray.",
+    "camera": {
+     "shot": "medium",
+     "move": "push",
+     "focus": "yassine"
+    }
+   }
+  },
+  {
+   "speaker": "yassine",
+   "punch": true,
+   "hl": "أمي",
+   "actors": [
+    {
+     "id": "yassine",
+     "pose": "point",
+     "mood": "neutral",
+     "gaze": "forward"
+    },
+    {
+     "id": "kid",
+     "x": 0.12,
+     "dir": 1,
+     "pose": "listen",
+     "gaze": "toward"
+    }
+   ],
+   "visual": {
+    "intent": "declare",
+    "subtext": "Dignity, said once.",
+    "action": "He turns to the others and says it.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "yassine"
+    }
+   }
+  },
+  {
+   "speaker": "yassine",
+   "actors": [
+    {
+     "id": "teacher",
+     "x": 0.3,
+     "dir": -1,
+     "pose": "offer",
+     "mood": "neutral"
+    },
+    {
+     "id": "kid",
+     "x": 0.1,
+     "pose": "listen",
+     "gaze": "down"
+    }
+   ],
+   "props": [
+    {
+     "type": "coin",
+     "x": 0.45,
+     "enter": "pop"
+    }
+   ],
+   "visual": {
+    "intent": "response",
+    "subtext": "The adult world answers kindly.",
+    "action": "The teacher steps forward and buys.",
+    "camera": {
+     "shot": "wide",
+     "move": "hold",
+     "focus": "teacher"
+    }
+   }
+  },
+  {
+   "speaker": "yassine",
+   "actors": [
+    {
+     "id": "teacher",
+     "show": false
+    },
+    {
+     "id": "kid",
+     "pose": "listen",
+     "mood": "shy",
+     "gaze": "down"
+    }
+   ],
+   "visual": {
+    "intent": "quiet",
+    "subtext": "No applause, just quiet.",
+    "action": "The other child looks down.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "kid"
+    }
+   }
+  },
+  {
+   "speaker": "yassine",
+   "weather": "none",
+   "clear": true,
+   "actors": [
+    {
+     "id": "kid",
+     "show": false
+    },
+    {
+     "id": "mother",
+     "show": false
+    },
+    {
+     "id": "yassine",
+     "x": 0.4,
+     "dir": -1,
+     "pose": "sit",
+     "mood": "neutral",
+     "gaze": "down"
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "x": 0.4,
+     "enter": "fade"
+    }
+   ],
+   "visual": {
+    "intent": "transform",
+    "subtext": "Pain becomes words.",
+    "action": "He writes at a desk in the evening.",
+    "camera": {
+     "shot": "medium",
+     "move": "push",
+     "focus": "yassine"
+    }
+   },
+   "world": "room",
+   "light": "warm"
+  },
+  {
+   "speaker": "yassine",
+   "actors": [
+    {
+     "id": "yassine",
+     "mood": "relieved"
+    }
+   ],
+   "visual": {
+    "intent": "detail",
+    "subtext": "The details he once hid become the thing he honors.",
+    "action": "He writes; close on his face.",
+    "camera": {
+     "shot": "close",
+     "move": "hold",
+     "focus": "yassine"
+    }
+   }
+  },
+  {
+   "speaker": "yassine",
+   "clear": true,
+   "actors": [
+    {
+     "id": "yassine",
+     "x": 0.7,
+     "dir": -1,
+     "pose": "stand",
+     "mood": "neutral"
+    },
+    {
+     "id": "teacher",
+     "show": true,
+     "x": 0.3,
+     "dir": 1,
+     "pose": "hold",
+     "mood": "neutral"
+    }
+   ],
+   "visual": {
+    "intent": "recognition",
+    "subtext": "Her dignity is recognized in public.",
+    "action": "The teacher reads aloud.",
+    "camera": {
+     "shot": "wide",
+     "move": "hold",
+     "focus": "teacher"
+    }
+   }
+  },
+  {
+   "speaker": "yassine",
+   "clear": true,
+   "actors": [
+    {
+     "id": "teacher",
+     "show": false
+    },
+    {
+     "id": "yassine",
+     "x": 0.78,
+     "dir": -1,
+     "pose": "stand",
+     "mood": "happy"
+    },
+    {
+     "id": "mother",
+     "show": true,
+     "x": 0.5,
+     "dir": 1,
+     "pose": "sit",
+     "mood": "relieved",
+     "gaze": "forward"
+    }
+   ],
+   "props": [
+    {
+     "type": "chairs",
+     "n": 3,
+     "x": 0.5,
+     "enter": "fade"
+    }
+   ],
+   "visual": {
+    "intent": "reward",
+    "subtext": "She sits in the front row.",
+    "action": "She sits among the chairs while he stands near.",
+    "camera": {
+     "shot": "wide",
+     "move": "push",
+     "focus": "mother"
+    }
+   },
+   "world": "room",
+   "light": "warm"
+  },
+  {
+   "speaker": "yassine",
+   "hl": "لا تبيع",
+   "actors": [
+    {
+     "id": "mother",
+     "mood": "relieved",
+     "gaze": "toward"
+    }
+   ],
+   "visual": {
+    "intent": "echo",
+    "subtext": "Her hands are empty for the first time.",
+    "action": "Close on her, hands in her lap.",
+    "camera": {
+     "shot": "close",
+     "move": "hold",
+     "focus": "mother"
+    }
+   }
+  },
+  {
+   "speaker": "yassine",
+   "clear": true,
+   "actors": [
+    {
+     "id": "mother",
+     "x": 0.35,
+     "dir": 1,
+     "pose": "stand",
+     "mood": "happy"
+    },
+    {
+     "id": "yassine",
+     "x": 0.62,
+     "dir": 1,
+     "pose": "stand",
+     "mood": "happy"
+    }
+   ],
+   "props": [
+    {
+     "id": "bread",
+     "type": "bread",
+     "enter": "none",
+     "attach": {
+      "actor": "yassine",
+      "hand": "F",
+      "dx": 0,
+      "dy": -12
+     }
+    }
+   ],
+   "visual": {
+    "intent": "present",
+    "subtext": "He stands beside her now.",
+    "action": "They stand side by side.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold"
+    }
+   },
+   "world": "street",
+   "light": "day"
+  },
+  {
+   "speaker": "yassine",
+   "actors": [
+    {
+     "id": "yassine",
+     "pose": "open_hands",
+     "mood": "happy",
+     "gaze": "forward"
+    }
+   ],
+   "visual": {
+    "intent": "closing",
+    "subtext": "The tray he avoided is now his.",
+    "action": "He holds the tray openly.",
+    "camera": {
+     "shot": "medium",
+     "move": "pull",
+     "focus": "yassine"
+    }
+   }
+  },
+  {
+   "speaker": "yassine",
+   "big": [
+    {
+     "text": "هل أخجلك يوماً من تحبّ؟",
+     "size": 44,
+     "color": "white"
+    },
+    {
+     "text": "وماذا فعلت؟",
+     "size": 44,
+     "color": "white"
+    },
+    {
+     "text": "قصة من وحي الخيال",
+     "size": 30,
+     "color": "white"
+    }
+   ],
+   "clear": true,
+   "actors": [
+    {
+     "id": "yassine",
+     "show": false
+    },
+    {
+     "id": "mother",
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "question",
+    "subtext": "Ask the viewer.",
+    "action": "End card.",
+    "camera": {
+     "shot": "wide",
+     "move": "hold"
+    }
+   },
+   "world": "void",
+   "light": "dim"
+  }
+ ]
+}
