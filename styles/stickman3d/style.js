@@ -14,7 +14,7 @@ let ACT = {}, PROPS = [], LABELS = [], FADES = [], CAMS = [], WORLDAT = [], LIGH
 // ---------- timeline ----------
 function build() {
   const actors = {}; PROPS = []; LABELS = []; FADES = [];
-  for (const id in CAST) { const cc = CAST[id], child = cc.kind === 'child'; actors[id] = { id, child, h: (child ? CHILD : ADULT) * (cc.scale || 1), accent: cc.accent, color: cc.color, keys: [], ph0: [...id].reduce((q, ch) => q + ch.charCodeAt(0), 0) % 7 } }
+  for (const id in CAST) { const cc = CAST[id], child = cc.kind === 'child'; actors[id] = { id, child, h: (child ? CHILD : ADULT) * (cc.scale || 1), accent: cc.accent, color: cc.color, top: cc.top, legs: cc.legs, outfit: cc.outfit, keys: [], ph0: [...id].reduce((q, ch) => q + ch.charCodeAt(0), 0) % 7 } }
   let cam = { shot: 'wide', move: 'hold' }, camStart = 0, world = (SCL[0] && SCL[0].world) || 'studio', light = 'day', weather = 'none';
   CAMS = []; WORLDAT = []; LIGHTAT = []; WEATHERAT = [];
   B.forEach((b, i) => {
@@ -59,7 +59,7 @@ function actorState(a, t) {
   const alpha = k.show ? (k.fadein ? clamp((t - k.t) / .35) : 1) : (1 - clamp((t - k.t) / .3)); if (alpha <= 0) return null;
   const dir = (dist > .02 && u < 1) ? (k.x > k.px ? 1 : k.x < k.px ? -1 : k.dir) : k.dir;
   const sinceFall = k.pose === 'fall' ? clamp((t - k.t) / .5) : 1, yawOff = (SM3.YAW[k.pose] || 0) * (k.pose === 'fall' ? sinceFall : v);
-  return { x: wx(px), z: wz(pz), curPose: pose, poseName: k.pose, h: a.h, child: a.child, dir, mood: k.mood, gaze: k.gaze, accent: a.accent, color: a.color, alpha, lift: k.lift + bob, yawOff, ph0: a.ph0 };
+  return { x: wx(px), z: wz(pz), curPose: pose, poseName: k.pose, h: a.h, child: a.child, dir, mood: k.mood, gaze: k.gaze, accent: a.accent, color: a.color, top: a.top, legs: a.legs, outfit: a.outfit, alpha, lift: k.lift + bob, yawOff, ph0: a.ph0 };
 }
 // ---------- lighting ----------
 const LIGHTS = { day: { amb: .46, col: [1, 1, 1], tint: [0, 0, 0, 0] }, warm: { amb: .44, col: [1.12, .94, .76], tint: [255, 150, 60, .09] }, cold: { amb: .42, col: [.78, .9, 1.12], tint: [60, 110, 210, .12] }, dusk: { amb: .38, col: [1.08, .82, .78], tint: [200, 80, 110, .10] }, night: { amb: .3, col: [.72, .78, 1.05], tint: [8, 14, 52, .26] }, dim: { amb: .3, col: [.86, .86, .92], tint: [0, 0, 0, .22] } };
@@ -164,7 +164,7 @@ function drawFrame(t) {
   let shake = 0; for (const q of PROPS) if (q.enter === 'drop' && !q.attach && q.died == null) { const d = t - (q.born + .45); if (d > 0 && d < .25) shake += .012 * (1 - d / .25) }
   const cam = cameraAt(t); let P = cam.P; if (punch) P = S3.add(cam.T, S3.mul(S3.sub(cam.P, cam.T), 1 - punch * 1.5)); if (shake) P = S3.add(P, [Math.sin(t * 90) * shake, Math.cos(t * 77) * shake, 0]);
   S3.setCamera(P, cam.T, cam.fov, H * .44);
-  S3.ink = STORY.look === 'ink'; S3.paperK = .8 + .4 * lt.amb;
+  S3.ink = STORY.look === 'ink'; S3.boil = Math.floor(t * 8); S3.paperK = .8 + .4 * lt.amb;
   sky(wd);
   const gcol = wd.ground.map(h => S3.shade(h, S3.light.amb * 1.6, 0));
   if (S3.ink) { const pk = S3.paperK; S3.ground(x, [196 * pk, 170 * pk, 128 * pk], [214 * pk, 191 * pk, 150 * pk], [0, 0, 0], 0, {}); inkGround(t) }

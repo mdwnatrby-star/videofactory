@@ -139,6 +139,9 @@
             ],
             "description": "red hair dot"
           },
+          "top": {"type": "string", "description": "stickman3d ink look: shirt or sleeve colour (hex)"},
+          "legs": {"type": "string", "description": "stickman3d ink look: trouser colour (hex)"},
+          "outfit": {"enum": ["robe"], "description": "stickman3d ink look: long robe instead of trousers"},
           "voice_hz": {
             "type": "number",
             "description": "pitch of the placeholder voice only"

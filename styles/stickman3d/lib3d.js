@@ -39,6 +39,10 @@ S3.proj = function (p) {
 S3.ink = false; S3.INK = '#2b2118'; S3.paperK = 1;
 S3.inkFill = function (col, k, strong) { const c = mix([228, 209, 172], rgb(col), strong ? .7 : .26), kk = Math.min(1.04, .56 + .5 * (k == null ? 1 : k)) * S3.paperK; return [Math.min(255, c[0] * kk), Math.min(255, c[1] * kk), Math.min(255, c[2] * kk)] };
 function hatchBox(g, x0, y0, x1, y1, sp, lw, a) { g.strokeStyle = 'rgba(43,33,24,' + a + ')'; g.lineWidth = lw; g.beginPath(); for (let c = x0 + y0; c < x1 + y1; c += sp) { g.moveTo(x0, c - x0); g.lineTo(x1, c - x1) } g.stroke() }
+S3.boil = 0; S3.hash = n => { const v = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return v - Math.floor(v) };
+// hand-drawn wobble: circles and limb outlines drift a little, re-rolled ~8 times a second (line boil)
+S3.wobCircle = function (g, cx, cy, R, seed) { const b = S3.boil, p1 = S3.hash(seed + b * 1.7) * 6.28, p2 = S3.hash(seed * 2.3 + b * 2.9) * 6.28, p3 = S3.hash(seed * 3.1 + b * .7) * 6.28, n = Math.max(18, Math.min(48, R | 0)); g.beginPath(); for (let i = 0; i <= n; i++) { const a = i / n * TAU, k = 1 + .016 * Math.sin(a * 2 + p1) + .013 * Math.sin(a * 3 + p2) + .008 * Math.sin(a * 5 + p3), x = cx + Math.cos(a) * R * k, y = cy + Math.sin(a) * R * k; i ? g.lineTo(x, y) : g.moveTo(x, y) } g.closePath() };
+S3.wobPath = function (g, ps, amp, seed) { const b = S3.boil; g.beginPath(); g.moveTo(ps[0][0], ps[0][1]); for (let i = 1; i < ps.length; i++) { const p0 = ps[i - 1], p1 = ps[i], dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dx, dy) || 1, n = Math.max(1, Math.round(l / 34)), nx = -dy / l, ny = dx / l; for (let k = 1; k <= n; k++) { const u = k / n, o = k < n ? (S3.hash(seed + i * 5.1 + k * 1.3 + b * 3.7) - .5) * 2 * amp : 0; g.lineTo(p0[0] + dx * u + nx * o, p0[1] + dy * u + ny * o) } } };
 S3.depth = p => dot(sub(p, S3.cam.P), S3.cam.forward);
 // ---------- colour / light ----------
 function fogK(z) { const f = S3.fog; return Math.min(f.max, Math.max(0, (z - f.start) / (f.end - f.start)) * f.max) }
@@ -77,8 +81,8 @@ S3.ball = function (c, r, col, opt) {
   push(p[2], g => {
     if (S3.ink) {
       g.fillStyle = css(S3.inkFill(col, 1, opt && opt.strong)); g.beginPath(); g.arc(p[0], p[1], R, 0, TAU); g.fill();
-      if (R > 5) { g.save(); g.beginPath(); g.arc(p[0], p[1], R, 0, TAU); g.clip(); g.strokeStyle = 'rgba(43,33,24,.5)'; g.lineWidth = Math.max(1, R * .045); g.beginPath(); const sp = Math.max(3, R * .15); for (let c = p[0] + p[1] + R * .6; c < p[0] + p[1] + R * 1.6; c += sp) { g.moveTo(p[0] - R, c - p[0] + R); g.lineTo(p[0] + R, c - p[0] - R) } g.stroke(); g.restore() }
-      g.strokeStyle = S3.INK; g.lineWidth = Math.max(2, R * .07); g.beginPath(); g.arc(p[0], p[1], R, 0, TAU); g.stroke(); return;
+      if (R > 5 && !(opt && opt.glow)) { g.save(); g.beginPath(); g.arc(p[0], p[1], R, 0, TAU); g.clip(); g.strokeStyle = 'rgba(43,33,24,.5)'; g.lineWidth = Math.max(1, R * .045); g.beginPath(); const sp = Math.max(3, R * .15); for (let c = p[0] + p[1] + R * .6; c < p[0] + p[1] + R * 1.6; c += sp) { g.moveTo(p[0] - R, c - p[0] + R); g.lineTo(p[0] + R, c - p[0] - R) } g.stroke(); g.restore() }
+      g.strokeStyle = opt && opt.glow ? 'rgba(43,33,24,.3)' : S3.INK; g.lineWidth = opt && opt.glow ? 1.5 : Math.max(2, R * .07); S3.wobCircle(g, p[0], p[1], R, p[0] * .37 + p[1] * .91); g.stroke(); return;
     }
     const gr = g.createRadialGradient(p[0] - R * .34, p[1] - R * .38, R * .08, p[0], p[1], R);
     gr.addColorStop(0, css(S3.shade(col, 1.22, p[2]))); gr.addColorStop(.55, css(S3.shade(col, .85, p[2]))); gr.addColorStop(1, css(S3.shade(col, .36, p[2])));
@@ -151,26 +155,31 @@ S3.ellipsoid = function (c, r, col, opt) {
 // flat polygon (double sided) given in world points
 S3.flat = (pts, col, opt) => { let c = [0, 0, 0]; for (const q of pts) c = add(c, q); c = mul(c, 1 / pts.length); S3.faces([pts], c, col, Object.assign({ two: true }, opt || {})) };
 // ink limb: one continuous outlined stroke through several joints (no visible joint seams)
-S3.chain = function (pts, r, col) {
+S3.chain = function (pts, r, col, strong, kk) {
   const ps = pts.map(q => S3.proj(q)); if (ps.some(q => !q)) return; const z = ps.reduce((q, c) => q + c[2], 0) / ps.length, w = Math.max(2, r * ps.reduce((q, c) => q + c[3], 0) / ps.length * 2);
   push(z, g => {
-    g.lineCap = g.lineJoin = 'round'; const path = () => { g.beginPath(); ps.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])) }, ow = Math.max(3, w * .3);
-    path(); g.strokeStyle = S3.INK; g.lineWidth = w + ow; g.stroke(); path(); g.strokeStyle = css(S3.inkFill(col, 1)); g.lineWidth = w; g.stroke();
-    g.save(); g.translate(-w * .13, -w * .09); path(); g.strokeStyle = 'rgba(43,33,24,.0)'; g.restore();
+    g.lineCap = g.lineJoin = 'round'; const path = () => { g.beginPath(); ps.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])) }, ow = Math.max(3, w * .3), seed = ps[0][0] * .37 + ps[0][1] * .91;
+    S3.wobPath(g, ps, Math.max(.8, w * .07), seed); g.strokeStyle = S3.INK; g.lineWidth = w + ow * (.85 + .3 * S3.hash(seed + S3.boil)); g.stroke(); path(); g.strokeStyle = css(S3.inkFill(col, kk || 1, strong)); g.lineWidth = w; g.stroke();
     const o = w * .27; ps.forEach((q, i) => { if (!i) return; const p0 = ps[i - 1], dx = q[0] - p0[0], dy = q[1] - p0[1], l = Math.hypot(dx, dy) || 1; let nx = -dy / l, ny = dx / l; if (nx * -.55 + ny * -.83 < 0) { nx = -nx; ny = -ny } g.strokeStyle = 'rgba(43,33,24,.3)'; g.lineWidth = Math.max(1.5, w * .2); g.beginPath(); g.moveTo(p0[0] - nx * o, p0[1] - ny * o); g.lineTo(q[0] - nx * o, q[1] - ny * o); g.stroke() });
   });
 };
 // ink hand: palm, four fingers and a thumb drawn in screen space, pointing along the forearm
-S3.hand = function (from, to, r, col, mirror) {
-  const pa = S3.proj(from), pb = S3.proj(to); if (!pa || !pb) return; const R = Math.max(3, r * pb[3]), ang = Math.atan2(pb[1] - pa[1], pb[0] - pa[0]), m = mirror ? -1 : 1;
+S3.hand = function (from, to, r, col, mirror, shape) {
+  const pa = S3.proj(from), pb = S3.proj(to); if (!pa || !pb) return; const R = Math.max(3, r * pb[3]), ang = Math.atan2(pb[1] - pa[1], pb[0] - pa[0]), m = mirror ? -1 : 1; shape = shape || 'relax';
   push(pb[2] - .03, g => {
     g.save(); g.translate(pb[0], pb[1]); g.rotate(ang); g.lineCap = g.lineJoin = 'round';
     const fill = css(S3.inkFill(col, 1)), ow = Math.max(2.5, R * .2), fw = R * .46;
-    const fingers = []; for (let i = 0; i < 4; i++) { const y = (i - 1.5) * R * .42 * m, a = (i - 1.5) * .2 * m, L = R * (1.7 - Math.abs(i - 1.5) * .22); fingers.push([R * .7, y, R * .7 + Math.cos(a) * L, y + Math.sin(a) * L]) }
-    const th = [R * .45, -R * .7 * m, R * .45 + Math.cos(-.95 * m) * R * 1.1, -R * .7 * m + Math.sin(-.95 * m) * R * 1.1];
-    g.strokeStyle = S3.INK; g.lineWidth = fw + ow; for (const f of fingers.concat([th])) { g.beginPath(); g.moveTo(f[0], f[1]); g.lineTo(f[2], f[3]); g.stroke() }
-    g.fillStyle = fill; g.lineWidth = ow; g.beginPath(); g.ellipse(R * .55, 0, R * 1.0, R * .85, 0, 0, TAU); g.fill(); g.stroke();
-    g.strokeStyle = fill; g.lineWidth = fw; for (const f of fingers.concat([th])) { g.beginPath(); g.moveTo(f[0], f[1]); g.lineTo(f[2], f[3]); g.stroke() }
+    const curl = { open: [.08, .08, .08, .08], relax: [.75, .85, .95, 1.05], fist: [2.2, 2.3, 2.3, 2.2], point: [.02, 2.3, 2.3, 2.2] }[shape] || [.5, .5, .5, .5], lenK = { open: 1, relax: .92, fist: .62, point: 1 }[shape];
+    const fingers = []; for (let i = 0; i < 4; i++) {
+      const y = (i - 1.5) * R * .42 * m, a = (i - 1.5) * (shape === 'open' ? .2 : .08) * m, L = R * (1.7 - Math.abs(i - 1.5) * .22) * (shape === 'point' && i === 0 ? 1.25 : lenK), c = curl[i], x0 = R * .7;
+      const p1 = [x0 + Math.cos(a) * L * .55, y + Math.sin(a) * L * .55], a2 = a - m * c; fingers.push([[x0, y], p1, [p1[0] + Math.cos(a2) * L * .45, p1[1] + Math.sin(a2) * L * .45]]) }
+    const ta = shape === 'fist' ? .55 : shape === 'point' ? -.2 : -.95, tl = R * (shape === 'fist' ? 1.0 : 1.1), t0 = [R * .45, -R * .7 * m], tc = shape === 'fist' ? [t0[0] + Math.cos(ta * m) * tl * .6, t0[1] + Math.sin(ta * m) * tl * .6] : null;
+    const th = shape === 'fist' ? [t0, tc, [tc[0] + R * .2, tc[1] + R * .35 * m]] : [t0, [t0[0] + Math.cos(ta * m) * tl * .6, t0[1] + Math.sin(ta * m) * tl * .6], [t0[0] + Math.cos((ta - .3 * (shape === 'open' ? 1 : -1)) * m) * tl, t0[1] + Math.sin((ta - .3 * (shape === 'open' ? 1 : -1)) * m) * tl]];
+    const draw = () => { for (const f of fingers.concat([th])) { g.beginPath(); g.moveTo(f[0][0], f[0][1]); g.lineTo(f[1][0], f[1][1]); g.lineTo(f[2][0], f[2][1]); g.stroke() } };
+    g.strokeStyle = S3.INK; g.lineWidth = fw + ow; draw();
+    g.fillStyle = fill; g.lineWidth = ow; g.beginPath(); g.ellipse(R * .55, 0, R * (shape === 'fist' ? 1.05 : 1.0), R * .85, 0, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = fill; g.lineWidth = fw; draw();
+    if (shape === 'fist') { g.strokeStyle = 'rgba(43,33,24,.55)'; g.lineWidth = Math.max(1.2, R * .08); for (let i = 0; i < 4; i++) { const f = fingers[i]; g.beginPath(); g.moveTo(f[1][0], f[1][1]); g.lineTo(f[2][0], f[2][1]); g.stroke() } }
     g.restore();
   });
 };

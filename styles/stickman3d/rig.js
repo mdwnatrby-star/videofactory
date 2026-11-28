@@ -35,11 +35,13 @@ const POSES = {
   reach_back: P([3, -8, 112, 12, -35, 22, 3, 0, -3, 0]),
   fall: P([84, -12, 84, 6, 92, 4, -84, 0, -90, 4], 16, 16)
 };
+// hand shapes per pose: [near hand, far hand]; anything else uses a relaxed hand
+const HANDS = { point: ['point', 'relax'], hands_up: ['fist', 'fist'], cheer: ['open', 'open'], open_hands: ['open', 'open'], wave: ['open', 'relax'], hand_up: ['open', 'relax'], cross_arms: ['fist', 'fist'], facepalm: ['open', 'relax'], protect: ['open', 'open'], reach: ['open', 'relax'], offer: ['open', 'open'], shrug: ['open', 'open'], reach_back: ['open', 'relax'], think: ['fist', 'relax'], hold_hand: ['open', 'relax'], fall: ['open', 'open'], run: ['fist', 'fist'] };
 const YAW = { turn_away: -.95, fall: .35, run: .15, walk: .18, listen: .5, lean_in: .5 };
 const MOUTH = { neutral: 0, sad: -1, happy: 1, worried: -2, angry: -3, relieved: 2, shy: -4, tired: -5 };
 const SKIN = '#e9e7f0', DIM = '#bfbccb', RED = '#e8303c';
 function fk(p, h, child) {
-  const L = { t: .30 * h, u: .15 * h, f: .14 * h, th: .225 * h, sh: .225 * h, hr: (child ? .115 : .1) * h };
+  const L = { t: .30 * h, u: .15 * h, f: .14 * h, th: .225 * h, sh: .225 * h, hr: (child ? .115 : .1) * h * (S3.ink ? 1.25 : 1) };
   const seg = (o, a, len) => [o[0] + Math.sin(rad(a)) * len, o[1] + Math.cos(rad(a)) * len]; // [forward, down]
   const [lean, tilt, aN1, aN2, aF1, aF2, lN1, lN2, lF1, lF2] = p;
   const hip = [0, 0], sh = [Math.sin(rad(lean)) * L.t, -Math.cos(rad(lean)) * L.t];
@@ -70,12 +72,15 @@ function drawFigure(a, t, speaking, env, ph0) {
   // contact shadow
   S3.disc([a.x, 0, a.z], h * .24, h * .12, 'rgba(0,0,0,' + (.34 * a.alpha).toFixed(3) + ')');
   // torso, hips, shoulders
-  if (ink) { S3.chain([hipF, hipN], rl * 1.05, col); S3.chain([shF, shN], rl * 1.05, col) } else { S3.cap(hip, sh, rt, col); S3.cap(hipN, hipF, rl * 1.1, col); S3.cap(shF, shN, rl * 1.1, col) }
   if (ink) {
-    const toeF = S3.add(ftF, S3.mul(fwd, .06 * h)), toeN = S3.add(ftN, S3.mul(fwd, .07 * h));
-    S3.chain([hipF, kF, ftF, toeF], rl * 1.05, dim); S3.chain([shF, elF, haF], rl, dim); S3.hand(elF, haF, .034 * h, dim, true);
-    S3.chain([hip, sh], rt, col); S3.chain([sh, head], rl * 1.1, col);
-    S3.chain([hipN, kN, ftN, toeN], rl * 1.05, col); S3.chain([shN, elN, haN], rl, col); S3.hand(elN, haN, .034 * h, col, false);
+    const toeF = S3.add(ftF, S3.mul(fwd, .06 * h)), toeN = S3.add(ftN, S3.mul(fwd, .07 * h)), HS = HANDS[a.poseName] || ['relax', 'relax'];
+    const top = a.top || ['#6f8a96', '#b0644d', '#6d8a5a', '#8a7aa0'][(ph0 | 0) % 4], legc = a.legs || '#5a4a40', shoe = '#3a2f28', robe = a.outfit === 'robe';
+    S3.chain([hipF, kF, ftF], rl * 1.8, legc, true, .8); S3.chain([ftF, toeF], rl * 1.15, shoe, true, .8);
+    S3.chain([elF, haF], rl, dim, false, .85); S3.chain([shF, elF], rl * 1.45, top, true, .8); S3.hand(elF, haF, .034 * h, dim, true, HS[1]);
+    S3.chain([hip, sh], rt * 1.75, top, true); S3.chain([sh, head], rl * 1.1, col);
+    if (robe) { const kk = S3.mul(S3.add(kN, kF), .5), end = S3.add(S3.add(hip, S3.mul(S3.sub(kk, hip), 1.05)), [0, -.04 * h, 0]); S3.chain([hip, end], rt * 2.1, top, true, .95) }
+    S3.chain([hipN, kN, ftN], rl * 1.8, legc, true); S3.chain([ftN, toeN], rl * 1.15, shoe, true);
+    S3.chain([elN, haN], rl, col); S3.chain([shN, elN], rl * 1.45, top, true); S3.hand(elN, haN, .034 * h, col, false, HS[0]);
   } else {
   S3.cap(hipF, kF, rl * 1.15, dim); S3.cap(kF, ftF, rl, dim); S3.cap(ftF, S3.add(ftF, S3.mul(fwd, .06 * h)), rl * .95, dim);
   S3.cap(shF, elF, rl, dim); S3.cap(elF, haF, rl * .92, dim); if (ink) S3.hand(elF, haF, .034 * h, dim, true); 
