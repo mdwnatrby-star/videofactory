@@ -1,0 +1,64 @@
+# Operating guide for muse.ai (agent-facing)
+
+Goal: turn a plain-text brief into a finished vertical video with this factory. You write a story JSON, supply a voice WAV, run one command, check the QA result, and deliver the MP4.
+
+## 0. Inputs
+- A brief (plain text). Example: stories/example_brief.txt.
+- A voice recording or synthesized speech WAV of the phrases, in order, with a short pause between sentences. You must produce this; the factory has no voice. For a dry run use `--placeholder-voice` (tones, not speech).
+- Style: `stick` (dialogue with stick figures), or `documentary`, `infographic`, `news`. See docs/SCENE_TYPES.md and docs/STICK_FORMAT.md.
+
+## 1. One-time setup (on the machine that runs it)
+```
+pip install -r requirements.txt
+python3 vf.py doctor
+```
+Doctor must print all checks OK (ffmpeg, a Chromium browser, fonts, python packages). If it fails, fix what it names and re-run. Do not render until it passes.
+
+## 2. Brief to story JSON
+1. Split the script into short sentences (at most 90 characters each; 2 to 4 seconds spoken). Aim for 8 to 40 phrases. Natural speech, no emoji.
+2. Write `stories/<name>.json` following schemas/story.schema.json. Start from stories/demo_stick_reply.json.
+3. For `stick`: define `cast`, then one `beats` entry per phrase (same length as `phrases`). One idea per beat, one change per beat: a pose, a prop, a label.
+4. Make the voice WAV by reading `phrases` in order.
+5. Validate:
+```
+python3 vf.py validate --story stories/<name>.json --style stick
+```
+Exit code 0 and "OK" means the structure is valid. Otherwise it prints one error per line; fix each and re-run. Common: beats length differs from phrases, unknown pose or prop, `hl` not a substring of the phrase.
+
+## 3. Render
+```
+python3 vf.py render --story stories/<name>.json --style stick --voice voice.wav --out build/<name>
+```
+Outputs in the out dir: `<name>_<style>.mp4`, `<name>_<style>_contact.png` (frame sheet), `<name>_<style>_qa.json`.
+Long jobs: if the command times out (each call under about 110 s on slow machines), run the same command again with `--resume`; it renders only missing frames.
+Shortcut: `./run.sh stories/<name>.json stick voice.wav`.
+
+## 4. QA gates
+Automated (in `_qa.json`, all must hold):
+- `automated_pass: true`
+- `loudness_LUFS` between -18 and -13
+- `black_segments: 0`, `freeze_segments: 0` (for stick, a hold of 4 s or more counts as frozen)
+- `voice_lag_ms` near 0
+Automated checks do NOT prove the video looks or sounds right. Also do these review steps; they are the agent's job, not the tool's:
+- Open the contact sheet. Check: no text cut off, no figure overlapping a prop it should not, no empty frame where the story needs a picture, subtitles match the speech.
+- If the subtitles drift from the voice: add `phrase_starts` (start second of each phrase, from your TTS or editor) and re-render.
+- Never deliver on automated_pass alone when the contact sheet shows a problem.
+
+## 5. Failure handling
+| Symptom | Action |
+|---|---|
+| validate errors | fix the JSON as listed, re-run validate |
+| doctor fails | install the named dependency, re-run |
+| render times out | rerun with `--resume` |
+| "phrase timing: silence-gaps" and subtitles late/early | provide `phrase_starts` |
+| text too long / wraps over 2 lines | split the phrase |
+| freeze or black segment reported | add a beat change (pose, prop, label) in the held section, or shorten it |
+| loudness out of range | normalize the WAV before the render |
+| anything else | save the console output and the `work/` folder, retry once, then report the exact error to the human |
+Never edit files in styles/ or core/ to get a pass. Do not retry more than 3 times on the same error.
+
+## 6. Delivery
+Deliver the MP4 and contact sheet, plus a note stating: which voice was used (real or placeholder), the QA numbers, and the review items you checked. If the placeholder voice was used, say so; the video is a preview.
+
+## 7. Content rules
+Write original scripts, characters and scenes. The style is a look (dark background, one red accent, stick puppets, props that drop in); do not recreate another creator's story, characters or footage. Do not put secrets or tool names in the video or captions.
