@@ -205,10 +205,10 @@ function renderScene(sc,t) {
     ctx.font='900 48px "Noto Kufi Arabic"';ctx.fillStyle="rgba(4,8,16,.52)";ctx.fillRect(50,72,620,84);
     ctx.fillStyle="#fff";ctx.fillText(sc.title,360,115,590);ctx.restore();
   }
-  const sub=subLines(ctx,t,620,43,'"Noto Naskh Arabic"'),lh=58,y=1120-(sub.lines.length-1)*lh/2;
+  const subtitleData=subLines(ctx,t,620,43,'"Noto Naskh Arabic"'),lh=58,y=1120-(subtitleData.lines.length-1)*lh/2;
   ctx.save();ctx.fillStyle="rgba(3,7,15,.82)";ctx.fillRect(24,1060,672,190);
   ctx.direction="rtl";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font='700 43px "Noto Naskh Arabic"';ctx.fillStyle="#fff";
-  sub.lines.forEach((line,i)=>ctx.fillText(line,360,y+i*lh,630));ctx.restore();
+  subtitleData.lines.forEach((line,i)=>ctx.fillText(line,360,y+i*lh,630));ctx.restore();
   if(STORY.progress_bar) {
     ctx.fillStyle="rgba(255,255,255,.2)";ctx.fillRect(36,20,W-72,5);
     ctx.fillStyle="#67d6d0";ctx.fillRect(36,20,(W-72)*clamp01(t/DUR),5);
