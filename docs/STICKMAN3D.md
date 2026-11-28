@@ -4,6 +4,9 @@ Style id: `stickman3d`. A rigged 3D stickman acting in 3D sets, lit and filmed b
 
 Honest limits: the figure is made of shaded capsules and spheres (no skinning, no cloth, no imported models). Faces are simple (two eyes, brows, a mouth, blinking). Feeling comes from pose, framing, light and timing, not from detailed faces.
 
+## Ink look (`"look": "ink"` at the top of the story)
+Original hand-inked sketch look on warm paper: paper texture and vignette, dark outlines on every shape, hatch shading on darker faces and balls, continuous outlined limbs, hands with four fingers and a thumb, outlined eyes with pupils that follow `gaze`, brows by mood, small mouth lines. Light moods stay (paper darkens a little) but the coloured tint is off. Same story format, same poses and camera. Honest limits: it is procedural vector drawing, not a hand-drawn illustration. Line weight is uniform, hatching is regular, there is no wobble or per-frame boil, hands are one fixed design, bodies are thin sticks, and faces are eyes, brows and a mouth only.
+
 ## Story format
 Same file as the 2D stick format (`phrases`, `cast`, `beats`, `scenes: [{"type":"stick","from":0}]`), so an existing stick story renders in 3D with `--style stickman3d`. See `docs/STICK_FORMAT.md` and `docs/VISUAL_DIRECTION.md`. New 3D fields:
 

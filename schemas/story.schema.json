@@ -160,6 +160,11 @@
         ]
       }
     },
+    "look": {
+      "type": "string",
+      "enum": ["ink", "default"],
+      "description": "stickman3d only. ink = hand-inked sketch look: paper texture, dark outlines, hatch shading, hands with fingers, expressive eyes and brows."
+    },
     "visual_director": {
       "type": "boolean",
       "description": "Enable structural checks for an authored independent visual-narrative plan."

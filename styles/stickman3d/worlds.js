@@ -31,7 +31,7 @@ const WORLDS = {
   field: { sky: ['#2a3158', '#e09a6a'], ground: ['#26372b', '#3b4a35'], grid: ['#5a7a58', .04], fog: [224, 154, 106],
     build() {
       const r = rg(7); for (let i = 0; i < 9; i++) { const x = -9 + i * 2.3 + r(), z = -8 - r() * 5; S3.prism([x, .9, z], .11, 1.8, '#4b3a30', { n: 6 }); S3.prism([x, 2.5, z], 1.0, 2.6, '#25402f', { rt: .05, n: 8 }) }
-      S3.ellipsoid([-4, -.6, -14], [8, 2.6, 3], '#1f2c3d', { noEdge: true }); S3.ellipsoid([5, -.8, -16], [10, 3, 3], '#26364a', { noEdge: true });
+      S3.ellipsoid([-4, -.6, -14], [8, 2.6, 3], '#1f2c3d', { noEdge: true, soft: true }); S3.ellipsoid([5, -.8, -16], [10, 3, 3], '#26364a', { noEdge: true, soft: true });
       S3.ball([2.2, 1.9, -18], 1.1, '#ffd7a0', { glow: '#ff9a5a' });
     } }
 };

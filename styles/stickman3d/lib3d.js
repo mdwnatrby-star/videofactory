@@ -35,6 +35,10 @@ S3.proj = function (p) {
   const c = S3.toCam(p); if (c[2] < .15) return null; const k = S3.cam.f / c[2];
   return [S3.cam.cx + c[0] * k, S3.cam.cy - c[1] * k, c[2], k];
 };
+// ---------- ink sketch look (story.look = "ink"): flat paper fills, dark outlines, hatch shading ----------
+S3.ink = false; S3.INK = '#2b2118'; S3.paperK = 1;
+S3.inkFill = function (col, k, strong) { const c = mix([228, 209, 172], rgb(col), strong ? .7 : .26), kk = Math.min(1.04, .56 + .5 * (k == null ? 1 : k)) * S3.paperK; return [Math.min(255, c[0] * kk), Math.min(255, c[1] * kk), Math.min(255, c[2] * kk)] };
+function hatchBox(g, x0, y0, x1, y1, sp, lw, a) { g.strokeStyle = 'rgba(43,33,24,' + a + ')'; g.lineWidth = lw; g.beginPath(); for (let c = x0 + y0; c < x1 + y1; c += sp) { g.moveTo(x0, c - x0); g.lineTo(x1, c - x1) } g.stroke() }
 S3.depth = p => dot(sub(p, S3.cam.P), S3.cam.forward);
 // ---------- colour / light ----------
 function fogK(z) { const f = S3.fog; return Math.min(f.max, Math.max(0, (z - f.start) / (f.end - f.start)) * f.max) }
@@ -54,9 +58,14 @@ S3.cap = function (a, b, r, col) {
   const dx = pb[0] - pa[0], dy = pb[1] - pa[1], l = Math.hypot(dx, dy);
   push(z, g => {
     g.lineCap = 'round';
-    if (l < .5) { g.fillStyle = css(S3.shade(col, .9, z)); g.beginPath(); g.arc(pa[0], pa[1], w / 2, 0, TAU); g.fill(); return }
+    if (l < .5) { if (S3.ink) { g.fillStyle = css(S3.inkFill(col, 1)); g.strokeStyle = S3.INK; g.lineWidth = 2.5; g.beginPath(); g.arc(pa[0], pa[1], w / 2, 0, TAU); g.fill(); g.stroke(); return } g.fillStyle = css(S3.shade(col, .9, z)); g.beginPath(); g.arc(pa[0], pa[1], w / 2, 0, TAU); g.fill(); return }
     let nx = -dy / l, ny = dx / l; if (nx * -.55 + ny * -.83 < 0) { nx = -nx; ny = -ny }  // normal points to the lit side (upper left)
     const mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2, h = w / 2;
+    if (S3.ink) {
+      const ow = Math.max(3, w * .3); g.strokeStyle = S3.INK; g.lineWidth = w + ow; g.beginPath(); g.moveTo(pa[0], pa[1]); g.lineTo(pb[0], pb[1]); g.stroke();
+      g.strokeStyle = css(S3.inkFill(col, 1)); g.lineWidth = w; g.stroke();
+      g.strokeStyle = 'rgba(43,33,24,.32)'; g.lineWidth = Math.max(1.5, w * .22); g.beginPath(); g.moveTo(pa[0] - nx * h * .55, pa[1] - ny * h * .55); g.lineTo(pb[0] - nx * h * .55, pb[1] - ny * h * .55); g.stroke(); return;
+    }
     const gr = g.createLinearGradient(mx + nx * h, my + ny * h, mx - nx * h, my - ny * h);
     gr.addColorStop(0, css(S3.shade(col, .86, z))); gr.addColorStop(.3, css(S3.shade(col, 1.08, z)));
     gr.addColorStop(.7, css(S3.shade(col, .68, z))); gr.addColorStop(1, css(S3.shade(col, .38, z)));
@@ -66,10 +75,15 @@ S3.cap = function (a, b, r, col) {
 S3.ball = function (c, r, col, opt) {
   const p = S3.proj(c); if (!p) return; const R = Math.max(1, r * p[3]);
   push(p[2], g => {
+    if (S3.ink) {
+      g.fillStyle = css(S3.inkFill(col, 1, opt && opt.strong)); g.beginPath(); g.arc(p[0], p[1], R, 0, TAU); g.fill();
+      if (R > 5) { g.save(); g.beginPath(); g.arc(p[0], p[1], R, 0, TAU); g.clip(); g.strokeStyle = 'rgba(43,33,24,.5)'; g.lineWidth = Math.max(1, R * .045); g.beginPath(); const sp = Math.max(3, R * .15); for (let c = p[0] + p[1] + R * .6; c < p[0] + p[1] + R * 1.6; c += sp) { g.moveTo(p[0] - R, c - p[0] + R); g.lineTo(p[0] + R, c - p[0] - R) } g.stroke(); g.restore() }
+      g.strokeStyle = S3.INK; g.lineWidth = Math.max(2, R * .07); g.beginPath(); g.arc(p[0], p[1], R, 0, TAU); g.stroke(); return;
+    }
     const gr = g.createRadialGradient(p[0] - R * .34, p[1] - R * .38, R * .08, p[0], p[1], R);
     gr.addColorStop(0, css(S3.shade(col, 1.22, p[2]))); gr.addColorStop(.55, css(S3.shade(col, .85, p[2]))); gr.addColorStop(1, css(S3.shade(col, .36, p[2])));
     g.fillStyle = gr; g.beginPath(); g.arc(p[0], p[1], R, 0, TAU); g.fill();
-    if (opt && opt.glow) { g.globalCompositeOperation = 'lighter'; const gg = g.createRadialGradient(p[0], p[1], R * .5, p[0], p[1], R * 3.2); gg.addColorStop(0, css(rgb(opt.glow), .45)); gg.addColorStop(1, css(rgb(opt.glow), 0)); g.fillStyle = gg; g.beginPath(); g.arc(p[0], p[1], R * 3.2, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over' }
+    if (opt && opt.glow && !S3.ink) { g.globalCompositeOperation = 'lighter'; const gg = g.createRadialGradient(p[0], p[1], R * .5, p[0], p[1], R * 3.2); gg.addColorStop(0, css(rgb(opt.glow), .45)); gg.addColorStop(1, css(rgb(opt.glow), 0)); g.fillStyle = gg; g.beginPath(); g.arc(p[0], p[1], R * 3.2, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over' }
   });
 };
 // faces: array of polygons (arrays of world points) of ONE convex object; centre is used to orient normals outward.
@@ -89,6 +103,15 @@ S3.faces = function (polys, center, col, opt) {
   out.sort((a, b) => b.z - a.z);
   const z = out.reduce((s, f) => s + f.z, 0) / out.length;
   push(z, g => {
+    if (S3.ink) {
+      for (const f of out) {
+        g.beginPath(); f.sp.forEach((s, i) => i ? g.lineTo(s[0], s[1]) : g.moveTo(s[0], s[1])); g.closePath();
+        g.fillStyle = css(opt.soft ? mix(S3.inkFill(col, .9), [228, 209, 172].map(v => v * S3.paperK), .45) : S3.inkFill(col, opt.emit ? 1.3 : f.k, opt.strong), opt.alpha); g.fill();
+        if (opt.soft) { g.strokeStyle = g.fillStyle; g.lineWidth = 1; g.stroke(); continue }
+        if (!opt.emit && !opt.noEdge && f.k < .8 && (Math.max(...f.sp.map(q => q[0])) - Math.min(...f.sp.map(q => q[0]))) * (Math.max(...f.sp.map(q => q[1])) - Math.min(...f.sp.map(q => q[1]))) < 30000) { const xs = f.sp.map(s => s[0]), ys = f.sp.map(s => s[1]); g.save(); g.clip(); hatchBox(g, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), f.k < .6 ? 5 : 8, 1.1, f.k < .6 ? .5 : .32); g.restore() }
+        g.strokeStyle = opt.noEdge ? 'rgba(43,33,24,.4)' : S3.INK; g.lineWidth = opt.noEdge ? 1.1 : 2.2; g.lineJoin = 'round'; g.stroke();
+      } return;
+    }
     for (const f of out) {
       g.beginPath(); f.sp.forEach((s, i) => i ? g.lineTo(s[0], s[1]) : g.moveTo(s[0], s[1])); g.closePath();
       g.fillStyle = css(S3.shade(opt.emit ? col : col, opt.emit ? 1 : f.k, f.z), opt.alpha); g.fill();
@@ -127,6 +150,30 @@ S3.ellipsoid = function (c, r, col, opt) {
 };
 // flat polygon (double sided) given in world points
 S3.flat = (pts, col, opt) => { let c = [0, 0, 0]; for (const q of pts) c = add(c, q); c = mul(c, 1 / pts.length); S3.faces([pts], c, col, Object.assign({ two: true }, opt || {})) };
+// ink limb: one continuous outlined stroke through several joints (no visible joint seams)
+S3.chain = function (pts, r, col) {
+  const ps = pts.map(q => S3.proj(q)); if (ps.some(q => !q)) return; const z = ps.reduce((q, c) => q + c[2], 0) / ps.length, w = Math.max(2, r * ps.reduce((q, c) => q + c[3], 0) / ps.length * 2);
+  push(z, g => {
+    g.lineCap = g.lineJoin = 'round'; const path = () => { g.beginPath(); ps.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])) }, ow = Math.max(3, w * .3);
+    path(); g.strokeStyle = S3.INK; g.lineWidth = w + ow; g.stroke(); path(); g.strokeStyle = css(S3.inkFill(col, 1)); g.lineWidth = w; g.stroke();
+    g.save(); g.translate(-w * .13, -w * .09); path(); g.strokeStyle = 'rgba(43,33,24,.0)'; g.restore();
+    const o = w * .27; ps.forEach((q, i) => { if (!i) return; const p0 = ps[i - 1], dx = q[0] - p0[0], dy = q[1] - p0[1], l = Math.hypot(dx, dy) || 1; let nx = -dy / l, ny = dx / l; if (nx * -.55 + ny * -.83 < 0) { nx = -nx; ny = -ny } g.strokeStyle = 'rgba(43,33,24,.3)'; g.lineWidth = Math.max(1.5, w * .2); g.beginPath(); g.moveTo(p0[0] - nx * o, p0[1] - ny * o); g.lineTo(q[0] - nx * o, q[1] - ny * o); g.stroke() });
+  });
+};
+// ink hand: palm, four fingers and a thumb drawn in screen space, pointing along the forearm
+S3.hand = function (from, to, r, col, mirror) {
+  const pa = S3.proj(from), pb = S3.proj(to); if (!pa || !pb) return; const R = Math.max(3, r * pb[3]), ang = Math.atan2(pb[1] - pa[1], pb[0] - pa[0]), m = mirror ? -1 : 1;
+  push(pb[2] - .03, g => {
+    g.save(); g.translate(pb[0], pb[1]); g.rotate(ang); g.lineCap = g.lineJoin = 'round';
+    const fill = css(S3.inkFill(col, 1)), ow = Math.max(2.5, R * .2), fw = R * .46;
+    const fingers = []; for (let i = 0; i < 4; i++) { const y = (i - 1.5) * R * .42 * m, a = (i - 1.5) * .2 * m, L = R * (1.7 - Math.abs(i - 1.5) * .22); fingers.push([R * .7, y, R * .7 + Math.cos(a) * L, y + Math.sin(a) * L]) }
+    const th = [R * .45, -R * .7 * m, R * .45 + Math.cos(-.95 * m) * R * 1.1, -R * .7 * m + Math.sin(-.95 * m) * R * 1.1];
+    g.strokeStyle = S3.INK; g.lineWidth = fw + ow; for (const f of fingers.concat([th])) { g.beginPath(); g.moveTo(f[0], f[1]); g.lineTo(f[2], f[3]); g.stroke() }
+    g.fillStyle = fill; g.lineWidth = ow; g.beginPath(); g.ellipse(R * .55, 0, R * 1.0, R * .85, 0, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = fill; g.lineWidth = fw; for (const f of fingers.concat([th])) { g.beginPath(); g.moveTo(f[0], f[1]); g.lineTo(f[2], f[3]); g.stroke() }
+    g.restore();
+  });
+};
 // billboard: draw with 2D canvas calls at a world point; fn works in "stick pixels" (188 px = 1 m)
 S3.billboard = function (pos, fn, unit) {
   const p = S3.proj(pos); if (!p) return; const s = p[3] / (unit || 188);

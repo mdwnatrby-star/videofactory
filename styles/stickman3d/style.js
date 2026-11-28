@@ -132,13 +132,27 @@ function subtitle(t) {
 function bigText(t) { const p = phraseIdx(t), b = B[p]; if (!b || !b.big) return; x.fillStyle = 'rgba(16,8,24,' + (.85 * E.out3((t - PT[p]) / .4)) + ')'; x.fillRect(0, 0, W, H); x.globalAlpha = E.out3((t - PT[p]) / .5); b.big.forEach((l, i) => txt(l.text, 360, 560 + i * 90 - (b.big.length - 1) * 45, l.size || 58, l.color === 'red' ? RED : FG)); x.globalAlpha = 1 }
 // ---------- frame ----------
 let _qaT = -9;
-function sky(wd) { const g = x.createLinearGradient(0, 0, 0, H * .75); g.addColorStop(0, wd.sky[0]); g.addColorStop(1, wd.sky[1]); x.fillStyle = g; x.fillRect(0, 0, W, H) }
+let _paper = null;
+function paperCanvas() {
+  if (_paper) return _paper; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); let sd = 12345; const R = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const gr = g.createRadialGradient(W / 2, H * .45, 120, W / 2, H * .5, H * .78); gr.addColorStop(0, '#e6d3ad'); gr.addColorStop(1, '#c9ae82'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 26; i++) { const x0 = R() * W, y0 = R() * H, r = 80 + R() * 220, bg = g.createRadialGradient(x0, y0, 0, x0, y0, r); bg.addColorStop(0, 'rgba(120,85,45,' + (.05 + R() * .05).toFixed(3) + ')'); bg.addColorStop(1, 'rgba(120,85,45,0)'); g.fillStyle = bg; g.fillRect(x0 - r, y0 - r, r * 2, r * 2) }
+  for (let i = 0; i < 9000; i++) { g.fillStyle = 'rgba(' + (R() < .5 ? '90,62,34' : '255,244,215') + ',' + (.04 + R() * .08).toFixed(3) + ')'; g.fillRect(R() * W, R() * H, 1 + R() * 2, 1 + R() * 2) }
+  g.strokeStyle = 'rgba(90,62,34,.07)'; g.lineWidth = 1; for (let i = 0; i < 260; i++) { const x0 = R() * W, y0 = R() * H, a = R() * 6.28, l = 6 + R() * 22; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + Math.cos(a) * l, y0 + Math.sin(a) * l); g.stroke() }
+  return _paper = c;
+}
+function inkGround(t) {  // sketchy horizontal strokes on the ground plane, stable per frame
+  const h0 = S3.proj([0, 0, -40]), y0 = h0 ? Math.max(0, h0[1]) : H * .5; let sd = 99; const R = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+  x.lineCap = 'round'; for (let i = 0; i < 150; i++) { const u = Math.pow(R(), 1.6), y = y0 + 4 + u * (H - y0), len = 20 + u * 120 + R() * 60, x0 = R() * W - 20; x.strokeStyle = 'rgba(43,33,24,' + (.1 + u * .18).toFixed(3) + ')'; x.lineWidth = 1 + u * 1.5; x.beginPath(); x.moveTo(x0, y); x.lineTo(x0 + len, y + (R() - .5) * 3); x.stroke() }
+}
+function sky(wd) {
+  if (S3.ink) { x.drawImage(paperCanvas(), 0, 0); return } const g = x.createLinearGradient(0, 0, 0, H * .75); g.addColorStop(0, wd.sky[0]); g.addColorStop(1, wd.sky[1]); x.fillStyle = g; x.fillRect(0, 0, W, H) }
 function rain(t, cam) {
   const { w, since } = weatherAt(t); if (w !== 'rain') return; const a = clamp((t - since) / .8), T = cam.T;
   for (let i = 0; i < 40; i++) { const rx = T[0] + (((i * 37.7) % 6) - 3) * 1.2, rz = T[2] + (((i * 53.3) % 5) - 2.5) * 1.2, ph = (t * 1.4 + i * .37) % 1; S3.alpha = a * (1 - ph) * .6; S3.ring([rx, 0, rz], .05 + ph * .3, 'rgba(190,205,235,.7)', 1.3) }
   S3.alpha = a;
   for (let i = 0; i < 240; i++) { const px = T[0] + (((i * 37.7) % 14) - 7), pz = T[2] + (((i * 53.3) % 16) - 10), top = 7, y = top - ((t * 9 + i * 1.37) % top); const p0 = [px, y, pz], p1 = [px - .05, y - .55, pz], a0 = S3.proj(p0), a1 = S3.proj(p1); if (!a0 || !a1) continue;
-    S3.push(a0[2], g => { g.strokeStyle = 'rgba(180,200,235,.55)'; g.lineWidth = Math.max(1, 2.2 * a0[3] / 190); g.lineCap = 'round'; g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(a1[0], a1[1]); g.stroke() }) }
+    S3.push(a0[2], g => { g.strokeStyle = S3.ink ? 'rgba(43,33,24,.5)' : 'rgba(180,200,235,.55)'; g.lineWidth = Math.max(1, 2.2 * a0[3] / 190); g.lineCap = 'round'; g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(a1[0], a1[1]); g.stroke() }) }
   S3.alpha = 1;
 }
 function dust(t) { for (const q of PROPS) if (q.enter === 'drop' && !q.attach && q.died == null) { const d = t - (q.born + .45); if (d > 0 && d < .45) { const u = d / .45; S3.alpha = (1 - u) * .5; for (const sg of [-1, 1]) S3.ring([wx(q.x == null ? .5 : q.x) + sg * (.18 + u * .35), 0, wz(q.z == null ? -.3 : q.z)], .04 + u * .08, 'rgba(240,240,250,.8)', 2); S3.alpha = 1 } } }
@@ -150,9 +164,11 @@ function drawFrame(t) {
   let shake = 0; for (const q of PROPS) if (q.enter === 'drop' && !q.attach && q.died == null) { const d = t - (q.born + .45); if (d > 0 && d < .25) shake += .012 * (1 - d / .25) }
   const cam = cameraAt(t); let P = cam.P; if (punch) P = S3.add(cam.T, S3.mul(S3.sub(cam.P, cam.T), 1 - punch * 1.5)); if (shake) P = S3.add(P, [Math.sin(t * 90) * shake, Math.cos(t * 77) * shake, 0]);
   S3.setCamera(P, cam.T, cam.fov, H * .44);
+  S3.ink = STORY.look === 'ink'; S3.paperK = .8 + .4 * lt.amb;
   sky(wd);
   const gcol = wd.ground.map(h => S3.shade(h, S3.light.amb * 1.6, 0));
-  S3.ground(x, gcol[0], gcol[1], S3.rgb(wd.grid[0]), wd.grid[1], { step: wd.step || 1 });
+  if (S3.ink) { const pk = S3.paperK; S3.ground(x, [196 * pk, 170 * pk, 128 * pk], [214 * pk, 191 * pk, 150 * pk], [0, 0, 0], 0, {}); inkGround(t) }
+  else S3.ground(x, gcol[0], gcol[1], S3.rgb(wd.grid[0]), wd.grid[1], { step: wd.step || 1 });
   wd.build();
   dust(t);
   const speaker = b.speaker, env = envAt(t);
@@ -172,9 +188,9 @@ function drawFrame(t) {
   rain(t, cam);
   S3.flush(x);
   // overlays: light tint, vignette
-  const tn = lt.tint; if (tn[3] > .002) { x.fillStyle = `rgba(${tn[0] | 0},${tn[1] | 0},${tn[2] | 0},${tn[3].toFixed(3)})`; x.fillRect(0, 0, W, H) }
-  const { w, since } = weatherAt(t); if (w === 'rain') { x.fillStyle = `rgba(20,30,60,${(.18 * clamp((t - since) / .8)).toFixed(3)})`; x.fillRect(0, 0, W, H) }
-  const vg = x.createRadialGradient(360, 620, 140, 360, 620, 960); for (let k = 0; k <= 8; k++) { const u = k / 8; vg.addColorStop(u, `rgba(0,0,0,${(.45 * u * u * (3 - 2 * u)).toFixed(4)})`) } x.fillStyle = vg; x.fillRect(0, 0, W, H);
+  const tn = lt.tint; if (!S3.ink && tn[3] > .002) { x.fillStyle = `rgba(${tn[0] | 0},${tn[1] | 0},${tn[2] | 0},${tn[3].toFixed(3)})`; x.fillRect(0, 0, W, H) }
+  const { w, since } = weatherAt(t); if (w === 'rain' && !S3.ink) { x.fillStyle = `rgba(20,30,60,${(.18 * clamp((t - since) / .8)).toFixed(3)})`; x.fillRect(0, 0, W, H) }
+  const vg = x.createRadialGradient(360, 620, 140, 360, 620, 960); for (let k = 0; k <= 8; k++) { const u = k / 8; vg.addColorStop(u, S3.ink ? `rgba(70,45,20,${(.38 * u * u * (3 - 2 * u)).toFixed(4)})` : `rgba(0,0,0,${(.45 * u * u * (3 - 2 * u)).toFixed(4)})`) } x.fillStyle = vg; x.fillRect(0, 0, W, H);
   for (const l of LABELS) { if (t < l.t0 || (l.t1 != null && t > l.t1)) continue; let tx = (l.x == null ? .5 : l.x) * W, ty = 300;
     if (l.at && ACT[l.at] && ACT[l.at].rig) { const hp = S3.proj([ACT[l.at].rig.head[0], ACT[l.at].rig.top + .12, ACT[l.at].rig.head[2]]); if (hp) { tx = hp[0]; ty = hp[1] - 20 } }
     else if (l.at) { const pr = PROPS.find(q => q.id === l.at && q._at); if (pr) { const pp = S3.proj([pr._at[0], pr._at[1] + .6, pr._at[2]]); if (pp) { tx = pp[0]; ty = pp[1] } } }
