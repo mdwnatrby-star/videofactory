@@ -1,0 +1,98 @@
+"""Audio engineering: loudnorm voice, synthesized bed + SFX per style profile, envelope ducking, soft limit, final loudnorm."""
+import numpy as np, subprocess
+from scipy.io import wavfile
+from scipy import signal
+SR = 48000
+
+def _rd(p):
+    sr, x = wavfile.read(p); return x.astype(np.float32) / 32768
+
+def loudnorm_voice(src, dst, I=-16, TP=-1.5):
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af", f"loudnorm=I={I}:TP={TP}:LRA=7", "-ar", str(SR), "-ac", "1", dst], check=True)
+
+def cue_times(sc, nitems):
+    d = sc["t1"] - sc["t0"]
+    return [sc["t0"] + .3 + max(.2, d - .8) * f for f in nitems]
+
+def build(story, timing, voice_norm, style, out_wav, tmp):
+    v = _rd(voice_norm); N = int(timing["dur"] * SR); v = np.pad(v, (0, max(0, N - len(v))))[:N]
+    rng = np.random.default_rng(5); tt = np.arange(N) / SR
+    def noise(n): return rng.standard_normal(n).astype(np.float32)
+    def filt(x, kind, f, order=2):
+        b, a = signal.butter(order, np.array(f) / (SR / 2), kind); return signal.lfilter(b, a, x).astype(np.float32)
+    def place(buf, s, t0, g=1):
+        i = int(t0 * SR)
+        if i < 0: s = s[-i:]; i = 0
+        j = min(N, i + len(s))
+        if j > i: buf[i:j] += s[: j - i] * g
+    def whoosh(d=.7, up=True):
+        n = int(d * SR); x = noise(n); out = np.zeros(n, np.float32); k = 24
+        for s in range(k):
+            a = s * n // k; b = (s + 1) * n // k; u = s / k; fc = (300 + 3500 * u) if up else (3800 - 3300 * u); out[a:b] = filt(x[a:b], 'band', [fc * .7, fc * 1.4])
+        return out * np.sin(np.pi * np.linspace(0, 1, n)) ** 1.5 * 3
+    def boom(d=1.4, f=48):
+        n = int(d * SR); t = np.arange(n) / SR; ph = 2 * np.pi * np.cumsum(f * np.exp(-t * 1.5) + 28) / SR; return (np.sin(ph) * np.exp(-t * 3)).astype(np.float32) * 1.2
+    def tick(f=1800, d=.08):
+        n = int(d * SR); t = np.arange(n) / SR; return (np.sin(2 * np.pi * f * t) * np.exp(-t * 60)).astype(np.float32) * .5
+    def pop(f=420, d=.18):
+        n = int(d * SR); t = np.arange(n) / SR; fr = f * (1 + 1.2 * np.exp(-t * 30)); return (np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t * 22)).astype(np.float32) * .7
+    def riser(d=1.5):
+        n = int(d * SR); return filt(noise(n), 'high', [1500]) * np.linspace(0, 1, n) ** 2 * .6
+    def chime(f, d=1.2):
+        n = int(d * SR); t = np.arange(n) / SR; return ((np.sin(2 * np.pi * f * t) + .4 * np.sin(2 * np.pi * 2 * f * t)) * np.exp(-t * 3)).astype(np.float32) * .25
+    # voice envelope for ducking
+    a = np.abs(v); b, aa = signal.butter(2, 8 / (SR / 2)); e = signal.filtfilt(b, aa, a); e = np.clip(e / (e.max() + 1e-9) * 2.2, 0, 1)
+    duck = 1 - .65 * e
+    cuts = [s["t0"] for s in story["scenes"]]
+    bed = np.zeros(N, np.float32)
+    if style == "documentary":
+        pad = np.zeros(N, np.float32)
+        for f, g in [(55, .5), (82.4, .35), (110, .3), (164.8, .18), (220, .12), (261.6, .1)]:
+            pad += np.sin(2 * np.pi * f * tt + 3 * np.sin(2 * np.pi * .1 * tt)) * g * (1 + .25 * np.sin(2 * np.pi * (.07 + f / 2000) * tt + f))
+        bed = pad * .45 + filt(noise(N), 'band', [200, 900]) * (.5 + .5 * np.sin(2 * np.pi * .11 * tt + 1)) * .35 + filt(noise(N), 'band', [1200, 2800]) * (.4 + .4 * np.sin(2 * np.pi * .17 * tt)) * .08
+        place(bed, boom(2.0, 55), 0, .9)
+        for i, c in enumerate(cuts[1:], 1):
+            place(bed, whoosh(.9, True), c - .4, .5)
+            if i % 2: place(bed, boom(1.4, 55), c, .6)
+        for sc in story["scenes"]:
+            if sc["type"] == "steps":
+                for k in range(len(sc["steps"])): place(bed, chime([523, 659, 784, 1046, 1175][k % 5]), sc["cue"][k] if "cue" in sc else sc["t0"] + sc["d"] * (.12 + .8 * (k + .6) / len(sc["steps"])), .9)
+            if sc["type"] == "timeline": place(bed, boom(2.2, 45), sc["t1"] - 1.4, .8)
+        gain = .55
+    elif style == "infographic":
+        for i in range(int(timing["dur"] / .5)):
+            place(bed, tick(1400 if i % 2 else 900, .06), i * .5, .22)
+            if i % 4 == 0: place(bed, boom(.35, 90), i * .5, .18)
+        bed += sum(np.sin(2 * np.pi * f * tt) * g * (.6 + .4 * np.sin(2 * np.pi * .25 * tt)) for f, g in [(110, .4), (165, .25), (220, .2)]).astype(np.float32) * .18
+        place(bed, boom(1.0, 70), 0, 1.0)
+        for c in cuts[1:]: place(bed, whoosh(.55, True), c - .3, .55)
+        for sc in story["scenes"]:
+            items = sc.get("chips") or sc.get("steps") or sc.get("items") or sc.get("labels") or []
+            for k in range(len(items)): place(bed, pop(380 + 60 * k), cue_times(sc, [k / max(1, len(items)) * .85])[0], .6)
+            place(bed, pop(300), sc["t0"] + .1, .8)
+        gain = .7
+    elif style == "stick":
+        bed = filt(noise(N), 'band', [60, 400]) * .05
+        place(bed, boom(.5, 60), 0, .0)
+        for i, b in enumerate(story.get("beats") or []):
+            if not b: continue
+            t0 = timing["pt"][i]
+            if b.get("fade"): place(bed, whoosh(.5, False), t0 - .25, .35)
+            if b.get("label"): place(bed, tick(1500, .06), t0 + .05, .5)
+            for n, pr in enumerate(b.get("props") or []):
+                tb = t0 + (pr["delay"] if pr.get("delay") is not None else n * .18)
+                if pr.get("enter", "drop") == "drop": place(bed, boom(.25, 120), tb + .42, .55)
+                elif pr.get("enter") == "pop": place(bed, pop(500), tb, .5)
+            for ad in b.get("actors") or []:
+                if ad.get("x") is not None: place(bed, tick(300, .1), t0 + (ad.get("delay") or 0), .15)
+        gain = .8
+    else:  # news
+        bed = filt(noise(N), 'band', [80, 300]) * .12 + np.sin(2 * np.pi * 73.4 * tt) * .08
+        for i in range(int(timing["dur"] / 1.0)): place(bed, tick(2200, .04), i * 1.0, .12)
+        for c in cuts: place(bed, whoosh(.4, True), c - .25, .6); place(bed, pop(260), c, .5)
+        gain = .7
+    bed = bed * duck * gain
+    mix = np.tanh((v + bed) * 1.1) / np.tanh(1.1)
+    raw = f"{tmp}/mix_raw.wav"; wavfile.write(raw, SR, (np.clip(mix, -1, 1) * 32767).astype(np.int16))
+    wavfile.write(f"{tmp}/bed_only.wav", SR, (np.clip(bed, -1, 1) * 32767).astype(np.int16))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", "loudnorm=I=-16:TP=-1.5:LRA=8", "-ar", str(SR), "-ac", "1", out_wav], check=True)
