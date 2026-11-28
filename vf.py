@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 from audio import timing, placeholder, mix
 from qa import qa as QA
-from core import validate as VAL, lint as LINT, autostage as AUTO
+from core import validate as VAL, lint as LINT, autostage as AUTO, visual_audit as VISUAL_AUDIT
 STYLES = ["documentary", "infographic", "news", "stick"]
 # export presets: final size, video crf/bitrate cap, loudness target (LUFS). Rendering is always 720x1280; larger sizes are upscaled with lanczos (honest: no extra detail).
 PLATFORMS = {"generic": dict(size=None, crf=24, maxrate="4M", lufs=-16), "tiktok": dict(size="1080x1920", crf=20, maxrate="9M", lufs=-14), "reels": dict(size="1080x1920", crf=20, maxrate="9M", lufs=-14), "shorts": dict(size="1080x1920", crf=20, maxrate="9M", lufs=-14)}
@@ -56,6 +56,7 @@ def render_frames(work, frames, fps, dur, jobs, rng):
 def main():
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd")
     sub.add_parser("doctor")
+    va = sub.add_parser("visual-audit", help="audit visual-direction structure; does not judge emotional meaning"); va.add_argument("--story", required=True)
     lt = sub.add_parser("lint"); lt.add_argument("--story", required=True); lt.add_argument("--style", choices=STYLES, required=True); lt.add_argument("--platform", choices=list(PLATFORMS), default="tiktok")
     dr = sub.add_parser("draft", help="draft a stick story JSON from plain text lines (rule based starting point)"); dr.add_argument("--text", required=True); dr.add_argument("--out", required=True); dr.add_argument("--template", choices=["dialogue", "listicle", "before_after"], default="dialogue"); dr.add_argument("--cta", help="red second line on the end card"); dr.add_argument("--name", default="draft_story")
     vv = sub.add_parser("validate"); vv.add_argument("--story", required=True); vv.add_argument("--style", choices=STYLES, required=True)
@@ -66,6 +67,10 @@ def main():
     r.add_argument("--crf", type=int, default=None); r.add_argument("--resume", action="store_true", help="keep existing frames and render only missing ones (use after an interrupted run)")
     a = ap.parse_args()
     if a.cmd == "doctor": return doctor()
+    if a.cmd == "visual-audit":
+        report = VISUAL_AUDIT.inspect(json.load(open(a.story, encoding="utf-8")))
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 1 if report["issues"] else 0
     if a.cmd == "validate":
         errs = VAL.check(json.load(open(a.story)), a.style)
         print("OK" if not errs else "\n".join("ERROR: " + e for e in errs)); return 1 if errs else 0

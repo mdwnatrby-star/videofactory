@@ -31,9 +31,17 @@ const POSES = {
   facepalm: [8, 14, 60, 120, -6, 3, 3, 0, -3, 0],
   cross_arms: [0, 0, 38, 105, 34, 105, 3, 0, -3, 0],
   run: [14, 0, 55, -70, -55, -70, 38, -50, -34, 10],
-  cheer: [-2, -6, 165, -10, 150, -10, 3, 0, -3, 0]
+  cheer: [-2, -6, 165, -10, 150, -10, 3, 0, -3, 0],
+  withdraw: [11, -12, 2, 18, -8, 8, 5, 0, -4, 0],
+  hesitate: [-2, 9, 38, 24, -12, 8, 3, 0, -3, 0],
+  protect: [7, -5, 72, 28, 66, 24, 4, 0, -3, 0],
+  open_hands: [0, 0, 102, 38, 98, 35, 3, 0, -3, 0],
+  lean_in: [-9, 8, 22, 12, -8, 6, 3, 0, -3, 0],
+  listen: [1, 11, 8, 18, -8, 8, 3, 0, -3, 0],
+  turn_away: [7, -18, -10, 12, -18, 12, 3, 0, -3, 0],
+  reach_back: [3, -8, 112, 12, -35, 22, 3, 0, -3, 0]
 };
-const MOUTH = { neutral: 0, sad: -1, happy: 1 };
+const MOUTH = { neutral: 0, sad: -1, happy: 1, worried: -2, angry: -3, relieved: 2, shy: -4, tired: -5 };
 function fk(p, h, dir) {
   const [lean, tilt, aF1, aF2, aB1, aB2, lF1, lF2, lB1, lB2] = p; const L = { t: .30 * h, u: .15 * h, f: .15 * h, th: .22 * h, sh: .22 * h, hr: .1 * h };
   const seg = (o, a, len) => [o[0] + Math.sin(rad(a)) * len, o[1] + Math.cos(rad(a)) * len];
@@ -63,12 +71,26 @@ function drawFigure(a, t, speaking, env) {
   // face: two eyes (blink every few seconds), eyebrows follow the mood
   x.fillStyle = FG; const r = j.hr; const er = Math.max(2.2, r * .1), eyY = hc[1] - r * .14;
   const blink = ((t + ph0 * .9) % 3.4) < .12 ? .15 : 1;
-  for (const k of [.1, .52]) { x.beginPath(); x.ellipse(hc[0] + d * r * k, eyY, er, er * blink, 0, 0, 7); x.fill() }
+  const gazeX = a.gaze === 'away' ? -d * r * .09 : a.gaze === 'toward' ? d * r * .09 : 0;
+  const gazeY = a.gaze === 'down' ? r * .09 : a.gaze === 'up' ? -r * .07 : 0;
+  for (const k of [.1, .52]) { x.beginPath(); x.ellipse(hc[0] + d * r * k + gazeX, eyY + gazeY, er, er * blink, 0, 0, 7); x.fill() }
   x.lineWidth = Math.max(2, r * .07); x.strokeStyle = FG; const mo = a.mood;
-  if (mo === 'sad' || mo === 'happy') for (const k of [.1, .52]) { const bx = hc[0] + d * r * k, by = eyY - r * .26, tl = (mo === 'sad' ? (k < .3 ? -1 : 1) * d * -1 : 0) * r * .12; x.beginPath(); x.moveTo(bx - r * .16, by + (mo === 'sad' ? tl : 0)); x.lineTo(bx + r * .16, by - (mo === 'sad' ? tl : 0)); x.stroke() }
+  if (['sad', 'worried', 'angry', 'shy', 'tired'].includes(mo)) for (const k of [.1, .52]) {
+    const bx = hc[0] + d * r * k, by = eyY - r * .26, inward = k < .3 ? 1 : -1;
+    const tilt = mo === 'angry' ? inward * d * r * .16 : mo === 'worried' ? inward * d * r * .08 : mo === 'tired' ? r * .05 : -inward * d * r * .08;
+    x.beginPath(); x.moveTo(bx - r * .17, by + tilt); x.lineTo(bx + r * .17, by - tilt); x.stroke();
+  }
   const mx = hc[0] + d * r * .25, my = hc[1] + r * .42; x.lineWidth = Math.max(2, r * .09); x.strokeStyle = FG;
   if (speaking) { x.beginPath(); x.ellipse(mx, my, r * .2, r * (.04 + .2 * Math.min(1, env * 1.3)), 0, 0, 7); x.stroke() }
-  else { const m = MOUTH[a.mood] || 0; x.beginPath(); if (m == 0) { x.moveTo(mx - r * .25, my); x.lineTo(mx + r * .25, my) } else { x.arc(mx, my + m * r * .18, r * .28, m > 0 ? .15 * Math.PI : 1.15 * Math.PI, m > 0 ? .85 * Math.PI : 1.85 * Math.PI) } x.stroke() }
+  else {
+    const m = MOUTH[a.mood] || 0; x.beginPath();
+    if (a.mood === 'angry') { x.moveTo(mx - r * .23, my + r * .12); x.lineTo(mx + r * .23, my - r * .02) }
+    else if (a.mood === 'tired') { x.moveTo(mx - r * .18, my + r * .04); x.lineTo(mx + r * .18, my + r * .04) }
+    else if (a.mood === 'worried' || a.mood === 'shy') { x.ellipse(mx, my + r * .03, r * .13, r * .16, 0, 0, 7) }
+    else if (m == 0) { x.moveTo(mx - r * .25, my); x.lineTo(mx + r * .25, my) }
+    else { x.arc(mx, my + m * r * .18, r * (a.mood === 'relieved' ? .22 : .28), m > 0 ? .15 * Math.PI : 1.15 * Math.PI, m > 0 ? .85 * Math.PI : 1.85 * Math.PI) }
+    x.stroke();
+  }
   if (a.accent === 'clip') { x.fillStyle = RED; x.beginPath(); x.arc(hc[0] - d * r * .85, hc[1] - r * .55, r * .2, 0, 7); x.fill() }
   x.restore();
   a.hands = { F: P(j.haF), B: P(j.haB), head: hc, top: hc[1] - r };
@@ -100,6 +122,10 @@ const PR = {
   cross(p) { const r = p.r || 34; x.strokeStyle = RED; x.lineWidth = 12; x.beginPath(); x.moveTo(-r, -2 * r); x.lineTo(r, 0); x.moveTo(r, -2 * r); x.lineTo(-r, 0); x.stroke() },
   tick(p) { const r = p.r || 34; x.strokeStyle = FG; x.lineWidth = 12; x.beginPath(); x.moveTo(-r, -r); x.lineTo(-r * .25, -r * .2); x.lineTo(r, -r * 2); x.stroke() },
   trophy(p) { x.beginPath(); x.moveTo(-34, -110); x.lineTo(34, -110); x.lineTo(24, -62); x.quadraticCurveTo(0, -44, -24, -62); x.closePath(); x.moveTo(0, -50); x.lineTo(0, -22); x.moveTo(-22, -22); x.lineTo(22, -22); x.lineTo(22, 0); x.lineTo(-22, 0); x.closePath(); x.stroke() },
+  bread(p) { x.beginPath(); x.ellipse(0, -20, 48, 25, 0, 0, 7); x.stroke(); x.beginPath(); x.moveTo(-22, -31); x.quadraticCurveTo(-10, -20, -22, -8); x.moveTo(0, -42); x.quadraticCurveTo(12, -20, 0, 2); x.moveTo(22, -31); x.quadraticCurveTo(10, -20, 22, -8); x.stroke() },
+  envelope(p) { x.beginPath(); x.rect(-48, -62, 96, 62); x.moveTo(-48, -62); x.lineTo(0, -22); x.lineTo(48, -62); x.stroke() },
+  tie(p) { x.beginPath(); x.moveTo(-14, -75); x.lineTo(14, -75); x.lineTo(10, -48); x.lineTo(23, -8); x.lineTo(0, 0); x.lineTo(-23, -8); x.lineTo(-10, -48); x.closePath(); x.stroke() },
+  bag(p) { x.beginPath(); x.roundRect(-42, -62, 84, 62, 10); x.moveTo(-22, -62); x.quadraticCurveTo(-22, -98, 0, -98); x.quadraticCurveTo(22, -98, 22, -62); x.stroke() },
   text(p) { txt(p.text || '', 0, 0, p.size || 40, p.color === 'red' ? RED : FG) }
 };
 function txt(s, px, py, size, col) { x.save(); x.font = `700 ${size}px ${K}`; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(s, px, py); x.restore() }
@@ -120,11 +146,14 @@ function build() {
     for (const ad of (b.actors || [])) {
       const a = actors[ad.id]; if (!a) throw new Error('unknown actor ' + ad.id);
       const prev = a.keys.length ? a.keys[a.keys.length - 1] : { x: .5, dir: 1, pose: 'stand', mood: 'neutral', show: false };
-      const k = { t: t0 + (ad.delay || 0), x: ad.x == null ? prev.x : ad.x, px: prev.x, dir: ad.dir || prev.dir, pose: ad.pose || (ad.x != null && ad.x !== prev.x && !ad.pose ? 'stand' : prev.pose), mood: ad.mood || prev.mood, show: ad.show == null ? true : ad.show, speed: ad.speed, lift: ad.lift || 0 };
+      const k = { t: t0 + (ad.delay || 0), x: ad.x == null ? prev.x : ad.x, px: prev.x, dir: ad.dir || prev.dir, pose: ad.pose || (ad.x != null && ad.x !== prev.x && !ad.pose ? 'stand' : prev.pose), mood: ad.mood || prev.mood, gaze: ad.gaze || prev.gaze || 'forward', show: ad.show == null ? true : ad.show, speed: ad.speed, lift: ad.lift || 0 };
       if (prev.show === false && ad.show !== false) { k.px = k.x; k.fadein = true }
       a.keys.push(k);
     }
-    (b.props || []).forEach((p, n) => PROPS.push(Object.assign({ born: t0 + (p.delay != null ? p.delay : n * .18), died: null, enter: 'drop', s: 1, y: 0 }, p)));
+    (b.props || []).forEach((p, n) => {
+      if (p.id) PROPS.forEach(old => { if (old.id === p.id && old.died == null) old.died = t0; });
+      PROPS.push(Object.assign({ born: t0 + (p.delay != null ? p.delay : n * .18), died: null, enter: p.attach ? 'none' : 'drop', s: 1, y: 0 }, p));
+    });
     if (b.label) LABELS.push(Object.assign({ t0, t1: null }, b.label)); 
     if (LABELS.length) { for (const l of LABELS) if (l.t1 == null && l.t0 < t0) l.t1 = t0 }
   });
@@ -143,17 +172,27 @@ function actorState(a, t) {
   const alpha = k.show ? (k.fadein ? clamp((t - k.t) / .35) : 1) : (1 - clamp((t - k.t) / .3));
   const dir = (dx > 2 && u < 1) ? (k.x > k.px ? 1 : -1) : k.dir;
   if (alpha <= 0) return null;
-  return { cx, curPose: pose, h: a.h, dir, mood: k.mood, accent: a.accent, alpha, lift: k.lift };
+  if (k.pose === 'hesitate') pose[0] += Math.sin(t * 31 + a.h) * 1.7;
+  return { cx, curPose: pose, poseName: k.pose, h: a.h, dir, mood: k.mood, gaze: k.gaze || 'forward', accent: a.accent, alpha, lift: k.lift };
 }
 function drawProp(p, t) {
+  const attachment = p.attach, owner = attachment && ACT[attachment.actor];
+  const hand = owner && owner.hands && owner.hands[attachment.hand || 'F'];
+  if (attachment && !hand) return;
   const age = t - p.born; if (age < 0) return; if (p.died != null && t > p.died + .25) return;
-  let a = 1, dy = 0, sc = p.s; if (p.died != null) a = 1 - clamp((t - p.died) / .25);
-  if (p.enter === 'drop') { const u = clamp(age / .55); dy = -(1 - bounce(u)) * 700; a *= clamp(age / .1) }
-  else if (p.enter === 'pop') { sc *= E.back(age / .4) } else if (p.enter === 'fade') { a *= clamp(age / .5) } else if (p.enter === 'slide') { dy = 0; a *= clamp(age / .3) }
-  const px = (p.x == null ? .5 : p.x) * W + (p.enter === 'slide' ? (1 - E.out3(age / .6)) * 300 : 0), py = GROUND - (p.y || 0) + dy;
-  x.save(); x.translate(px, py); x.scale(sc, sc); x.globalAlpha = a; x.strokeStyle = FG; x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round'; x.fillStyle = FG;
+  let a = 1, dy = 0, sc = p.s;
+  if (p.died != null) a = 1 - clamp((t - p.died) / .25);
+  if (!attachment && p.enter === 'drop') { const u = clamp(age / .55); dy = -(1 - bounce(u)) * 700; a *= clamp(age / .1) }
+  else if (p.enter === 'pop') { sc *= E.back(age / .4) }
+  else if (p.enter === 'fade') { a *= clamp(age / .5) }
+  else if (p.enter === 'slide' && !attachment) { dy = 0; a *= clamp(age / .3) }
+  const px = attachment ? hand[0] + (attachment.dx || 0) : (p.x == null ? .5 : p.x) * W + (p.enter === 'slide' ? (1 - E.out3(age / .6)) * 300 : 0);
+  const py = attachment ? hand[1] + (attachment.dy == null ? -12 : attachment.dy) : GROUND - (p.y || 0) + dy;
+  x.save(); x.translate(px, py);
+  if (attachment && attachment.rotation) x.rotate(attachment.rotation * Math.PI / 180);
+  x.scale(sc, sc); x.globalAlpha = a; x.strokeStyle = FG; x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round'; x.fillStyle = FG;
   if (!PR[p.type]) throw new Error('unknown prop ' + p.type); PR[p.type](p); x.restore(); p._px = px; p._top = py - 100 * sc;
-  if (p.enter === 'drop' && p.y === 0) { const d = age - .5; if (d > 0 && d < .4) { const u = d / .4; x.save(); x.globalAlpha = (1 - u) * .5; x.strokeStyle = FG; x.lineWidth = 2; for (const sg of [-1, 1]) { x.beginPath(); x.arc(px + sg * (30 + u * 50), GROUND - 4 - u * 8, 4 + u * 6, 0, 7); x.stroke() } x.restore() } }
+  if (!attachment && p.enter === 'drop' && p.y === 0) { const d = age - .5; if (d > 0 && d < .4) { const u = d / .4; x.save(); x.globalAlpha = (1 - u) * .5; x.strokeStyle = FG; x.lineWidth = 2; for (const sg of [-1, 1]) { x.beginPath(); x.arc(px + sg * (30 + u * 50), GROUND - 4 - u * 8, 4 + u * 6, 0, 7); x.stroke() } x.restore() } }
 }
 function speechEnd(p) { const a = Math.floor(PT[p] * FPS), e = p + 1 < PT.length ? Math.floor(PT[p + 1] * FPS) : ENV.length; let last = a; for (let i = a; i < Math.min(e, ENV.length); i++) if (ENV[i] > .08) last = i; return Math.max(PT[p] + .4, (last + 1) / FPS) }
 // karaoke captions: each word lights up as it is spoken. Word times are ESTIMATED from the phrase's speech span and word length (no phoneme alignment).
@@ -172,7 +211,7 @@ function karaoke(t, p, s, y0, lh) {
   });
 }
 function subtitle(t) {
-  const p = phraseIdx(t), b = B[p] || {}, lt = t - PT[p]; if (b.big) return;
+  const p = phraseIdx(t), b = B[p] || {}, lt = t - PT[p]; if (b.big || (b.visual && b.visual.hide_subtitle)) return;
   x.font = `700 38px ${K}`; x.direction = 'rtl'; const s = subLines(x, t, 600, 38, K); const al = E.lin(s.lt / .18); const lh = 54, y0 = 1075 - (s.lines.length - 1) * lh / 2;
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.globalAlpha = al;
   if (STORY.captions === 'karaoke') { karaoke(t, p, s, y0, lh); x.globalAlpha = 1; return }
@@ -205,12 +244,28 @@ window.STYLE = {
     // camera: slow push-in over the whole video, small shake when a prop lands
     let shake = 0; for (const q of PROPS) if (q.enter === 'drop' && q.died == null) { const d = t - (q.born + .5); if (d > 0 && d < .25) shake += 5 * (1 - d / .25) }
     let punch = 0; B.forEach((b, i) => { if (b && (b.punch || b.hl && b.punch !== false)) { const d = t - PT[i]; if (d > 0 && d < .6) punch += .045 * Math.min(1, d / .06) * Math.exp(-d * 7) } });
-    const zoom = 1 + .045 * clamp(t / DUR) + punch; x.save(); x.translate(360 + Math.sin(t * 90) * shake, 700 + Math.cos(t * 77) * shake); x.scale(zoom, zoom); x.translate(-360, -700);
-    // ground line
+    const p = phraseIdx(t), b = B[p] || {}, camera = (b.visual && b.visual.camera) || {};
+    const shotZoom = ({ wide: .92, medium: 1, close: 1.13, detail: 1.25 })[camera.shot || 'medium'] || 1;
+    const duration = Math.max(.25, camera.duration || .9), progress = clamp((t - PT[p]) / duration);
+    const directedZoom = camera.move === 'push' ? lerp(1, shotZoom, progress) : camera.move === 'pull' ? lerp(shotZoom, 1, progress) : shotZoom;
+    const zoom = (1 + .045 * clamp(t / DUR) + punch) * directedZoom;
+    let focusX = typeof camera.x === 'number' ? camera.x * W : 360, focusY = typeof camera.y === 'number' ? camera.y * H : 700;
+    if (camera.focus && ACT[camera.focus]) {
+      const state = actorState(ACT[camera.focus], t);
+      if (state) { focusX = state.cx; focusY = GROUND - state.h * .78 - (state.lift || 0); }
+    } else if (camera.focus) {
+      const prop = [...PROPS].reverse().find(q => q.id === camera.focus && q.born <= t && (q.died == null || t <= q.died + .25));
+      if (prop && prop.attach && ACT[prop.attach.actor]) {
+        const state = actorState(ACT[prop.attach.actor], t);
+        if (state) { focusX = state.cx; focusY = GROUND - state.h * .78 - (state.lift || 0); }
+      } else if (prop) { focusX = prop.x == null ? 360 : prop.x * W; focusY = GROUND - (prop.y || 0) - 90 * (prop.s || 1); }
+    }
+    x.save(); x.translate(360 + Math.sin(t * 90) * shake, 700 + Math.cos(t * 77) * shake); x.scale(zoom, zoom); x.translate(-focusX, -focusY);
     x.strokeStyle = 'rgba(200,200,215,.45)'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, GROUND); x.lineTo(W, GROUND); x.stroke();
-    const p = phraseIdx(t), b = B[p] || {}; const speaker = b.speaker; const env = envAt(t);
-    for (const pr of PROPS) drawProp(pr, t);
+    const speaker = b.speaker, env = envAt(t);
+    for (const pr of PROPS) if (!pr.attach) drawProp(pr, t);
     for (const id in ACT) { const st = actorState(ACT[id], t); if (!st) continue; Object.assign(ACT[id], st); drawFigure(ACT[id], t, speaker === id, env) }
+    for (const pr of PROPS) if (pr.attach) drawProp(pr, t);
     for (const l of LABELS) { if (t < l.t0 || (l.t1 != null && t > l.t1)) continue; let tx = (l.x == null ? .5 : l.x) * W, ty = 300;
       if (l.at && ACT[l.at] && ACT[l.at].hands) { tx = ACT[l.at].hands.head[0]; ty = ACT[l.at].hands.top - 40 } else if (l.at) { const pr = PROPS.find(q => q.id === l.at); if (pr && pr._px != null) { tx = pr._px; ty = pr._top - 24 } }
       labelBox(l.text, tx, ty, l.color, E.lin((t - l.t0) / .2), E.back((t - l.t0) / .3)) }

@@ -4,7 +4,11 @@ SCENE_FIELDS = {
  "hook": ["title"], "hub": ["title", "center"], "input": ["query"], "steps": ["steps"], "cards": ["title", "items"], "timeline": ["labels", "from_val", "to_val"], "cta": ["question", "button"]}
 ICONS = {"passport", "id", "med", "contract", "mic", "check", "shield", "doc", "lock"}
 PROPS = {"desk", "calendar", "clock", "stack", "heart", "frame", "jar", "sun", "scale", "laptop", "spotlight", "door", "board", "chairs", "phone", "bulb", "arrow", "coin", "warning", "cross", "tick", "trophy", "text"}
-POSES = {"stand", "walk", "sit", "wave", "point", "hold", "offer", "slump", "kneel", "hands_up", "hug", "reach", "shrug", "hold_hand", "hand_up", "think", "facepalm", "cross_arms", "run", "cheer"}
+POSES = ["stand","walk","sit","wave","point","hold","offer","slump","kneel","hands_up","hug","reach","shrug","hold_hand","hand_up","think","facepalm","cross_arms","run","cheer","withdraw","hesitate","protect","open_hands","lean_in","listen","turn_away","reach_back"]
+MOODS = ["neutral","sad","happy","worried","angry","relieved","shy","tired"]
+GAZES = {"forward", "away", "toward", "down", "up"}
+SHOTS = {"wide", "medium", "close", "detail"}
+CAMERA_MOVES = {"hold", "push", "pull"}
 ENTER = {"drop", "pop", "fade", "slide", "none"}
 def check(story, style):
     e = []
@@ -43,10 +47,28 @@ def check(story, style):
             for a in bt.get("actors", []):
                 if a.get("id") not in cast: e.append(f"beats[{i}].actors: unknown id '{a.get('id')}'")
                 if a.get("pose") and a["pose"] not in POSES: e.append(f"beats[{i}] unknown pose '{a['pose']}'; use {sorted(POSES)}")
+                if a.get("mood") and a["mood"] not in MOODS: e.append(f"beats[{i}] unknown mood '{a['mood']}'; use {sorted(MOODS)}")
+                if a.get("gaze") and a["gaze"] not in GAZES: e.append(f"beats[{i}] unknown gaze '{a['gaze']}'; use {sorted(GAZES)}")
                 if a.get("x") is not None and not 0 <= a["x"] <= 1: e.append(f"beats[{i}] actor x must be 0..1")
             for p in bt.get("props", []):
                 if p.get("type") not in PROPS: e.append(f"beats[{i}] unknown prop type '{p.get('type')}'; use {sorted(PROPS)}")
                 if p.get("enter") and p["enter"] not in ENTER: e.append(f"beats[{i}] unknown enter '{p['enter']}'")
+                attach = p.get("attach")
+                if attach:
+                    if attach.get("actor") not in cast: e.append(f"beats[{i}] prop attachment references unknown actor '{attach.get('actor')}'")
+                    if attach.get("hand", "F") not in ("F", "B"): e.append(f"beats[{i}] prop attachment hand must be F or B")
+            visual = bt.get("visual")
+            if visual is not None:
+                if not isinstance(visual, dict): e.append(f"beats[{i}].visual must be an object")
+                else:
+                    for key in ("intent", "subtext", "action"):
+                        if not isinstance(visual.get(key), str) or not visual[key].strip(): e.append(f"beats[{i}].visual.{key} must be a non-empty string")
+                    if visual.get("hide_subtitle") not in (None, True, False): e.append(f"beats[{i}].visual.hide_subtitle must be boolean")
+                    camera = visual.get("camera") or {}
+                    if camera.get("shot") and camera["shot"] not in SHOTS: e.append(f"beats[{i}].visual.camera.shot must be one of {sorted(SHOTS)}")
+                    if camera.get("move") and camera["move"] not in CAMERA_MOVES: e.append(f"beats[{i}].visual.camera.move must be one of {sorted(CAMERA_MOVES)}")
+                    for axis in ("x", "y"):
+                        if camera.get(axis) is not None and not 0 <= camera[axis] <= 1: e.append(f"beats[{i}].visual.camera.{axis} must be between 0 and 1")
             if bt.get("punch") not in (None, True, False): e.append(f"beats[{i}].punch must be true or false")
             if bt.get("hl") and bt["hl"] not in ph[i]: e.append(f"beats[{i}].hl '{bt['hl']}' is not a substring of phrase {i}")
     return e

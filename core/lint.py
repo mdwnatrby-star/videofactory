@@ -1,4 +1,6 @@
 """Retention lint: craft checks for short vertical videos. Returns warnings (not errors). Estimates only; the render's QA report has measured numbers."""
+from core import visual_audit as VISUAL_AUDIT
+
 CPS = 13.0  # rough spoken Arabic characters per second, used only before audio exists
 
 def check(story, style, platform=None):
@@ -9,19 +11,29 @@ def check(story, style, platform=None):
         w.append(f"estimated length {est:.0f}s; target for {platform} is 60 to 90 s (the measured length after the voice is what counts)")
     first = ph[0]
     if len(first) > 55: w.append("hook: first line is longer than 55 characters; open with a short, specific line (a question, a number, a contradiction)")
+    visual_mode = bool(story.get("visual_director"))
     if style == "stick":
         b = story.get("beats") or []
+        emotional_mode = story.get("genre") == "emotional"
         if b:
-            used = sum(1 for x in b if x)
-            if used / len(b) < .7: w.append(f"only {used}/{len(b)} beats have a visual change; aim for a change every 1 to 2 lines to keep retention")
-            run = 0
-            for i, x in enumerate(b):
-                run = 0 if x else run + 1
-                if run >= 3: w.append(f"beats {i-2}..{i}: three lines in a row with no visual change"); break
-            if not any(x and x.get("big") for x in b): w.append("no end card (`big`) in the last beat: end with a question or call to action")
+            if not (emotional_mode or visual_mode):
+                used = sum(1 for x in b if x)
+                if used / len(b) < .7: w.append(f"only {used}/{len(b)} beats have a visual change; review whether any stretch feels inert (do not add arbitrary motion)")
+                run = 0
+                for i, x in enumerate(b):
+                    run = 0 if x else run + 1
+                    if run >= 3: w.append(f"beats {i-2}..{i}: three lines without a new beat; verify that the held image is intentional"); break
+            if not any(x and x.get("big") for x in b): w.append("no end card (`big`) in the last beat")
             elif not (b[-1] or {}).get("big"): w.append("the end card should be the last beat")
-            if sum(1 for x in b if x and x.get("hl")) < max(3, len(b) // 8): w.append("few red highlight words (`hl`); highlight the key word of the main lines")
-            if not any(x and x.get("punch") for x in b): w.append("no `punch` beats (zoom hits); add 3 to 6 on the key lines")
+            highlights = sum(1 for x in b if x and x.get("hl"))
+            if emotional_mode and highlights > 3:
+                w.append("emotional story: too many red highlights; reserve the accent for one or two meaning-bearing moments")
+            elif not (emotional_mode or visual_mode) and highlights < max(3, len(b) // 8):
+                w.append("few red highlight words (`hl`); use them only for key ideas")
+            if not (emotional_mode or visual_mode) and not any(x and x.get("punch") for x in b):
+                w.append("no `punch` beats (zoom hits); use them only where the visual turn deserves emphasis")
+        if visual_mode:
+            w.extend(VISUAL_AUDIT.warnings(story))
     if story.get("genre") == "emotional": w += emotional(story)
     return w
 
