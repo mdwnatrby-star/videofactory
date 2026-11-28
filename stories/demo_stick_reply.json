@@ -1,0 +1,40 @@
+{
+ "name": "demo_stick_reply",
+ "lang": "ar",
+ "meta": {"title": "نص تجريبي أصلي: الرد المؤجل"},
+ "cast": {
+  "nour": {"kind": "adult", "scale": 0.95, "accent": "clip", "voice_hz": 190},
+  "salem": {"kind": "adult", "voice_hz": 115}
+ },
+ "phrases": [
+  "سالم، هل ردّيت على الرسالة؟",
+  "ليس بعد، سأردّ عليها لاحقاً",
+  "لاحقاً؟ مرّت ثلاثة أيام",
+  "والرسائل تتراكم فوق بعضها",
+  "اكتب ردّاً قصيراً الآن",
+  "دقيقة واحدة فقط، أليس كذلك؟",
+  "تم! كان الأمر أبسط مما ظننت",
+  "الردّ السريع يوفّر أياماً من القلق",
+  "كم رسالة تنتظر ردّك اليوم؟"
+ ],
+ "scenes": [{"type": "stick", "from": 0}],
+ "beats": [
+  {"speaker": "nour", "actors": [
+    {"id": "salem", "x": 0.40, "dir": -1, "pose": "sit", "mood": "neutral"},
+    {"id": "nour", "x": 0.85, "dir": -1, "pose": "stand", "mood": "neutral"}],
+   "props": [{"type": "desk", "x": 0.2, "enter": "fade"}],
+   "label": {"text": "الصباح", "x": 0.5}},
+  {"speaker": "salem", "actors": [{"id": "salem", "mood": "neutral"}, {"id": "nour", "x": 0.72, "pose": "stand"}], "label": {"text": "لاحقاً", "at": "salem", "color": "red"}},
+  {"speaker": "nour", "hl": "ثلاثة أيام", "actors": [{"id": "nour", "pose": "point", "mood": "sad"}],
+   "props": [{"type": "calendar", "x": 0.55, "y": 0, "text": "٣"}, {"type": "calendar", "x": 0.62, "y": 80, "text": "٢"}, {"type": "calendar", "x": 0.69, "y": 160, "text": "١"}],
+   "label": {"text": "٣ أيام", "at": "nour", "color": "red"}},
+  {"speaker": "salem", "actors": [{"id": "salem", "mood": "sad", "pose": "slump"}, {"id": "nour", "pose": "stand"}], "clear": true,
+   "props": [{"type": "stack", "x": 0.57, "n": 4}, {"type": "stack", "x": 0.66, "n": 6}],
+   "label": {"text": "الرسائل", "at": "salem"}},
+  {"speaker": "nour", "actors": [{"id": "salem", "pose": "sit", "mood": "neutral"}, {"id": "nour", "pose": "point"}], "label": {"text": "الآن", "at": "nour", "color": "red"}},
+  {"speaker": "salem", "actors": [{"id": "nour", "pose": "stand"}], "props": [{"type": "clock", "x": 0.6, "y": 120, "frac": 0.08, "enter": "pop"}], "label": null},
+  {"speaker": "salem", "fade": true, "clear": true, "actors": [{"id": "salem", "pose": "wave", "mood": "happy"}, {"id": "nour", "pose": "stand", "mood": "happy"}], "props": [{"type": "heart", "x": 0.55, "y": 380, "enter": "pop"}]},
+  {"speaker": "nour", "hl": "يوفّر", "actors": [{"id": "nour", "pose": "offer", "mood": "happy"}], "props": [{"type": "sun", "x": 0.75, "y": 420, "enter": "pop"}]},
+  {"speaker": "nour", "big": [{"text": "كم رسالة تنتظر ردّك اليوم؟", "size": 44, "color": "white"}, {"text": "ابدأ بواحدة", "size": 52, "color": "red"}], "clear": true, "actors": [{"id": "salem", "show": false}, {"id": "nour", "show": false}]}
+ ]
+}
