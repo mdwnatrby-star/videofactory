@@ -146,6 +146,7 @@ function speechEnd(p) { const a = Math.floor(PT[p] * FPS), e = p + 1 < PT.length
 // karaoke captions: each word lights up as it is spoken. Word times are ESTIMATED from the phrase's speech span and word length (no phoneme alignment).
 function karaoke(t, p, s, y0, lh) {
   const words = STORY.phrases[p].split(' '), t0 = PT[p], t1 = speechEnd(p); const tot = words.reduce((q, w) => q + w.length + 1, 0); let cum = 0; const ws = words.map(w => { const a = t0 + (t1 - t0) * cum / tot; cum += w.length + 1; return a });
+  if (typeof WT !== 'undefined' && WT[p] && WT[p].length === words.length + 1) { for (let q = 0; q < words.length; q++) ws[q] = WT[p][q]; }
   const b = B[p] || {}; let wi = 0; x.textAlign = 'right'; x.textBaseline = 'middle';
   s.lines.forEach((l, i) => {
     const lw = l.split(' '), full = x.measureText(l).width, sp = x.measureText(' ').width; let right = 360 + full / 2; const y = y0 + i * lh;

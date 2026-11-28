@@ -99,6 +99,8 @@ def main():
     vnorm = os.path.join(work, "voice_norm.wav"); mix.loudnorm_voice(voice, vnorm)
     t = timing.analyze(vnorm, story["phrases"], a.fps)
     if story.get("phrase_starts") and len(story["phrase_starts"]) == len(story["phrases"]): t["pt"] = story["phrase_starts"]; t["method"] = "manual (story.phrase_starts)"
+    t["wt"] = timing.word_times(t, story["phrases"])
+    if story.get("word_starts") and len(story["word_starts"]) == len(story["phrases"]): t["wt"] = story["word_starts"]
     json.dump(t, open(f"{work}/timing.json", "w"))
     timing.write_js(t, f"{work}/timing.js")
     open(f"{work}/story.js", "w").write("window.STORY=" + json.dumps(story, ensure_ascii=False) + ";")

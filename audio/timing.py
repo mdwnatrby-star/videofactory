@@ -50,5 +50,31 @@ def analyze(voice_path, phrases, fps=24, tail=0.5):
         method = "silence-gaps"
     return {"dur": round(dur, 3), "fps": fps, "pt": [round(s, 3) for s in starts], "env": [round(float(v), 3) for v in env], "method": method}
 
+def word_times(t, phrases, snap=0.12):
+    """Per-phrase word start times. Start from length-proportional guesses over the phrase's speech span,
+    then snap each inner boundary to the quietest envelope frame within +-snap seconds (syllable/word dips).
+    Still an ESTIMATE, usually tighter than pure proportion; use story.word_starts to override."""
+    env, fps, pt = t["env"], t["fps"], t["pt"]
+    out = []
+    for p, ph in enumerate(phrases):
+        words = ph.split(" ")
+        a = int(pt[p] * fps); e = int(pt[p + 1] * fps) if p + 1 < len(pt) else len(env)
+        last = a
+        for i in range(a, min(e, len(env))):
+            if env[i] > .08: last = i
+        t0 = pt[p]; t1 = max(t0 + .4, (last + 1) / fps)
+        tot = sum(len(w) + 1 for w in words); cum = 0; ws = []
+        for w in words:
+            ws.append(t0 + (t1 - t0) * cum / tot); cum += len(w) + 1
+        k = int(snap * fps)
+        for i in range(1, len(ws)):
+            c = int(round(ws[i] * fps)); lo = max(a, c - k); hi = min(len(env) - 1, c + k)
+            if hi > lo:
+                m = min(range(lo, hi + 1), key=lambda j: (env[j], abs(j - c)))
+                ws[i] = max(ws[i - 1] + .08, (m + 1) / fps)
+        out.append([round(v, 3) for v in ws] + [round(t1, 3)])
+    return out
+
 def write_js(t, path):
-    open(path, "w").write(f"const FPS={t['fps']};const DUR={t['dur']};const PT={json.dumps(t['pt'])};const ENV={json.dumps(t['env'])};\n")
+    wt = t.get("wt") or []
+    open(path, "w").write(f"const FPS={t['fps']};const DUR={t['dur']};const PT={json.dumps(t['pt'])};const ENV={json.dumps(t['env'])};const WT={json.dumps(wt)};\n")
