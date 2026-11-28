@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 from audio import timing, placeholder, mix
 from qa import qa as QA
-from core import validate as VAL, lint as LINT
+from core import validate as VAL, lint as LINT, autostage as AUTO
 STYLES = ["documentary", "infographic", "news", "stick"]
 # export presets: final size, video crf/bitrate cap, loudness target (LUFS). Rendering is always 720x1280; larger sizes are upscaled with lanczos (honest: no extra detail).
 PLATFORMS = {"generic": dict(size=None, crf=24, maxrate="4M", lufs=-16), "tiktok": dict(size="1080x1920", crf=20, maxrate="9M", lufs=-14), "reels": dict(size="1080x1920", crf=20, maxrate="9M", lufs=-14), "shorts": dict(size="1080x1920", crf=20, maxrate="9M", lufs=-14)}
@@ -38,7 +38,7 @@ def page_html(work, story, style):
     html += s(f"{work}/story.js") + s(f"{work}/timing.js") + s(f"{ROOT}/core/common.js")
     if need_gl: html += s(f"{ROOT}/core/gl3d.js")
     html += s(f"{ROOT}/core/engine.js") + s(f"{ROOT}/styles/{style}/style.js")
-    html += "<script>window.ready=(async()=>{await loadFonts();await STYLE.init();return true})();function render(t){STYLE.render(t)}</script></body></html>"
+    html += "<script>window.ready=(async()=>{await loadFonts();await STYLE.init();return true})();function render(t){STYLE.render(t);if(STORY.progress_bar&&STORY.scenes[0].type!=='stick'){const g=document.getElementById('c').getContext('2d');if(g){g.fillStyle='rgba(255,255,255,.18)';g.fillRect(40,14,W-80,5);g.fillStyle='#e8303c';g.fillRect(40,14,(W-80)*clamp(t/DUR),5)}}}</script></body></html>"
     open(f"{work}/page.html", "w").write(html)
 
 def render_frames(work, frames, fps, dur, jobs, rng):
@@ -57,6 +57,7 @@ def main():
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd")
     sub.add_parser("doctor")
     lt = sub.add_parser("lint"); lt.add_argument("--story", required=True); lt.add_argument("--style", choices=STYLES, required=True); lt.add_argument("--platform", choices=list(PLATFORMS), default="tiktok")
+    dr = sub.add_parser("draft", help="draft a stick story JSON from plain text lines (rule based starting point)"); dr.add_argument("--text", required=True); dr.add_argument("--out", required=True); dr.add_argument("--template", choices=["dialogue", "listicle", "before_after"], default="dialogue"); dr.add_argument("--cta", help="red second line on the end card"); dr.add_argument("--name", default="draft_story")
     vv = sub.add_parser("validate"); vv.add_argument("--story", required=True); vv.add_argument("--style", choices=STYLES, required=True)
     r = sub.add_parser("render"); r.add_argument("--story", required=True); r.add_argument("--style", choices=STYLES, required=True)
     r.add_argument("--voice"); r.add_argument("--placeholder-voice", action="store_true"); r.add_argument("--out", required=True)
@@ -68,6 +69,9 @@ def main():
     if a.cmd == "validate":
         errs = VAL.check(json.load(open(a.story)), a.style)
         print("OK" if not errs else "\n".join("ERROR: " + e for e in errs)); return 1 if errs else 0
+    if a.cmd == "draft":
+        st = AUTO.draft(open(a.text, encoding="utf-8").read(), a.template, a.cta, a.name); json.dump(st, open(a.out, "w"), ensure_ascii=False, indent=1)
+        errs = VAL.check(st, "stick"); print("wrote", a.out, "| validate:", "OK" if not errs else errs); return 1 if errs else 0
     if a.cmd == "lint":
         ws = LINT.check(json.load(open(a.story)), a.style, a.platform); print("\n".join("WARN: " + x for x in ws) or "lint clean"); return 0
     if a.cmd != "render": ap.print_help(); return 1
