@@ -240,7 +240,7 @@ function bigText(t) {
   x.globalAlpha = a; b.big.forEach((l, i) => { txt(l.text, 360, 560 + i * 90 - (b.big.length - 1) * 45, l.size || 58, l.color === 'red' ? RED : FG) }); x.globalAlpha = 1;
 }
 let _snap = null;
-window.STYLE = {
+window.VF_RENDERERS = window.VF_RENDERERS || {}; window.VF_RENDERERS.stick = {
   async init() { build() },
   render(t) {
     if (STORY.loop && t > DUR - .7) {  // loop-friendly ending: cross-fade the last 0.7 s into the first frame

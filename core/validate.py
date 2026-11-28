@@ -11,6 +11,7 @@ SHOTS = {"wide", "medium", "close", "detail"}
 CAMERA_MOVES = {"hold", "push", "pull"}
 ENTER = {"drop", "pop", "fade", "slide", "none"}
 SPATIAL_WORLDS = {"space", "studio", "city", "room", "forest", "gallery", "abstract", "void"}
+VISUAL_LANGUAGES = {"documentary", "infographic", "news", "stick", "spatial3d"}
 SPATIAL_SHAPES = {"cube", "sphere", "cylinder", "cone", "torus", "plane", "pyramid"}
 SPATIAL_MOTIONS = {"spin", "spin_x", "float", "pulse", "orbit"}
 CAMERA_MOTIONS = {"static", "orbit", "dolly_in", "dolly_out", "crane"}
@@ -32,15 +33,19 @@ def check(story, style):
         if not isinstance(f, int) or f < 0 or f >= len(ph): e.append(f"scenes[{i}].from must be an index of a phrase (0..{len(ph)-1})"); continue
         if f <= last: e.append(f"scenes[{i}].from must be greater than the previous scene's from")
         last = f
-        if style == "stick":
-            if s.get("type") != "stick": e.append(f"scenes[{i}].type must be 'stick' for the stick style")
-            continue
         t = s.get("type")
-        if style == "spatial3d" and t != "spatial3d":
-            e.append(f"scenes[{i}].type must be 'spatial3d' for the spatial3d style")
+        scene_style = s.get("visual_language") or style
+        if scene_style not in VISUAL_LANGUAGES:
+            e.append(f"scenes[{i}].visual_language must resolve to one of {sorted(VISUAL_LANGUAGES)}")
             continue
-        if t == "spatial3d" and style != "spatial3d":
-            e.append(f"scenes[{i}].type 'spatial3d' requires style 'spatial3d'")
+        if scene_style == "stick":
+            if t != "stick": e.append(f"scenes[{i}].type must be 'stick' for the stick visual language")
+            continue
+        if scene_style == "spatial3d" and t != "spatial3d":
+            e.append(f"scenes[{i}].type must be 'spatial3d' for the spatial3d visual language")
+            continue
+        if t == "spatial3d" and scene_style != "spatial3d":
+            e.append(f"scenes[{i}].type 'spatial3d' requires visual_language 'spatial3d'")
             continue
         if t not in SCENE_FIELDS: e.append(f"scenes[{i}].type '{t}' unknown; use one of {sorted(SCENE_FIELDS)}"); continue
         for k in SCENE_FIELDS[t]:
@@ -81,7 +86,7 @@ def check(story, style):
                 if camera.get("fov") is not None and (not isinstance(camera["fov"], (int, float)) or isinstance(camera["fov"], bool) or not 24 <= camera["fov"] <= 90):
                     e.append(f"scenes[{i}].camera.fov must be between 24 and 90")
                 if camera.get("motion") and camera["motion"] not in CAMERA_MOTIONS: e.append(f"scenes[{i}].camera.motion must be one of {sorted(CAMERA_MOTIONS)}")
-    if style == "stick":
+    if any((s.get("visual_language") or style) == "stick" for s in sc):
         b = story.get("beats"); cast = story.get("cast") or {}
         if not isinstance(b, list) or len(b) != len(ph): return e + ["beats must be a list with exactly one entry (object or null) per phrase"]
         if not cast: e.append("cast is required for the stick style")

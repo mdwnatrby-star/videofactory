@@ -82,3 +82,10 @@ python3 vf.py render --story stories/demos/network_paths_3d.json --style auto --
 ```
 
 Validation checks structure, not visual quality. The contact sheet and actual playback still require review.
+
+
+## Scene-level renderer switching
+
+A project can mix visual languages scene by scene using `scenes[].visual_language`. For example, an infographic hook can lead into a spatial 3D explanation, then a documentary environment and a news-style summary. This is renderer selection on a shared timeline, not separate videos stitched together: phrase timing, subtitle indexing, narration, audio mix and final encoding remain continuous. The documentary WebGL canvas is isolated and composited into the final 2D output canvas.
+
+If a scene omits `visual_language`, it inherits the project fallback. `--style auto` accepts a complete explicit per-scene plan when no project fallback is supplied. No content-language guesses are made. Renderer changes currently use direct cuts; cross-renderer dissolves and per-shot transition graphs remain future work.

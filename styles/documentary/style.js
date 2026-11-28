@@ -176,9 +176,9 @@ function drawHUD(t, k) {
 }
 function drawShot(i, t, g) { G = g; const sc = SC[i]; SHOT[sc.type](sc, t, t - sc.t0) }
 const clampDip = d => Math.abs(d) > .22 ? 1 : Math.pow(Math.abs(d) / .22, 1.5);
-window.STYLE = {
+window.VF_RENDERERS = window.VF_RENDERERS || {}; window.VF_RENDERERS.documentary = {
   async init() {
-    gl = new GL3D(document.getElementById('c'));
+    gl = new GL3D(document.getElementById('c_doc'));
     const hallSrc = A.backdrop || 'assets/backdrop_hall.jpg';
     T.hall = gl.tex(await loadImg(hallSrc)); if (A.headline) T.headlineImg = await loadImg(A.headline);
     T.skyD = gl.tex(gradTex([[0, '#0b0f33'], [.3, '#2c2162'], [.52, '#9a3f5a'], [.64, '#f0773e'], [.72, '#ffc16b'], [.8, '#5a2c4a'], [1, '#10122a']]));
@@ -199,12 +199,16 @@ window.STYLE = {
     T.bgCal = gl.tex(gradTex([[0, '#1b0f22'], [.6, '#3a1a2c'], [1, '#120a18']]));
     hud = mk(720, 1280); hctx = hud.getContext('2d'); htex = gl.tex(hud, false);
     T.card_ = sc => sc.card;
-    for (const sc of SC) { if (!PREP[sc.type]) throw new Error('unknown scene type ' + sc.type); PREP[sc.type](sc) }
+    for (const sc of SC) {
+      if (visualLanguageOf(sc) !== 'documentary') continue;
+      if (!PREP[sc.type]) throw new Error('unknown documentary scene type ' + sc.type);
+      PREP[sc.type](sc);
+    }
   },
   render(t) {
     const k = shotIdx(t); gl.begin(); let flash = 0, dip = 1, motion = [0, 0], leak = 0; const half = .22;
-    const nxt = k + 1 < NS && (trOf(k + 1) == 'dissolve' || trOf(k + 1) == 'flare') && t > CUTS[k + 1] - half;
-    const prev = k > 0 && (trOf(k) == 'dissolve' || trOf(k) == 'flare') && t < CUTS[k] + half;
+    const nxt = k + 1 < NS && visualLanguageOf(SC[k + 1]) === 'documentary' && (trOf(k + 1) == 'dissolve' || trOf(k + 1) == 'flare') && t > CUTS[k + 1] - half;
+    const prev = k > 0 && visualLanguageOf(SC[k - 1]) === 'documentary' && (trOf(k) == 'dissolve' || trOf(k) == 'flare') && t < CUTS[k] + half;
     if (nxt) { drawShot(k, t, 1); drawShot(k + 1, t, E.inOut((t - (CUTS[k + 1] - half)) / (2 * half))); if (trOf(k + 1) == 'flare') leak = Math.sin(Math.PI * E.lin((t - (CUTS[k + 1] - half)) / (2 * half))) }
     else if (prev) { drawShot(k - 1, t, 1); drawShot(k, t, E.inOut((t - (CUTS[k] - half)) / (2 * half))); if (trOf(k) == 'flare') leak = Math.sin(Math.PI * E.lin((t - (CUTS[k] - half)) / (2 * half))) }
     else drawShot(k, t, 1);

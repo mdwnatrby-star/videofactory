@@ -102,6 +102,16 @@
             "items": {
               "$ref": "#/$defs/spatialObject"
             }
+          },
+          "visual_language": {
+            "enum": [
+              "stick",
+              "documentary",
+              "infographic",
+              "news",
+              "spatial3d"
+            ],
+            "description": "Optional explicit renderer for this scene. Overrides the project-level visual-language fallback."
           }
         }
       }

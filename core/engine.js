@@ -14,6 +14,11 @@ const CUTS = SC.map(s => s.t0).concat([DUR]);
 const NS = SC.length;
 function phraseIdx(t) { let k = 0; for (let i = 0; i < PT.length; i++) if (t >= PT[i]) k = i; return k }
 function shotIdx(t) { let k = 0; for (let i = 0; i < NS; i++) if (t >= CUTS[i]) k = i; return k }
+function visualLanguageOf(sc) {
+  const value = sc && sc.visual_language || window.VF_DEFAULT_STYLE;
+  if (!value) throw new Error("scene has no resolved visual_language");
+  return value;
+}
 const TRS = ['flare', 'whip', 'dissolve', 'dip', 'flash', 'dissolve'];
 const trOf = i => TRS[(i - 1) % 6];
 const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);

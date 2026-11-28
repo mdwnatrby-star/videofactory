@@ -80,8 +80,8 @@ const SCN = {
 };
 const WIPE = [ORG, TEAL, INK, YEL, ORG, TEAL];
 const clampB = (v, a) => Math.max(a, Math.min(1, v));
-window.STYLE = {
-  async init() { for (const sc of SC) if (!SCN[sc.type]) throw new Error('unknown scene type ' + sc.type) },
+window.VF_RENDERERS = window.VF_RENDERERS || {}; window.VF_RENDERERS.infographic = {
+  async init() { for (const sc of SC) if (visualLanguageOf(sc) === 'infographic' && !SCN[sc.type]) throw new Error('unknown infographic scene type ' + sc.type) },
   render(t) {
     const k = shotIdx(t), sc = SC[k], lt = t - sc.t0; bg(t);
     x.save(); if (k == 0 && lt < .5) x.translate(Math.sin(t * 90) * 10 * (1 - lt / .5), Math.cos(t * 77) * 10 * (1 - lt / .5)); SCN[sc.type](sc, t, lt); x.restore();

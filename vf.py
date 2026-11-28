@@ -11,7 +11,7 @@ sys.path.insert(0, ROOT)
 from audio import timing, placeholder, mix
 from qa import qa as QA
 from core import validate as VAL, lint as LINT, autostage as AUTO, visual_audit as VISUAL_AUDIT
-from core.director import resolve_style
+from core.director import resolve_style, resolve_scene_styles
 STYLES = ["documentary", "infographic", "news", "stick", "spatial3d"]
 STYLE_CHOICES = STYLES + ["auto"]
 # export presets: final size, video crf/bitrate cap, loudness target (LUFS). Rendering is always 720x1280; larger sizes are upscaled with lanczos (honest: no extra detail).
@@ -29,18 +29,34 @@ def doctor():
     except Exception as e: print("python deps MISSING (pip install -r requirements.txt)"); ok = False
     return 0 if ok else 1
 
-def page_html(work, story, style):
+def resolve_render_plan(story, requested):
+    default_style, plan = resolve_scene_styles(story, requested)
+    for scene, selected in zip(story.get("scenes") or [], plan):
+        scene["visual_language"] = selected
+    styles = list(dict.fromkeys(plan))
+    output_style = styles[0] if len(styles) == 1 else "hybrid"
+    return default_style, styles, output_style
+
+
+def page_html(work, story, styles, default_style):
     fonts = os.path.join(ROOT, "fonts")
     ff = ""
     for fam, w, f in [("Noto Kufi Arabic", 900, "NotoKufiArabic-Black.ttf"), ("Noto Kufi Arabic", 700, "NotoKufiArabic-Bold.ttf"), ("Noto Kufi Arabic", 400, "NotoKufiArabic-Regular.ttf"), ("Noto Naskh Arabic", 700, "NotoNaskhArabic-Bold.ttf"), ("Noto Naskh Arabic", 400, "NotoNaskhArabic-Regular.ttf")]:
-        ff += f'@font-face{{font-family:"{fam}";font-weight:{w};src:url("file://{fonts}/{f}")}}\n'
+        ff += f'@font-face{{font-family:"{fam}";font-weight:{w};src:url("file://{fonts}/{f}")}}\\n'
     s = lambda p: f'<script src="file://{p}"></script>'
-    need_gl = style == "documentary"
-    html = f'<!doctype html><html><head><meta charset="utf-8"><style>{ff}html,body{{margin:0;background:#000}}canvas{{display:block}}</style></head><body><canvas id="c" width="720" height="1280"></canvas>\n'
+    need_gl = "documentary" in styles
+    html = f'<!doctype html><html><head><meta charset="utf-8"><style>{ff}html,body{{margin:0;background:#000}}canvas{{display:block}}#c_doc{{position:absolute;left:-10000px;top:0}}</style></head><body><canvas id="c" width="720" height="1280"></canvas>'
+    if need_gl:
+        html += '<canvas id="c_doc" width="720" height="1280"></canvas>'
     html += s(f"{work}/story.js") + s(f"{work}/timing.js") + s(f"{ROOT}/core/common.js")
-    if need_gl: html += s(f"{ROOT}/core/gl3d.js")
-    html += s(f"{ROOT}/core/engine.js") + s(f"{ROOT}/styles/{style}/style.js")
-    html += "<script>window.ready=(async()=>{await loadFonts();await STYLE.init();return true})();function render(t){STYLE.render(t);if(STORY.progress_bar&&STORY.scenes[0].type!=='stick'){const g=document.getElementById('c').getContext('2d');if(g){g.fillStyle='rgba(255,255,255,.18)';g.fillRect(40,14,W-80,5);g.fillStyle='#e8303c';g.fillRect(40,14,(W-80)*clamp(t/DUR),5)}}}</script></body></html>"
+    if need_gl:
+        html += s(f"{ROOT}/core/gl3d.js")
+    html += s(f"{ROOT}/core/engine.js")
+    html += '<script>window.VF_DEFAULT_STYLE=' + json.dumps(default_style) + ';window.VF_RENDERERS={};</script>'
+    for name in styles:
+        html += s(f"{ROOT}/styles/{name}/style.js")
+    names_json = json.dumps(styles)
+    html += '<script>window.STYLE={async init(){const names=' + names_json + ';for(const name of names){const r=window.VF_RENDERERS[name];if(!r)throw new Error("renderer not loaded: "+name);await r.init()}},render(t){const sc=SC[shotIdx(t)],name=visualLanguageOf(sc),r=window.VF_RENDERERS[name];if(!r)throw new Error("renderer not loaded for scene: "+name);r.render(t);if(name==="documentary"){const out=document.getElementById("c").getContext("2d");out.clearRect(0,0,W,H);out.drawImage(document.getElementById("c_doc"),0,0,W,H)}}};window.ready=(async()=>{await loadFonts();await STYLE.init();return true})();function render(t){STYLE.render(t);const sc=SC[shotIdx(t)];if(STORY.progress_bar&&visualLanguageOf(sc)!=="stick"){const g=document.getElementById("c").getContext("2d");if(g){g.fillStyle="rgba(255,255,255,.18)";g.fillRect(40,14,W-80,5);g.fillStyle="#e8303c";g.fillRect(40,14,(W-80)*clamp(t/DUR),5)}}}</script></body></html>'
     open(f"{work}/page.html", "w").write(html)
 
 def render_frames(work, frames, fps, dur, jobs, rng):
@@ -75,20 +91,20 @@ def main():
         return 1 if report["issues"] else 0
     if a.cmd == "validate":
         story = json.load(open(a.story, encoding="utf-8"))
-        try: selected_style = resolve_style(story, a.style)
+        try: default_style, render_styles, selected_style = resolve_render_plan(story, a.style)
         except ValueError as ex: raise SystemExit(str(ex))
         errs = VAL.check(story, selected_style)
-        print("visual language:", selected_style)
+        print("visual languages:", ", ".join(render_styles))
         print("OK" if not errs else "\n".join("ERROR: " + e for e in errs)); return 1 if errs else 0
     if a.cmd == "draft":
         st = AUTO.draft(open(a.text, encoding="utf-8").read(), a.template, a.cta, a.name); json.dump(st, open(a.out, "w"), ensure_ascii=False, indent=1)
         errs = VAL.check(st, "stick"); print("wrote", a.out, "| validate:", "OK" if not errs else errs); return 1 if errs else 0
     if a.cmd == "lint":
         story = json.load(open(a.story, encoding="utf-8"))
-        try: selected_style = resolve_style(story, a.style)
+        try: default_style, render_styles, selected_style = resolve_render_plan(story, a.style)
         except ValueError as ex: raise SystemExit(str(ex))
         ws = LINT.check(story, selected_style, a.platform)
-        print("visual language:", selected_style)
+        print("visual languages:", ", ".join(render_styles))
         print("\n".join("WARN: " + x for x in ws) or "lint clean"); return 0
     if a.cmd != "render": ap.print_help(); return 1
     out = os.path.abspath(a.out); work = out + "/work"; frames = work + "/frames"
@@ -96,12 +112,12 @@ def main():
     os.makedirs(frames, exist_ok=True)
     if a.resume: os.environ["VF_RESUME"] = "1"
     story = json.load(open(a.story, encoding="utf-8")); name = story.get("name", "video")
-    try: selected_style = resolve_style(story, a.style)
+    try: default_style, render_styles, selected_style = resolve_render_plan(story, a.style)
     except ValueError as ex: raise SystemExit(str(ex))
     errs = VAL.check(story, selected_style)
     if errs: raise SystemExit("story invalid:\n" + "\n".join("  " + e for e in errs))
     PF = PLATFORMS[a.platform]; lint_w = LINT.check(story, selected_style, a.platform)
-    print("visual language:", selected_style)
+    print("visual languages:", ", ".join(render_styles))
     for x in lint_w: print("WARN:", x)
     # resolve asset paths to absolute file URLs
     for k, v in (story.get("assets") or {}).items():
@@ -124,7 +140,7 @@ def main():
     timing.write_js(t, f"{work}/timing.js")
     open(f"{work}/story.js", "w").write("window.STORY=" + json.dumps(story, ensure_ascii=False) + ";")
     print(f"voice {t['dur']}s, phrase timing: {t['method']}")
-    page_html(work, story, selected_style)
+    page_html(work, story, render_styles, default_style)
     rng = tuple(int(x) for x in a.frames.split(":")) if a.frames else None
     t0 = time.time(); n = render_frames(work, frames, a.fps, t["dur"], a.jobs, rng); print(f"rendered {n} frames in {time.time()-t0:.0f}s")
     # scene times for the audio cues
@@ -136,7 +152,7 @@ def main():
     sh(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(a.fps), "-i", f"{frames}/%05d.jpg", "-i", final] + (["-vf", "scale=" + PF["size"].replace("x", ":") + ":flags=lanczos"] if PF["size"] else []) + ["-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-crf", str(a.crf or PF["crf"]), "-maxrate", PF["maxrate"], "-bufsize", str(int(PF["maxrate"][:-1]) * 2) + "M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-shortest", mp4])
     if rng:
         print("partial render (preview), skipping QA:", mp4); return 0
-    rep = QA.run(mp4, vnorm, frames, a.fps, f"{out}/{name}_{selected_style}_qa.json", selected_style, story["phrases"], t["pt"], t["dur"], PF["lufs"], a.platform, lint_w)
+    rep = QA.run(mp4, vnorm, frames, a.fps, f"{out}/{name}_{selected_style}_qa.json", selected_style, story["phrases"], t["pt"], t["dur"], PF["lufs"], a.platform, lint_w, render_styles=render_styles)
     QA.contact_sheet(mp4, f"{out}/{name}_{selected_style}_contact.png", t["dur"])
     print(json.dumps({k: rep[k] for k in ("loudness_LUFS", "true_peak_dBFS", "voice_lag_ms", "freeze_segments", "black_segments", "max_chars_per_sec", "automated_pass")}))
     print("wrote", mp4)

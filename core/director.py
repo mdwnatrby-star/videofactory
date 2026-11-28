@@ -32,3 +32,28 @@ def resolve_style(story, requested):
     if kinds and kinds <= {"stick"} and story.get("cast") and story.get("beats"):
         return "stick"
     raise ValueError("style auto needs director.content_mode or director.visual_language, or a manual --style. The factory will not guess from script wording.")
+
+
+def resolve_scene_styles(story, requested):
+    """Resolve explicit renderer choices for each scene, without guessing from narration."""
+    try:
+        fallback = resolve_style(story, requested)
+    except ValueError:
+        scenes = story.get("scenes") or []
+        values = [scene.get("visual_language") for scene in scenes]
+        if not scenes or not all(value in SUPPORTED_STYLES for value in values):
+            raise
+        fallback = values[0]
+    scenes = story.get("scenes") or []
+    if not scenes:
+        raise ValueError("story must contain scenes")
+    plan = []
+    for i, scene in enumerate(scenes):
+        selected = scene.get("visual_language") or fallback
+        if selected not in SUPPORTED_STYLES:
+            raise ValueError(
+                f"scenes[{i}].visual_language '{selected}' is not supported; "
+                f"choose one of: {', '.join(sorted(SUPPORTED_STYLES))}"
+            )
+        plan.append(selected)
+    return fallback, plan

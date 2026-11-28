@@ -41,17 +41,21 @@ function makeCylinder(cone=false,n=12) {
     const p=[Math.cos(a)*.5,-.5,Math.sin(a)*.5],q=[Math.cos(b)*.5,-.5,Math.sin(b)*.5];
     const r=cone?[0,.5,0]:[Math.cos(a)*.5,.5,Math.sin(a)*.5];
     const s=cone?[0,.5,0]:[Math.cos(b)*.5,.5,Math.sin(b)*.5];
-    out.push([p,q,s],[p,s,r],[[0,-.5,0],q,p]);
-    if(!cone) out.push([[0,.5,0],r,s]);
+    out.push([p,s,q],[p,r,s],[[0,-.5,0],p,q]);
+    if(!cone) out.push([[0,.5,0],s,r]);
   }
   return out;
+}
+function makePyramid() {
+  const a=[-.5,-.5,-.5],b=[.5,-.5,-.5],c=[.5,-.5,.5],d=[-.5,-.5,.5],top=[0,.5,0];
+  return [[a,top,b],[b,top,c],[c,top,d],[d,top,a],[a,b,c],[a,c,d]];
 }
 function makeTorus() {
   const out=[],pt=(u,v)=>[(.36+.14*Math.cos(v))*Math.cos(u),.14*Math.sin(v),(.36+.14*Math.cos(v))*Math.sin(u)];
   for(let i=0;i<12;i++) for(let j=0;j<6;j++) {
     const a=TAU*i/12,b=TAU*(i+1)/12,c=TAU*j/6,d=TAU*(j+1)/6;
     const p=pt(a,c),q=pt(b,c),r=pt(b,d),s=pt(a,d);
-    out.push([p,q,r],[p,r,s]);
+    out.push([p,r,q],[p,s,r]);
   }
   return out;
 }
@@ -61,7 +65,8 @@ function getMesh(shape) {
   if(shape==="cube") result=makeCube();
   else if(shape==="sphere") result=makeSphere();
   else if(shape==="cylinder") result=makeCylinder();
-  else if(shape==="cone"||shape==="pyramid") result=makeCylinder(true,8);
+  else if(shape==="cone") result=makeCylinder(true,8);
+  else if(shape==="pyramid") result=makePyramid();
   else if(shape==="torus") result=makeTorus();
   else if(shape==="plane") result=[[[-.5,0,-.5],[.5,0,.5],[.5,0,-.5]],[[-.5,0,-.5],[-.5,0,.5],[.5,0,.5]]];
   else throw new Error("Unknown spatial3d primitive: "+shape);
@@ -185,6 +190,8 @@ function renderScene(sc,t) {
     const normal=cross(sub(wp[1],wp[0]),sub(wp[2],wp[0]));
     const cp=wp.map(p=>inCamera(p,camera));
     if(cp.some(p=>p[2]<=.12))continue;
+    const cameraNormal=cross(sub(cp[1],cp[0]),sub(cp[2],cp[0]));
+    if(cameraNormal[2]>=-1e-6)continue;
     const screen=cp.map(p=>project(p,camera));if(screen.some(p=>!p))continue;
     faces.push({screen,depth:(cp[0][2]+cp[1][2]+cp[2][2])/3,color:shade(o.color,normal,light)});
   }
@@ -215,9 +222,10 @@ function renderScene(sc,t) {
   }
   const fade=clamp01((t-sc.t0)/.28);if(fade<1){ctx.fillStyle="rgba(0,0,0,"+(1-fade)+")";ctx.fillRect(0,0,W,H);}
 }
-window.STYLE={
+window.VF_RENDERERS=window.VF_RENDERERS||{};window.VF_RENDERERS.spatial3d={
   async init(){
     for(const sc of SC){
+      if(visualLanguageOf(sc)!=="spatial3d")continue;
       if(sc.type!=="spatial3d")throw new Error("spatial3d renderer expects spatial3d scenes");
       if(!WORLDS.includes(sc.world||"abstract"))throw new Error("unknown spatial3d world "+sc.world);
       compileScene(sc);

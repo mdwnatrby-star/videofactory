@@ -1,0 +1,125 @@
+{
+  "name": "multiformat_hybrid_demo",
+  "lang": "ar",
+  "director": {
+    "content_mode": "data_explainer",
+    "visual_language": "auto",
+    "variation": "high"
+  },
+  "meta": {
+    "title": "من الفكرة إلى النظام",
+    "tag": "شرح"
+  },
+  "assets": {
+    "backdrop": "assets/backdrop_hall.jpg"
+  },
+  "progress_bar": true,
+  "phrases": [
+    "تبدأ الفكرة بسؤال بسيط وواضح.",
+    "ثم نكشف بنيتها داخل فضاء ثلاثي الأبعاد.",
+    "بعدها نضع العناصر في سياق مرئي مترابط.",
+    "وأخيراً نلخص النتيجة بأسلوب تحريري."
+  ],
+  "scenes": [
+    {
+      "type": "hook",
+      "from": 0,
+      "visual_language": "infographic",
+      "title": "كيف تعمل الفكرة؟",
+      "ticker": [
+        "سؤال",
+        "بنية",
+        "نتيجة"
+      ]
+    },
+    {
+      "type": "spatial3d",
+      "from": 1,
+      "visual_language": "spatial3d",
+      "world": "space",
+      "title": "بنية ثلاثية الأبعاد",
+      "camera": {
+        "position": [
+          0,
+          3.5,
+          10
+        ],
+        "target": [
+          0,
+          1,
+          0
+        ],
+        "fov": 44,
+        "motion": "orbit"
+      },
+      "objects": [
+        {
+          "id": "core",
+          "shape": "pyramid",
+          "position": [
+            0,
+            1.3,
+            0
+          ],
+          "scale": [
+            2,
+            2.2,
+            2
+          ],
+          "color": "#62e4dc",
+          "motion": "spin",
+          "label": "النواة"
+        },
+        {
+          "id": "ring",
+          "shape": "torus",
+          "position": [
+            0,
+            1.3,
+            0
+          ],
+          "scale": [
+            3.1,
+            3.1,
+            3.1
+          ],
+          "rotation": [
+            75,
+            0,
+            0
+          ],
+          "color": "#f5b85b",
+          "motion": "spin_x"
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "from": 2,
+      "visual_language": "documentary",
+      "title": "العناصر الأساسية",
+      "items": [
+        {
+          "label": "المدخل",
+          "icon": "mic"
+        },
+        {
+          "label": "المعالجة",
+          "icon": "doc"
+        },
+        {
+          "label": "النتيجة",
+          "icon": "check"
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "from": 3,
+      "visual_language": "news",
+      "question": "ما الذي يجعلها مفيدة؟",
+      "button": "الخلاصة",
+      "chapter": "النتيجة"
+    }
+  ]
+}

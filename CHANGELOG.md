@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Add explicit per-scene visual-language routing, shared-timeline hybrid rendering and a mixed-engine proof fixture.
+- Separate the documentary WebGL canvas for compositing with Canvas2D renderers; add per-scene audio cues for hybrid exports.
+- Give spatial3d its own square pyramid mesh and correct primitive face winding/back-face handling.
 - Add a multi-format director with explicit content modes and `--style auto` routing; no prose-keyword guessing.
 - Add procedural spatial3d geometry, eight world presets, perspective camera moves and object motion.
 - Add spatial3d validation, a non-story network explainer fixture and automated test coverage.

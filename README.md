@@ -83,3 +83,8 @@ Set `visual_director: true` and add `visual.intent`, `visual.subtext`, and `visu
 
 ## Multi-format director
 The factory is not limited to narrated stories. Project modes include character narrative, cinematic documentary, data explainer, news analysis, spatial explainer, product visualization and abstract visual work. Add `director.content_mode`; `--style auto` routes from explicit metadata and stops rather than guessing when that metadata is missing. The `spatial3d` renderer creates procedural 3D meshes and allows a different world and camera for each shot. Read [docs/DIRECTOR_AND_SPATIAL3D.md](docs/DIRECTOR_AND_SPATIAL3D.md).
+
+
+## Mix visual languages within one video
+
+Set `visual_language` on individual scene objects to mix `stick`, `documentary`, `infographic`, `news`, and `spatial3d` in one render. Scene-level declarations override the project fallback. The renderer is selected from explicit scene metadata, never inferred from narration. All selected scenes retain one phrase timeline, one narration track, one continuous audio mix and one final export. Documentary WebGL renders to its own canvas and is composited into the shared output. Renderer changes currently use direct cuts, not cross-renderer dissolves.
