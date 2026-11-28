@@ -146,7 +146,7 @@ function drawFigure(a, t, speaking, env, ph0) {
     if (a.accent === 'clip') S3.ball(surf(-.2, .72, -.2), r * .2, RED);
   }
   // seat under a sitting figure
-  if (a.poseName === 'sit') { const sy = hip[1] - .03 * h; S3.box([a.x - d * .03 * h, sy / 2 - .02, a.z - side[2] * 0], [.42 * h * .45, sy, .42 * h * .45], '#5d4a6e', { yaw: 0 }) }
+  if (a.poseName === 'sit') { const sy = hip[1] - .03 * h; if (ink) S3.rock([a.x - d * .03 * h, sy / 2, a.z - .2], .26 * h, sy + .04, 77, '#8d887a'); else S3.box([a.x - d * .03 * h, sy / 2 - .02, a.z - side[2] * 0], [.42 * h * .45, sy, .42 * h * .45], '#5d4a6e', { yaw: 0 }) }
   S3.alpha = a0;
   return { hands: { F: haN, B: haF }, head, top: head[1] + r, headR: r, base, feetN: ftN, feetF: ftF, fwd, side };
 }

@@ -1,0 +1,522 @@
+{
+ "name": "alhajar_walmirfaa",
+ "lang": "ar",
+ "genre": "philosophy",
+ "visual_director": true,
+ "captions": "karaoke",
+ "progress_bar": true,
+ "meta": {
+  "title": "الحجر والمرفاع",
+  "fiction": true
+ },
+ "arc": {
+  "pain": 0,
+  "turn": 9,
+  "hope": 12
+ },
+ "cast": {
+  "man": {
+   "kind": "adult",
+   "voice_hz": 125,
+   "color": "#ffffff",
+   "top": "#7a6a8f"
+  },
+  "boy": {
+   "kind": "child",
+   "voice_hz": 230,
+   "color": "#ffffff",
+   "top": "#6d8a5a",
+   "accent": "cap"
+  }
+ },
+ "phrases": [
+  "كل صباح، كان رجل يرفع حجراً ثقيلاً.",
+  "ظنّ أن القمة هي الغاية، وأن الراحة تنتظره هناك.",
+  "مرّت السنوات، وكلما اقترب الحجر من القمة ازداد حِمله ثقلاً.",
+  "ولم يسأل نفسه يوماً: ماذا سأفعل حين يصل؟",
+  "ذات يوم جاء طفل صغير، وسأله: لماذا ترفع هذا الحجر؟",
+  "تردّد الرجل، ولم يجد جواباً.",
+  "قال الطفل: أراك تتعب كل يوم، والحجر لا يتغيّر.",
+  "جلس الرجل، ونظر إلى يديه المتشققتين.",
+  "وتذكّر كم من الأشياء فاتته وهو ينظر إلى الأعلى فقط.",
+  "الطرق، والوجوه، والصباحات الهادئة.",
+  "ترك المقبض، وتنفّس لأول مرة منذ سنين.",
+  "لم يسقط الحجر. بقي معلّقاً كما هو.",
+  "لم يكن الحجر عدوّه يوماً، بل عادته.",
+  "وفهم أن بعض الأعباء نحملها لأننا لم نسأل يوماً: لماذا؟",
+  "مشى مع الطفل نحو الأفق، وصارت خطواته أخفّ.",
+  "وفي الأفق لم تكن هناك قمة، بل طريق مفتوح.",
+  "ما الحجر الذي ترفعه كل يوم، ولم تسأل نفسك: لماذا؟"
+ ],
+ "scenes": [
+  {
+   "type": "stick",
+   "from": 0,
+   "world": "cliff",
+   "visual_language": "stickman3d"
+  }
+ ],
+ "beats": [
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.3,
+     "pose": "reach",
+     "mood": "tired",
+     "gaze": "toward",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "establish",
+    "subtext": "Daily labour with no question asked.",
+    "action": "He turns the winch crank.",
+    "camera": {
+     "shot": "wide",
+     "move": "push",
+     "focus": "man"
+    }
+   },
+   "light": "warm",
+   "weather": "none",
+   "world": "cliff"
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.3,
+     "pose": "stand",
+     "mood": "neutral",
+     "gaze": "up",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "He believes the top is the goal.",
+    "action": "He looks up at the summit.",
+    "camera": {
+     "shot": "medium",
+     "move": "push",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.3,
+     "pose": "slump",
+     "mood": "tired",
+     "gaze": "down",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "pause",
+    "subtext": "Years of weight.",
+    "action": "His shoulders sag.",
+    "camera": {
+     "shot": "close",
+     "move": "hold",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.3,
+     "pose": "think",
+     "mood": "worried",
+     "gaze": "up",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "He never asked what happens at the top.",
+    "action": "He stares up, uneasy.",
+    "camera": {
+     "shot": "medium",
+     "move": "push",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "boy",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.3,
+     "pose": "listen",
+     "mood": "worried",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "boy",
+     "x": 0.85,
+     "pose": "point",
+     "mood": "neutral",
+     "gaze": "toward",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "turn",
+    "subtext": "A child asks the simple question.",
+    "action": "The boy points at the stone.",
+    "camera": {
+     "shot": "wide",
+     "move": "hold",
+     "focus": "man"
+    }
+   },
+   "light": "day"
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.3,
+     "pose": "hesitate",
+     "mood": "worried",
+     "gaze": "down",
+     "dir": 1
+    },
+    {
+     "id": "boy",
+     "x": 0.85,
+     "pose": "stand",
+     "mood": "neutral",
+     "gaze": "toward",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "pause",
+    "subtext": "He has no answer.",
+    "action": "He hesitates.",
+    "camera": {
+     "shot": "medium",
+     "move": "push",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "boy",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.3,
+     "pose": "listen",
+     "mood": "sad",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "boy",
+     "x": 0.8,
+     "pose": "shrug",
+     "mood": "neutral",
+     "gaze": "toward",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "The child sees what he cannot.",
+    "action": "The boy shrugs.",
+    "camera": {
+     "shot": "wide",
+     "move": "hold",
+     "focus": "boy"
+    }
+   }
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.4,
+     "pose": "sit",
+     "mood": "sad",
+     "gaze": "down",
+     "dir": 1
+    },
+    {
+     "id": "boy",
+     "x": 0.9,
+     "pose": "stand",
+     "mood": "neutral",
+     "gaze": "toward",
+     "dir": -1,
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "pause",
+    "subtext": "He stops and looks at himself.",
+    "action": "He sits and looks at his hands.",
+    "camera": {
+     "shot": "medium",
+     "move": "push",
+     "focus": "man"
+    }
+   },
+   "light": "cold"
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.4,
+     "pose": "think",
+     "mood": "worried",
+     "gaze": "up",
+     "dir": 1
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "What the climb cost him.",
+    "action": "Chin on his hand, remembering.",
+    "camera": {
+     "shot": "close",
+     "move": "push",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.4,
+     "pose": "shrug",
+     "mood": "tired",
+     "gaze": "away",
+     "dir": 1
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "Small things he missed.",
+    "action": "A tired shrug.",
+    "camera": {
+     "shot": "close",
+     "move": "hold",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.3,
+     "pose": "open_hands",
+     "mood": "relieved",
+     "gaze": "up",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "turn",
+    "subtext": "He lets go.",
+    "action": "He opens his hands off the crank.",
+    "camera": {
+     "shot": "low",
+     "move": "push",
+     "focus": "man"
+    }
+   },
+   "light": "warm"
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.3,
+     "pose": "stand",
+     "mood": "relieved",
+     "gaze": "up",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "peak",
+    "subtext": "Nothing falls.",
+    "action": "He breathes.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.3,
+     "pose": "hold",
+     "mood": "neutral",
+     "gaze": "toward",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "turn",
+    "subtext": "The weight was a habit, not fate.",
+    "action": "He looks at the stone.",
+    "camera": {
+     "shot": "wide",
+     "move": "hold",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.3,
+     "pose": "think",
+     "mood": "neutral",
+     "gaze": "toward",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "Some burdens are carried without a question.",
+    "action": "He thinks.",
+    "camera": {
+     "shot": "close",
+     "move": "push",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.35,
+     "pose": "walk",
+     "mood": "happy",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "boy",
+     "x": 0.5,
+     "pose": "walk",
+     "mood": "happy",
+     "gaze": "toward",
+     "dir": 1
+    }
+   ],
+   "visual": {
+    "intent": "hope",
+    "subtext": "Walking away together.",
+    "action": "They walk toward the horizon.",
+    "camera": {
+     "shot": "wide",
+     "move": "pull",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.6,
+     "pose": "walk",
+     "mood": "happy",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "boy",
+     "x": 0.75,
+     "pose": "walk",
+     "mood": "happy",
+     "gaze": "toward",
+     "dir": 1
+    }
+   ],
+   "visual": {
+    "intent": "hope",
+    "subtext": "An open road, no summit.",
+    "action": "They keep walking, smaller in frame.",
+    "camera": {
+     "shot": "wide",
+     "move": "pull",
+     "focus": "man"
+    }
+   }
+  },
+  {
+   "speaker": "man",
+   "actors": [
+    {
+     "id": "man",
+     "x": 0.5,
+     "pose": "point",
+     "mood": "neutral",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "boy",
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "question",
+    "subtext": "The question to the viewer.",
+    "action": "He points at the viewer.",
+    "camera": {
+     "shot": "close",
+     "move": "push",
+     "focus": "man"
+    }
+   },
+   "light": "day",
+   "big": [
+    {
+     "text": "ما الحجر الذي ترفعه؟"
+    },
+    {
+     "text": "ولماذا؟",
+     "color": "red"
+    }
+   ]
+  }
+ ],
+ "look": "ink"
+}

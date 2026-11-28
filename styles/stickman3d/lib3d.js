@@ -183,6 +183,20 @@ S3.hand = function (from, to, r, col, mirror, shape) {
     g.restore();
   });
 };
+// ink rock: hand-drawn boulder as a billboard (jittered outline, light hatch on the shadow side). pos = centre, w/h in metres
+S3.rock = function (pos, w, h, seed, col) {
+  if (!S3.ink) { S3.ellipsoid(pos, [w / 2, h / 2, w / 3], col || '#8d887a', {}); return }
+  S3.billboard(pos, (g, s) => {
+    const W = w * 188 / 2, H = h * 188 / 2, n = 11, pts = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, k = .86 + .2 * S3.hash(seed * 7.3 + i * 1.9 + Math.floor(S3.boil / 3) * .01); pts.push([Math.cos(a) * W * k, Math.sin(a) * H * k * (a > 3.14 ? 1 : 1.05)]) }
+    const blob = () => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath() };
+    const base = col || '#8d887a'; g.lineJoin = g.lineCap = 'round';
+    blob(); g.fillStyle = css(S3.inkFill(base, 1, true)); g.fill();
+    g.save(); blob(); g.clip(); g.strokeStyle = 'rgba(43,33,24,.42)'; g.lineWidth = 1.3 / s; g.beginPath(); const sp = 7 / s; for (let c = -W - H; c < W + H; c += sp) { g.moveTo(c - H, H); g.lineTo(c + H, -H) } g.stroke();
+    g.fillStyle = css(S3.inkFill(base, 1, true)); g.beginPath(); g.ellipse(-W * .22, -H * .2, W * .78, H * .72, 0, 0, TAU); g.fill(); g.restore();
+    blob(); g.strokeStyle = S3.INK; g.lineWidth = 2.6 / s; g.stroke();
+    g.lineWidth = 1.6 / s; g.beginPath(); g.moveTo(-W * .45, H * .1); g.quadraticCurveTo(-W * .2, H * .32, W * .05, H * .22); g.stroke();
+  });
+};
 // billboard: draw with 2D canvas calls at a world point; fn works in "stick pixels" (188 px = 1 m)
 S3.billboard = function (pos, fn, unit) {
   const p = S3.proj(pos); if (!p) return; const s = p[3] / (unit || 188);

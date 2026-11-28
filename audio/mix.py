@@ -134,6 +134,7 @@ def build(story, timing, voice_norm, style, out_wav, tmp, music=None, lufs=-16):
             amb = {"street": (filt(noise(N), 'band', [70, 260]) * .9, .09), "room": (filt(noise(N), 'band', [90, 400]) * .5, .03),
                    "field": (filt(noise(N), 'band', [250, 1400]) * (.5 + .5 * np.sin(2 * np.pi * .13 * tt)), .06),
                    "studio": (filt(noise(N), 'band', [80, 300]) * .4, .02), "void": (np.sin(2 * np.pi * 61 * tt).astype(np.float32) * .5, .03)}
+            amb["cliff"] = amb["field"]
             for i, b in enumerate(beats):
                 a0, a1 = int(pt[i] * SR), min(N, int(ends[i] * SR))
                 if b and b.get("world"): world = b["world"]

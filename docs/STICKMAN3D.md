@@ -41,3 +41,10 @@ python3 vf.py render --story stories/demo_stickman3d_poses.json --style stickman
 python3 vf.py render --story stories/emotional/khubz_ummi_3d.json --style stickman3d --placeholder-voice --platform tiktok --out build/khubz3d
 ```
 A 60 to 80 s video takes about one to two minutes on 2 cores (`--jobs 2`).
+
+## Ink look v2 additions
+- Hands follow the pose: pointing (index out), fist, open, relaxed. Table `HANDS` in `rig.js`.
+- Line wobble: outlines of limbs and heads drift a little and re-roll about 8 times a second, so the drawing "boils" like hand-inked animation. Fills do not wobble.
+- Bodies: shirt torso, sleeves, trousers and shoes. Cast keys `top`, `legs` (hex colours) and `outfit: "robe"` (long robe). Default shirt colours are picked per character.
+- `cliff` world: stone wall of hand-drawn boulders, rope ladder, hand winch with a hanging stone.
+- Honest limits: the winch is still a simple frame, legs are cropped by the subtitle in close-ups, poses are the same joint rig (no cloth folds), the wobble is regular noise, not an artist's line.
