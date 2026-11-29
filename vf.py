@@ -19,6 +19,15 @@ PLATFORMS = {"generic": dict(size=None, crf=24, maxrate="4M", lufs=-16), "tiktok
 
 def sh(cmd, **k): return subprocess.run(cmd, check=True, **k)
 
+def _shipped_clean(story_path):
+    """True when the story file is a tracked, unmodified file of this repo (shipped demos and CI renders). A new or edited story is not."""
+    try:
+        p = os.path.relpath(os.path.abspath(story_path), ROOT)
+        if p.startswith(".."): return False
+        if subprocess.run(["git", "ls-files", "--error-unmatch", p], cwd=ROOT, capture_output=True).returncode: return False
+        return subprocess.run(["git", "diff", "--quiet", "HEAD", "--", p], cwd=ROOT).returncode == 0
+    except Exception: return False
+
 def doctor():
     ok = True
     for name, cmd in [("node", ["node", "-v"]), ("ffmpeg", ["ffmpeg", "-version"]), ("chrome", [os.environ.get("CHROME_BIN", "google-chrome"), "--version"])]:
@@ -27,6 +36,7 @@ def doctor():
     try:
         import numpy, scipy; print("numpy", numpy.__version__, "scipy", scipy.__version__)
     except Exception as e: print("python deps MISSING (pip install -r requirements.txt)"); ok = False
+    print("next: python3 vf.py org next --project <folder>  (the enforced production chain)")
     return 0 if ok else 1
 
 def resolve_render_plan(story, requested):
@@ -84,10 +94,10 @@ def main():
     sr = sub.add_parser("showrun", help="run one round of the crew loop (writers, voices, cinema, notes back, producer length check); JSON report"); sr.add_argument("--script", required=True); sr.add_argument("--wavs", nargs="*", help="recorded line WAVs in order (real timing)"); sr.add_argument("--target", nargs=2, type=float, default=[60, 90]); sr.add_argument("--out-dir", required=True); sr.add_argument("--round", type=int, default=1)
     pr = sub.add_parser("produce", help="script -> check -> compile -> cinema crew -> render -> QA. Placeholder voice unless --wavs (one WAV per line, in order) is given"); pr.add_argument("--script", required=True); pr.add_argument("--out-dir", required=True); pr.add_argument("--wavs", nargs="*"); pr.add_argument("--frames", help="render only a frame range, for tests")
     sub.add_parser("selfcheck", help="one command: doctor, unit tests, example script check, and a 6-frame test render. Prints PASS or FAIL per step")
-    og = sub.add_parser("org", help="production org chart: roles, gates, director sign-off (docs/ORG_CHART.md)"); og.add_argument("action", choices=["roles", "init", "run", "gate", "status"]); og.add_argument("--project"); og.add_argument("--script"); og.add_argument("--role"); og.add_argument("--gate", choices=["lock", "production", "approval"]); og.add_argument("--sign-by", help="name of the person or agent signing as director"); og.add_argument("--kind", default="agent", choices=["agent", "human"]); og.add_argument("--note", default="")
+    og = sub.add_parser("org", help="production org chart: roles, gates, director sign-off (docs/ORG_CHART.md)"); og.add_argument("action", choices=["roles", "init", "run", "gate", "status", "check", "next", "review", "cast"]); og.add_argument("--upto", default="all", choices=["lock", "production", "approval", "all"]); og.add_argument("--by", default=""); og.add_argument("--accept", nargs="*", default=[]); og.add_argument("--reject", nargs="*", default=[]); og.add_argument("--sheet-sha", nargs="*", default=[], help="sha256 prefixes of the user sheet files compared (printed by qa/fidelity_sheet.py)"); og.add_argument("--waiver-quote", default=""); og.add_argument("--quote", default="", help="the user's own words (cast lock)"); og.add_argument("--ids", nargs="*", default=[]); og.add_argument("--project"); og.add_argument("--script"); og.add_argument("--role"); og.add_argument("--gate", choices=["lock", "production", "approval"]); og.add_argument("--sign-by", help="name of the person or agent signing as director"); og.add_argument("--kind", default="agent", choices=["agent", "human"]); og.add_argument("--note", default="")
     cr = sub.add_parser("crew", help="machine-readable list of the departments (writers, set, continuity, director, camera): inputs, outputs, commands")
     vv = sub.add_parser("validate"); vv.add_argument("--story", required=True); vv.add_argument("--style", choices=STYLE_CHOICES, required=True)
-    r = sub.add_parser("render"); r.add_argument("--story", required=True); r.add_argument("--style", choices=STYLE_CHOICES, required=True)
+    r = sub.add_parser("render"); r.add_argument("--project", help="org project folder (required for a full render of your own story)"); r.add_argument("--story", required=True); r.add_argument("--style", choices=STYLE_CHOICES, required=True)
     r.add_argument("--voice"); r.add_argument("--placeholder-voice", action="store_true"); r.add_argument("--out", required=True)
     r.add_argument("--fps", type=int, default=24); r.add_argument("--frames"); r.add_argument("--jobs", type=int, default=2)
     r.add_argument("--platform", choices=list(PLATFORMS), default="generic", help="export preset (size, quality, loudness)"); r.add_argument("--music", help="optional music WAV/MP3, looped and ducked under the voice (you must have the rights)")
@@ -128,6 +138,10 @@ def main():
         print("SELFCHECK " + ("PASS: ready to produce" if not bad else "FAIL: fix the step above, then rerun")); return 1 if bad else 0
     if a.cmd == "produce":
         from core import writers as WR, showrunner as SR, voices_assemble as VA
+        if not a.frames:                      # a full render needs the chain up to the lock gate (partial --frames previews are never deliverable)
+            from core.org import chain as CH
+            ok, msg = CH.require(a.out_dir, "lock")
+            if not ok: print(msg); return 3
         sc = json.load(open(a.script, encoding="utf-8")); issues = WR.check.validate(sc)
         if WR.check.errors(issues): print(json.dumps({"ok": False, "issues": issues}, ensure_ascii=False, indent=1)); return 1
         if os.path.basename(a.script).startswith(("firaq_", "template")): print("NOTE reference example: this ships with the repo. It is NOT your own work; do not deliver it as a sample.")
@@ -143,13 +157,31 @@ def main():
         else:
             story = WR.compile_story(sc); voice_args = ["--placeholder-voice"]; print("NOTE placeholder voice (tone, not speech): record the lines with `vf.py write voices`, then pass --wavs")
         json.dump(story, open(story_path, "w"), ensure_ascii=False, indent=1)
-        cmd = [sys.executable, "vf.py", "render", "--story", story_path, "--style", "stickman3d", "--out", a.out_dir + "/render"] + voice_args + (["--frames", a.frames] if a.frames else [])
+        cmd = [sys.executable, "vf.py", "render", "--story", story_path, "--style", "stickman3d", "--out", a.out_dir + "/render", "--project", a.out_dir] + voice_args + (["--frames", a.frames] if a.frames else [])
         return subprocess.run(cmd, cwd=ROOT).returncode
     if a.cmd == "org":
         from core import org
         if a.action == "roles":
             print(json.dumps({"phases": org.PHASES, "gates": org.GATES, "roles": {k: {"title": t, "phase": ph, "owner": o, "status": st} for k, (t, ph, o, st) in org.ROLES.items()}}, ensure_ascii=False, indent=1)); return 0
+        if a.action == "cast":
+            from core.org import fidelity as FI
+            if a.quote: d = FI.lock_default(a.ids or FI.default_cast()["default"], a.quote, "set with vf.py org cast"); print(json.dumps(d, ensure_ascii=False, indent=1)); return 0
+            print(json.dumps(FI.default_cast(), ensure_ascii=False, indent=1)); return 0
         if not a.project: print("--project is required"); return 1
+        if a.action in ("check", "next"):
+            from core.org import chain as CH
+            r = CH.check(a.project, a.upto)
+            if a.action == "next":
+                print("chain complete" if r["passed"] else f"NEXT STEP: {r['next']}  ->  {r['next_hint']}")
+                for s in r["steps"]: print(f"  [{'OK ' if s['state'] == 'ok' else 'NO '}] {s['kind']:4} {s['step']:18} {s['state']} {s['why']}")
+                return 0 if r["passed"] else 2
+            print(json.dumps(r, ensure_ascii=False, indent=1)); return 0 if r["passed"] else 2
+        if a.action == "review":
+            from core.org import fidelity as FI
+            if not a.by: print("--by NAME is required: the person or agent who really looked at the side-by-side image"); return 1
+            try: r = FI.review(a.project, a.by, a.kind, {**{i: "accept" for i in a.accept}, **{i: "reject" for i in a.reject}}, a.sheet_sha, a.note, a.waiver_quote)
+            except ValueError as ex: print(str(ex)); return 1
+            print(json.dumps(r, ensure_ascii=False, indent=1)); return 0
         if a.action == "init":
             os.makedirs(a.project, exist_ok=True); shutil.copy(a.script or "stories/scripts/template.script.json", a.project + "/script.json")
             if not os.path.exists(a.project + "/idea.json"): shutil.copy("stories/scripts/template.idea.json", a.project + "/idea.json")
@@ -190,6 +222,12 @@ def main():
         print("visual languages:", ", ".join(render_styles))
         print("\n".join("WARN: " + x for x in ws) or "lint clean"); return 0
     if a.cmd != "render": ap.print_help(); return 1
+    if not a.frames and not a.project and not _shipped_clean(a.story):
+        print("BLOCKED: a full render of your own story must run inside an org project whose chain is complete up to the lock gate.\nUse `python3 vf.py produce --script <project>/script.json --out-dir <project>` (see `python3 vf.py org next --project <project>`), or pass --project. Previews: add --frames A:B."); return 3
+    if not a.frames and a.project:
+        from core.org import chain as CH
+        ok, msg = CH.require(a.project, "lock")
+        if not ok: print(msg); return 3
     out = os.path.abspath(a.out); work = out + "/work"; frames = work + "/frames"
     if not a.resume: shutil.rmtree(work, ignore_errors=True)
     os.makedirs(frames, exist_ok=True)

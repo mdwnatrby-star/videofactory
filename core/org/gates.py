@@ -2,10 +2,11 @@
 it covered. If a covered file changes afterwards, the sign-off is stale and later gates refuse. Signing never edits a file other than signoff.json."""
 import json, os, glob, datetime
 from . import roles as R
+PRE = ["idea", "writers", "character_design", "character_fidelity", "voice_lead", "storyboard", "planner"]; PROD = ["animator", "camera", "lighting", "sound"]; POST = ["editor", "effects_color", "music"]; RELEASE = ["publisher", "analyst"]
 
-GATES = {"lock": {"after": "pre-production", "needs": ["idea", "script", "character_design", "voice_lead", "storyboard"], "sign_kind": ("agent", "human")},
-         "production": {"after": "production", "needs": ["lock signed", "render", "qa", "crew_round"], "sign_kind": ("agent", "human")},
-         "approval": {"after": "post-production", "needs": ["production signed", "lighting", "editor", "effects_color", "music", "final video"], "sign_kind": ("human",)}}
+GATES = {"lock": {"after": "pre-production", "needs": ["idea", "writers", "character_design", "character_fidelity", "voice_lead", "storyboard", "planner"], "sign_kind": ("agent", "human")},
+         "production": {"after": "production", "needs": ["lock signed", "animator", "camera", "lighting", "sound", "render", "qa", "crew_round"], "sign_kind": ("agent", "human")},
+         "approval": {"after": "post-production", "needs": ["production signed", "editor", "effects_color", "music", "final video"], "sign_kind": ("human",)}}
 def _p(proj): return f"{proj}/signoff.json"
 def _read(proj): return json.load(open(_p(proj))) if os.path.exists(_p(proj)) else {"format": "vf-signoff/1", "gates": {}}
 def _files(proj, names):
@@ -38,10 +39,11 @@ def _checks(proj, name):
             copy = [x.get("name") for x in ship if (lambda t: t and len(mine & t) / len(t) > .4)({l["text"] for sc in x.get("scenes", []) for l in sc.get("lines", [])})]
             add(not copy, "script is not a copy of a shipped example", f"over 40% of the lines match shipped script {copy}: write your own")
             iss = writers.check.validate(s); add(not writers.check.errors(iss), "script check has no errors", "; ".join(i["msg"] for i in writers.check.errors(iss)))
-            for r in ("idea", "character_design", "voice_lead", "storyboard"): artifact(r)
-        files = ["idea.json", "script.json", "artifacts/storyboard.json", "artifacts/character_design.json"]
+            for r in PRE: artifact(r)
+        files = ["idea.json", "script.json"] + [f"artifacts/{r}.json" for r in PRE]
     elif name == "production":
         add(_signed(proj, "lock"), "lock gate signed and not stale", "run the lock gate again if the script changed")
+        for r in ("animator", "camera", "lighting"): artifact(r)
         mp4 = glob.glob(f"{proj}/render/*.mp4"); add(mp4, "rendered mp4 exists", "run: vf.py produce --script <project>/script.json --out-dir <project>")
         q = glob.glob(f"{proj}/render/*_qa.json"); qa = json.load(open(q[0])) if q else {}; add(qa.get("automated_pass"), "automated QA passed", "QA json missing or failed")
         try:
@@ -52,12 +54,13 @@ def _checks(proj, name):
         eff = None if dur is None else (dur if rd else dur * 1.5)     # placeholder-tone timing runs short; real voices are about 1.5x slower (measured on the shipped example)
         add(eff is not None and tgt[0] * .9 <= eff <= tgt[1] * 1.05, f"video length {dur and round(dur)}s ({'real voices' if rd else 'placeholder tone, estimated x1.5 = ' + str(eff and round(eff)) + 's'}) vs target {tgt[0]}-{tgt[1]}s", "extend or cut the script (and re-record), then render again")
         add(rd is None or rd.get("status") == "ready", "crew round has no blockers", "needs_revision in round1.json" if rd else "")
-        files = ["script.json"] + [os.path.relpath(f, proj) for f in mp4 + q] + (["round1.json"] if rd else [])
+        artifact("sound")
+        files = ["script.json"] + [os.path.relpath(f, proj) for f in mp4 + q] + (["round1.json"] if rd else []) + [f"artifacts/{r}.json" for r in PROD]
     elif name == "approval":
         add(_signed(proj, "production"), "production gate signed and not stale")
-        for r in ("lighting", "editor", "effects_color", "music"): artifact(r)
+        for r in POST: artifact(r)
         mp4 = glob.glob(f"{proj}/render/*.mp4"); add(mp4, "final video exists")
-        files = [os.path.relpath(f, proj) for f in mp4] + [f"artifacts/{r}.json" for r in ("lighting", "editor", "effects_color", "music")]
+        files = [os.path.relpath(f, proj) for f in mp4] + [f"artifacts/{r}.json" for r in POST]
     return C, files
 
 def gate(proj, name, sign_by=None, kind="agent", note=""):
@@ -67,7 +70,7 @@ def gate(proj, name, sign_by=None, kind="agent", note=""):
         if kind not in GATES[name]["sign_kind"]: res["sign_error"] = f"the {name} gate needs a sign-off of kind {GATES[name]['sign_kind']}; got '{kind}'"
         elif not ok: res["sign_error"] = "checks failed; nothing was signed"
         else:
-            so["gates"][name] = {"signed_by": sign_by, "kind": kind, "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "note": note, "files": _files(proj, files)}
+            so["gates"][name] = {"signed_by": sign_by, "kind": kind, "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="microseconds"), "note": note, "files": _files(proj, files)}
             json.dump(so, open(_p(proj), "w"), indent=1, ensure_ascii=False); res["signed"] = True
     return res
 

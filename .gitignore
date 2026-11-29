@@ -5,3 +5,8 @@ work/
 *.wav
 .venv/
 venv/
+
+# user art and side-by-side reviews never go in the repo
+**/artifacts/fidelity_side_by_side.png
+sheets/
+*.sheet.jpg

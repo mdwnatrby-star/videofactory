@@ -15,20 +15,20 @@
  ],
  "characters": {
   "hero": {
-   "_guide": "Use cast_ref with an id from stories/cast/cast.json (murad, zein, hakim, nour) or a cast object.",
-   "cast_ref": "zein",
+   "_guide": "Use cast_ref with an id from stories/cast/cast.json (default cast: hakim, layla). Any other character needs the user's own words recorded in cast_override.json (docs/ORG_CHART.md).",
+   "cast_ref": "hakim",
    "role": "Who they are in this story",
    "want": "What they want",
    "flaw": "What gets in their way",
    "voice": {
     "gender": "male",
-    "age": "young",
+    "age": "elder",
     "pace": "normal",
     "style": "How this person speaks: rhythm, register, warmth."
    }
   },
   "other": {
-   "cast_ref": "nour",
+   "cast_ref": "layla",
    "role": "The person who changes the hero",
    "want": "What they want",
    "flaw": "Their flaw",

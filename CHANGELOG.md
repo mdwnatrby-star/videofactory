@@ -1,5 +1,7 @@
 # Changelog
 
+- Enforced production chain: `vf.py org next|check|review|cast`; hand-off hashes between roles; new roles writers, planner, animator, camera, sound, character_fidelity; produce/render refuse past a missing gate; publisher needs the human approval; default cast lock (hakim, layla) with side-by-side review (`qa/fidelity_sheet.py`). Template script now uses the default cast.
+
 ## Unreleased
 - New look `"look": "pen"` (pencil-line ink): thin wobbling outlines, light cross-hatch, warm paper background, small natural eyes with brows, wrinkles (`feat.wrinkles`), lashes (`feat.lashes`), side hair (`feat.sideHair`), flowing long beard and strand-drawn wavy hair. Code in `styles/stickman3d/libpen.js`. Default look unchanged.
 - Default cast redesign: Hakim is now an old man (flat cap, long white beard, long grey coat over vest, cane, brown boots) and Layla a girl in a red button dress with sash, gathered sleeves and long wavy black hair. New moods `laugh` and `cry` (registered in schemas and validate.py). New cast feat keys: `shoe`, `puff`, `coatLen`, `vest`, `hem`, `buttons`, `beard: long`, `hair: wavy`, `capColor`; accent `flatcap`. Reference drawings are not in the repo. Audit: `python3 qa/audit_wardrobe.py <cast id> out.png [panel,list]`.

@@ -2,6 +2,9 @@
 
 Video Factory makes 60 to 90 s vertical narrated videos (target: TikTok, Reels, Shorts) from a story JSON plus a voice file. The primary style is `stickman3d`: a rigged 3D stickman acting in 3D sets with a camera rig (see `docs/STICKMAN3D.md`). The 2D `stick` style is legacy/fallback. This file is the entry point. Keep it short and true.
 
+## Start here (enforced)
+Run `python3 vf.py org next --project <your project folder>` before anything else. It prints the production chain and the next missing step. `produce` and full renders refuse to run past a gate whose steps are missing. Default cast: hakim and layla (`stories/cast/default_cast.json`).
+
 ## Read first (10 minutes)
 0. `docs/START_HERE.md` (cold start: setup, first video, story and dialogue quality bar)
 1. `README.md` (what it is, how to run)
