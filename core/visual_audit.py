@@ -1,5 +1,5 @@
 """Structural audit for authored visual direction; this does not judge emotion or meaning."""
-SHOTS = {"wide", "medium", "close", "detail", "low", "over_shoulder"}
+SHOTS = {"wide", "medium", "close", "bust", "face", "detail", "low", "over_shoulder"}
 MOVES = {"hold", "push", "pull"}
 
 def inspect(story):
