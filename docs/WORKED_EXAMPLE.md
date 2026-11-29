@@ -1,6 +1,8 @@
-# Worked example: "فراق بسبب الأب" (separation caused by the father)
+# REFERENCE ONLY, DO NOT DELIVER. Worked example: "فراق بسبب الأب" (separation caused by the father)
 
 Brief from the user: two lovers are separated by the girl's father. Sample, 45-60 s, three voices.
+
+This is a shipped example for learning the flow. Your sample must be your own idea. Never render and hand this one over as your work.
 
 1. Idea in one line (`logline`): the young man answers refusal with dignity and work; years later the father softens. Theme: love that respects does not break anyone, it waits with dignity.
 2. Heroes: Murad (suitor, wants her father's blessing, flaw: pride makes him walk away), Nour (wants both love and father, flaw: cannot oppose him aloud), Hakim (father, wants to protect her, flaw: fear turns into stubbornness). Voices: Murad calm and low, Nour soft and slow on painful words, Hakim firm, short, formal.

@@ -33,6 +33,10 @@ def _checks(proj, name):
         if s:
             raw = json.dumps(s, ensure_ascii=False); ph = [m for m in ("_guide", "my_story", "One sentence: who wants what", "The one idea the viewer carries away", "Replace every value") if m in raw]
             add(not ph, "script has no template placeholder text", f"still contains template text: {ph}")
+            ship = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(os.path.dirname(__file__), "..", "..", "stories", "scripts", "*.script.json")) if not f.endswith("template.script.json")]
+            mine = {l["text"] for sc in s.get("scenes", []) for l in sc.get("lines", [])}
+            copy = [x.get("name") for x in ship if (lambda t: t and len(mine & t) / len(t) > .4)({l["text"] for sc in x.get("scenes", []) for l in sc.get("lines", [])})]
+            add(not copy, "script is not a copy of a shipped example", f"over 40% of the lines match shipped script {copy}: write your own")
             iss = writers.check.validate(s); add(not writers.check.errors(iss), "script check has no errors", "; ".join(i["msg"] for i in writers.check.errors(iss)))
             for r in ("idea", "character_design", "voice_lead", "storyboard"): artifact(r)
         files = ["idea.json", "script.json", "artifacts/storyboard.json", "artifacts/character_design.json"]

@@ -130,6 +130,7 @@ def main():
         from core import writers as WR, showrunner as SR, voices_assemble as VA
         sc = json.load(open(a.script, encoding="utf-8")); issues = WR.check.validate(sc)
         if WR.check.errors(issues): print(json.dumps({"ok": False, "issues": issues}, ensure_ascii=False, indent=1)); return 1
+        if os.path.basename(a.script).startswith(("firaq_", "template")): print("NOTE reference example: this ships with the repo. It is NOT your own work; do not deliver it as a sample.")
         os.makedirs(a.out_dir, exist_ok=True); story_path = f"{a.out_dir}/story.json"
         for i in issues: print(f"WARN {i['code']} {i['path']}: {i['msg']}")
         if a.wavs:

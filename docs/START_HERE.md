@@ -1,5 +1,7 @@
 # START HERE (cold-start brief for AI agents)
 
+**If the user said "install this repo and show me a sample of your work": the sample must be YOUR OWN original video, not anything that ships in this repo.** The example script, the template, `docs/WORKED_EXAMPLE.md` and the `build/selfcheck` render are reference material for learning the format. Never render, rename or deliver them as your work. Do this: (1) `./setup.sh`, (2) read sections 4 and 3 below, (3) invent your own idea, (4) go through the org flow in section 3 (idea, script, characters, voices, storyboard, lock gate, render, production gate), (5) deliver your own mp4 and contact sheet plus an honest limits note (what you inspected, that you could not hear or watch it unless you did, that voices are a placeholder tone unless you recorded real ones). The user cannot edit this repo for you and may judge only by what you deliver, so the quality of your idea, heroes and dialogue is the sample. If the user's taste is unclear (language or dialect, length, themes to avoid), ask numbered questions; do not guess.
+
 You are an AI agent with a terminal. This repo makes 60-90 s vertical Arabic story and philosophy videos with 3D stickman heroes. Your job is to write a good story first and film it second. Most bad results come from skipping the writing. Follow these steps in order. Do not use the legacy `stick` style or old story files unless the user asks.
 
 ## 1. Setup (one command, about 1 minute)
@@ -8,22 +10,23 @@ You are an AI agent with a terminal. This repo makes 60-90 s vertical Arabic sto
 ```
 It installs numpy and scipy, checks node, ffmpeg and Chrome, runs the unit tests, checks the example script and renders 6 test frames. It must end with `SELFCHECK PASS`. If a step says FAIL, fix only that step (missing Chrome: set `CHROME_BIN=/path/to/chrome`; Python 3.10+, Node 22+, ffmpeg with libx264 are required) and rerun `python3 vf.py selfcheck`. No account, token or secret is needed for any step here.
 
-## 2. See what good looks like (3 commands)
+## 2. See the format (reference only, do NOT deliver; 3 commands)
 ```
 python3 vf.py crew                                  # who owns what, in pipeline order
 cat stories/scripts/firaq_bisabab_alab.script.json  # a finished screenplay: copy its shape
-python3 vf.py produce --script stories/scripts/firaq_bisabab_alab.script.json --out-dir build/example
+python3 vf.py produce --script stories/scripts/firaq_bisabab_alab.script.json --out-dir build/reference_example
 ```
-The last command writes `build/example/render/firaq_bisabab_alab_stickman3d.mp4` (placeholder tone instead of speech), a QA json and a contact sheet. Look at the contact sheet before you write anything of your own.
+The last command writes `build/reference_example/render/firaq_bisabab_alab_stickman3d.mp4` (placeholder tone instead of speech), a QA json and a contact sheet. Look at the contact sheet before you write anything of your own.
 
-## 3. Write your own video
-1. Copy `stories/scripts/template.script.json` to `stories/scripts/<name>.script.json`. Fill every field. Rules for each field are in `docs/WRITERS_ROOM.md`.
-2. Pick heroes from `stories/cast/cast.json` with `"cast_ref": "<id>"` (murad, zein, hakim, nour, ...). Give each hero a different voice `style`.
-3. Check: `python3 vf.py write check --script stories/scripts/<name>.script.json`. Fix every error (the path names the field). Read every warning.
-4. Produce a draft: `python3 vf.py produce --script ... --out-dir build/<name>`.
-5. Look at the contact sheet and the notes the crew printed (`docs/CREW_LOOP.md`). Fix the script, repeat step 3 and 4. Stop when there are no errors, no blockers, and the contact sheet reads as a story.
-6. Voices: `python3 vf.py write voices --script ...` lists one row per line (speaker, voice profile, delivery, text, file name `NN.wav`). Record them with a voice tool or the user. Then `python3 vf.py produce --script ... --out-dir build/<name> --wavs 01.wav 02.wav ...` (in line order). Without real voices say so: the result is a placeholder tone.
-7. Deliver the mp4 plus the contact sheet. Say what you inspected and what you could not (you cannot hear audio or watch motion unless you did).
+## 3. Write your own video (the org flow)
+1. `python3 vf.py org init --project work/<name>` creates `work/<name>/idea.json` and `script.json` from the templates. Rewrite BOTH completely: the lock gate rejects template text and copies of the shipped example.
+2. `idea.json` (researcher): topic, audience, premise, claims with a source (or `invented: true` for fiction), risks, red lines. Ask the user for red lines if unknown.
+3. `script.json` (writers, rules in `docs/WRITERS_ROOM.md`): pick heroes with `"cast_ref": "<id>"` from `stories/cast/cast.json` or define your own cast; give each a different voice `style`. Check: `python3 vf.py write check --script work/<name>/script.json`. Fix every error, read every warning.
+4. Lock gate: `python3 vf.py org gate --project work/<name> --gate lock --sign-by <your name> --kind agent`. It runs the character designer, voice lead and storyboard roles and writes `artifacts/*.json`. Read them, fix, repeat.
+5. Draft: `python3 vf.py produce --script work/<name>/script.json --out-dir work/<name>`. Look at the contact sheet and the crew notes (`docs/CREW_LOOP.md`). Revise the script, repeat 3 to 5 until there are no errors or blockers.
+6. Voices: `python3 vf.py write voices --script work/<name>/script.json` lists one row per line (speaker, voice profile, delivery, text, file name). Record real voices if you have a voice tool or the user supplies them, then `python3 vf.py produce --script ... --out-dir work/<name> --wavs 01.wav 02.wav ...` in line order. Otherwise the video has a placeholder tone: say so.
+7. Production gate: `python3 vf.py org gate --project work/<name> --gate production --sign-by <your name>`. For the final cut also run `org run --role lighting|editor|effects_color|music`. The approval gate needs the user's own sign-off: never sign it as human yourself.
+8. Deliver `work/<name>/render/*.mp4` and the `*_contact.png`, with the limits note.
 
 ## 4. The quality bar (read before you write)
 **Story.** One idea, one change. In 60-90 s: a hook in the first line (a loss, a question, a contradiction), a person who wants something, something in the way, a turn, a payoff, then one line the viewer carries away. Stakes must be personal and concrete (a father, a job, a debt, a goodbye), not an abstract lecture. The ending gives hope or a question, never a moral sermon. Cut every line that does not change what the viewer feels or knows.

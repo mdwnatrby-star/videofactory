@@ -1,5 +1,7 @@
 # Video Factory
 
+**Told to "install this repo and show a sample of your work"? Your sample must be your own original video, never the shipped example or template. Run `./setup.sh`, then follow `docs/START_HERE.md` (own idea, script, heroes, voices, gates, honest limits note).**
+
 **New agent with a terminal? Run `./setup.sh`, then read `docs/START_HERE.md`. It goes from clone to a first video in a few commands and sets the story, hero and dialogue quality bar.**
 
 **Working on this repo (human or agent): start with `AGENTS.md`, then `docs/ROADMAP.md`.**
