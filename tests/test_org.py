@@ -23,4 +23,7 @@ class T(unittest.TestCase):
         d = mk(); json.dump({"video": "v", "verdict": "revise", "lessons": ["l"], "next_idea": {"topic": "n", "why": "w"}}, open(d + "/verdict.json", "w"))
         self.assertTrue(org.run_role(d, "analyst")["ok"]); self.assertEqual(json.load(open(d + "/next_idea.json"))["topic"], "n")
         json.dump({"verdict": "maybe"}, open(d + "/verdict.json", "w")); self.assertFalse(org.run_role(d, "analyst")["ok"])
+    def test_template_fails_lock(self):
+        d = tempfile.mkdtemp(); shutil.copy(os.path.join(ROOT, "stories/scripts/template.script.json"), d + "/script.json"); shutil.copy(os.path.join(ROOT, "stories/scripts/template.idea.json"), d + "/idea.json")
+        r = org.gate(d, "lock", "dir"); self.assertFalse(r["passed"]); self.assertFalse(r["signed"])
 if __name__ == "__main__": unittest.main()

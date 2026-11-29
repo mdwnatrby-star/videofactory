@@ -29,6 +29,7 @@ def _script(proj): return _load(f"{proj}/script.json")
 def _issue(level, code, msg): return {"level": level, "code": code, "msg": msg}
 def _fin(issues, **kw): return dict(ok=not any(i["level"] == "error" for i in issues), issues=issues, **kw)
 
+PLACEHOLDERS = ("What the video is about", "Who watches and why", "The one idea and the change", "A factual claim the video makes", "What could offend or mislead", "Ask the user; record the answer here", "URL or book;")
 def idea(proj):
     """Contract idea.json: {topic, audience, premise, claims:[{text, source | invented:true}], risks:[str], red_lines:[str]}"""
     p = f"{proj}/idea.json"; I = []
@@ -36,6 +37,8 @@ def idea(proj):
     d = _load(p)
     for k in ("topic", "audience", "premise"):
         if not str(d.get(k, "")).strip(): I.append(_issue("error", "field", f"{k} is required"))
+    for k, v in d.items():
+        if "_guide" in k or any(m in json.dumps(v, ensure_ascii=False) for m in PLACEHOLDERS): I.append(_issue("error", "placeholder", f"idea.json '{k}' still holds template text; write the real content"))
     fiction = (_script(proj).get("fiction") if os.path.exists(f"{proj}/script.json") else None)
     for i, c in enumerate(d.get("claims") or []):
         if not (c.get("source") or c.get("invented")): I.append(_issue("error" if fiction is False else "warn", "claim_source", f"claims[{i}] needs a source, or invented:true for fiction"))

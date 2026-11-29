@@ -26,6 +26,8 @@ Source: the user's org chart (director signs every gate; pre-production, product
 `vf.py org init --project P --script S` creates `P/script.json` and `P/idea.json`. Render into the same folder: `vf.py produce --script P/script.json --out-dir P [--wavs ...]`.
 
 ## Gates
+The lock gate fails while idea.json or script.json still hold template text.
+
 Run `vf.py org gate --project P --gate lock|production|approval [--sign-by NAME --kind agent|human]`. Exit 0 = passed (and signed if asked), 2 = not passed.
 1. **lock** (after pre-production): idea, script check, character design, voice profiles, storyboard all ok.
 2. **production**: lock is signed and not stale; mp4 exists; automated QA passed; crew round has no blockers.

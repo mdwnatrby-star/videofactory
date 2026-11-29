@@ -31,6 +31,8 @@ def _checks(proj, name):
         s = json.load(open(f"{proj}/script.json")) if os.path.exists(f"{proj}/script.json") else None
         add(s, "script.json present")
         if s:
+            raw = json.dumps(s, ensure_ascii=False); ph = [m for m in ("_guide", "my_story", "One sentence: who wants what", "The one idea the viewer carries away", "Replace every value") if m in raw]
+            add(not ph, "script has no template placeholder text", f"still contains template text: {ph}")
             iss = writers.check.validate(s); add(not writers.check.errors(iss), "script check has no errors", "; ".join(i["msg"] for i in writers.check.errors(iss)))
             for r in ("idea", "character_design", "voice_lead", "storyboard"): artifact(r)
         files = ["idea.json", "script.json", "artifacts/storyboard.json", "artifacts/character_design.json"]
