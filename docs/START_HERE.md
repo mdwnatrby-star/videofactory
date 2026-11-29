@@ -28,6 +28,9 @@ The last command writes `build/reference_example/render/firaq_bisabab_alab_stick
 7. Production gate: `python3 vf.py org gate --project work/<name> --gate production --sign-by <your name>`. For the final cut also run `org run --role lighting|editor|effects_color|music`. The approval gate needs the user's own sign-off: never sign it as human yourself.
 8. Deliver `work/<name>/render/*.mp4` and the `*_contact.png`, with the limits note.
 
+### Voice hook (you make the voice, the repo does not)
+The script holds the Arabic lines. Make one WAV per line on your own machine and save it as `<project>/voice/NN.wav`, NN = the line number in the whole script (`python3 modern_stickman/story.py --project P --out x.mp4 --list` prints numbers, FOUND or placeholder). The renderer syncs captions and mouth to each WAV. A missing WAV gets a placeholder tone, so the pipeline always runs, but the tone is not speech: never deliver a final video with placeholders.
+
 ## 4. The quality bar (read before you write)
 **Story.** One idea, one change. In 60-90 s: a hook in the first line (a loss, a question, a contradiction), a person who wants something, something in the way, a turn, a payoff, then one line the viewer carries away. Stakes must be personal and concrete (a father, a job, a debt, a goodbye), not an abstract lecture. The ending gives hope or a question, never a moral sermon. Cut every line that does not change what the viewer feels or knows.
 

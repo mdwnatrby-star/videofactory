@@ -1,5 +1,10 @@
 # Philosophy / الفلسفة
 
+![Org chart: the core of this repo](org_chart.jpg)
+
+**كل مشروع في هذا المستودع يتبع هذا المخطط، بهذا الترتيب، والمخرج يوقّع على كل بوابة.**
+**Every project in this repo follows this chart, in this order, and the director signs every gate.**
+
 One page in Arabic, one in English. Same meaning. (This is about how the repo works. The video stories are in `stories/philosophy/`.)
 
 ---

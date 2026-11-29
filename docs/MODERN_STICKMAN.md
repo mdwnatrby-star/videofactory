@@ -12,3 +12,6 @@ The owner approved the STYLE. That approval covers every character and place bui
 - Same spec and seed always give the same picture. Render stamps record each character's spec hash; edit a character after a render and the gate asks for a new render.
 - **Limits**: one face construction for everyone (variety is in hair, eyes, headwear, build, clothes); headwear is small at distance; furniture is drawn small next to the characters; flat colour, no realism; characters are not tinted by night light; quality varies with the seed, so LOOK at the frames.
 
+
+## Story renderer
+`python3 modern_stickman/story.py --project P --out out.mp4 [--list] [--seconds N]` renders a vf-script/1 project with Arabic karaoke captions. Voice WAVs go in `P/voice/NN.wav` (see START_HERE, Voice hook).
