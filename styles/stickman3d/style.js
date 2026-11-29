@@ -14,7 +14,7 @@ let ACT = {}, PROPS = [], LABELS = [], FADES = [], CAMS = [], WORLDAT = [], LIGH
 // ---------- timeline ----------
 function build() {
   const actors = {}; PROPS = []; LABELS = []; FADES = [];
-  for (const id in CAST) { const cc = CAST[id], child = cc.kind === 'child'; actors[id] = { id, child, h: (child ? CHILD : ADULT) * (cc.scale || 1), accent: cc.accent, color: cc.color, top: cc.top, legs: cc.legs, outfit: cc.outfit, feat: cc.feat, headK: cc.head, build: cc.build, keys: [], ph0: [...id].reduce((q, ch) => q + ch.charCodeAt(0), 0) % 7 } }
+  for (const id in CAST) { const cc = CAST[id], child = cc.kind === 'child'; actors[id] = { id, child, h: (child ? CHILD : ADULT) * (cc.scale || 1), accent: cc.accent, color: cc.color, top: cc.top, legs: cc.legs, outfit: cc.outfit, sash: cc.sash, tie: cc.tie, feat: cc.feat, headK: cc.head, build: cc.build, keys: [], ph0: [...id].reduce((q, ch) => q + ch.charCodeAt(0), 0) % 7 } }
   let cam = { shot: 'wide', move: 'hold' }, camStart = 0, world = (SCL[0] && SCL[0].world) || 'studio', light = 'day', weather = 'none';
   CAMS = []; WORLDAT = []; LIGHTAT = []; WEATHERAT = [];
   B.forEach((b, i) => {

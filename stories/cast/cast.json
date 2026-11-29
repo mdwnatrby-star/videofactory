@@ -140,8 +140,8 @@
    "name_ar": "ليلى",
    "name_en": "Layla",
    "role": "The Heart: asks the honest question, sees what the hero avoids.",
-   "silhouette": "Dress line, long hair behind the head.",
-   "signature": "Long dark hair, rust dress.",
+   "silhouette": "Gown, hair in a high bun, plum shawl over the shoulders.",
+   "signature": "Hair in a bun, rust gown, plum shawl.",
    "cast": {
     "kind": "adult",
     "scale": 0.95,
@@ -150,7 +150,10 @@
     "outfit": "gown",
     "head": 1.05,
     "feat": {
-     "hair": "long"
+     "hair": "bun",
+     "hairColor": "#241a16",
+     "shawl": true,
+     "shawlColor": "#6f5a8f"
     },
     "sash": "#6f5a8f"
    }

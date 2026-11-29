@@ -31,13 +31,13 @@ const POSES = {
   open_hands: P([0, 0, 102, 38, 98, 35, 3, 0, -3, 0], 18, 18),
   lean_in: P([-9, 8, 22, 12, -8, 6, 3, 0, -3, 0]),
   listen: P([1, 11, 8, 18, -8, 8, 3, 0, -3, 0]),
-  turn_away: P([7, -18, -10, 12, -18, 12, 3, 0, -3, 0]),
+  turn_away: P([5, 0, 4, 6, -4, 6, 3, 0, -3, 0], 4, 4),
   reach_back: P([3, -8, 112, 12, -35, 22, 3, 0, -3, 0]),
   fall: P([84, -12, 84, 6, 92, 4, -84, 0, -90, 4], 16, 16)
 };
 // hand shapes per pose: [near hand, far hand]; anything else uses a relaxed hand
 const HANDS = { point: ['point', 'relax'], hands_up: ['fist', 'fist'], cheer: ['open', 'open'], open_hands: ['open', 'open'], wave: ['open', 'relax'], hand_up: ['open', 'relax'], cross_arms: ['fist', 'fist'], facepalm: ['open', 'relax'], protect: ['open', 'open'], reach: ['open', 'relax'], offer: ['open', 'open'], shrug: ['open', 'open'], reach_back: ['open', 'relax'], think: ['fist', 'relax'], hold_hand: ['open', 'relax'], fall: ['open', 'open'], run: ['fist', 'fist'] };
-const YAW = { turn_away: -.95, fall: .35, run: .15, walk: .18, listen: .5, lean_in: .5 };
+const YAW = { turn_away: -.6, fall: .35, run: .15, walk: .18, listen: .5, lean_in: .5 };
 const MOUTH = { surprised: 6, neutral: 0, sad: -1, happy: 1, worried: -2, angry: -3, relieved: 2, shy: -4, tired: -5 };
 const SKIN = '#e9e7f0', DIM = '#bfbccb', RED = '#e8303c';
 function fk(p, h, child, hk) {
@@ -76,13 +76,13 @@ function drawFigure(a, t, speaking, env, ph0) {
     const toeF = S3.add(ftF, S3.mul(fwd, .06 * h)), toeN = S3.add(ftN, S3.mul(fwd, .07 * h)), HS = HANDS[a.poseName] || ['relax', 'relax'];
     const top = a.top || ['#6f8a96', '#b0644d', '#6d8a5a', '#8a7aa0'][(ph0 | 0) % 4], legc = a.outfit === 'dress' || a.outfit === 'gown' || a.outfit === 'abaya' ? col : (a.legs || '#5a4a40'), shoe = '#3a2f28', su0 = a.outfit === 'suit', robe = a.outfit === 'robe' || a.outfit === 'dress', RK = { robe: 1.05, coat: .8, dress: .95 }[a.outfit] || 1, RW = { robe: 2.1, coat: 1.9, dress: 2.4 }[a.outfit] || 2;
     S3.chain([hipF, kF, ftF], rl * 1.8, legc, true, .8); S3.chain([ftF, toeF], rl * 1.15, shoe, true, .8);
-    S3.chain([elF, haF], rl, dim, false, .85); S3.chain([shF, elF], rl * 1.45, top, true, .8); S3.hand(elF, haF, .034 * h, dim, true, HS[1]);
+    S3.chain([elF, haF], rl, dim, false, .85); if (a.outfit === 'abaya') S3.chain([elF, S3.add(elF, S3.mul(S3.sub(haF, elF), .74))], rl * 1.3, top, true, .8); S3.chain([shF, elF], rl * 1.45, top, true, .8); S3.hand(elF, haF, .034 * h, dim, true, HS[1]);
     if (a.outfit === 'gown') { }
     else S3.chain([hip, sh], rt * 1.75 * (a.build || 1) * (a.outfit === 'abaya' ? .95 : a.outfit === 'coat' || su0 ? .01 : 1), top, true); S3.chain([sh, head], rl * 1.1, col);
     if (robe) { const kk = S3.mul(S3.add(kN, kF), .5), end = S3.add(S3.add(hip, S3.mul(S3.sub(kk, hip), RK)), [0, -.04 * h, 0]); S3.chain([hip, end], rt * RW * (RK < 1 ? 1.45 : 1), top, true, .95) }
     S3.chain([hipN, kN, ftN], rl * 1.8, legc, true); S3.chain([ftN, toeN], rl * 1.15, shoe, true);
-    if (a.outfit === 'gown' || a.outfit === 'abaya' || a.outfit === 'coat' || a.outfit === 'suit') { const su = a.outfit === 'suit', co = a.outfit === 'coat' || su, ank = su ? S3.add(hip, S3.mul(S3.sub(S3.mul(S3.add(kN, kF), .5), hip), .2)) : co ? S3.mul(S3.add(kN, kF), .5) : S3.mul(S3.add(ftN, ftF), .5), gw = a.outfit === 'gown', ab = a.outfit === 'abaya', LP = (p, q, t) => S3.add(p, S3.mul(S3.sub(q, p), t));
-      const prof = co ? [[1, 1.9, 'sh'], [.9, 2.7, 'sh'], [.6, 2.5, 'sh'], [.3, 2.15, 'sh'], [0, 2.3, 'sh'], [.12, 2.55, 'sk'], [.5, 2.8, 'sk'], [1, 3.0, 'sk']] : ab ? [[1, 1.7, 'sh'], [.7, 2.0, 'sh'], [0, 2.4, 'sh'], [.3, 2.8, 'sk'], [.65, 3.6, 'sk'], [.95, 4.6, 'sk']] : [[1, 1.55, 'sh'], [.82, 1.9, 'sh'], [.66, 2.8, 'sh'], [.5, 1.9, 'sh'], [.38, 1.3, 'sh'], [.2, 2.0, 'sh'], [0, 3.0, 'sh'], [.14, 3.5, 'sk'], [.4, 3.9, 'sk'], [.68, 4.5, 'sk'], [.95, 5.1, 'sk']];
+    if (a.outfit === 'gown' || a.outfit === 'abaya' || a.outfit === 'coat' || a.outfit === 'suit') { const su = a.outfit === 'suit', co = a.outfit === 'coat' || su, ank = su ? S3.add(hip, S3.mul(S3.sub(S3.mul(S3.add(kN, kF), .5), hip), .2)) : co ? (m => [m[0], Math.min(m[1], hip[1] - .12 * h), m[2]])(S3.mul(S3.add(kN, kF), .5)) : S3.mul(S3.add(ftN, ftF), .5), gw = a.outfit === 'gown', ab = a.outfit === 'abaya', LP = (p, q, t) => S3.add(p, S3.mul(S3.sub(q, p), t));
+      const prof = co ? [[1, 1.9, 'sh'], [.9, 2.7, 'sh'], [.6, 2.5, 'sh'], [.3, 2.15, 'sh'], [0, 2.3, 'sh'], [.12, 2.55, 'sk'], [.5, 2.8, 'sk'], [1, 3.0, 'sk']] : ab ? [[1, 1.7, 'sh'], [.7, 2.0, 'sh'], [0, 2.4, 'sh'], [.3, 2.8, 'sk'], [.65, 3.6, 'sk'], [.95, 4.6, 'sk']] : [[1, 1.9, 'sh'], [.82, 2.1, 'sh'], [.66, 2.25, 'sh'], [.5, 1.75, 'sh'], [.38, 1.4, 'sh'], [.2, 2.0, 'sh'], [0, 3.0, 'sh'], [.14, 3.5, 'sk'], [.4, 3.9, 'sk'], [.68, 4.5, 'sk'], [.95, 5.1, 'sk']];
       const L = [], R = [], zz = co ? S3.depth(hip) + .05 : Math.min(S3.depth(ftN), S3.depth(ftF), S3.depth(hip)) - .02;
       for (const [t, w, kind] of prof) { const c = kind === 'sh' ? LP(hip, sh, t) : LP(hip, ank, t), wr = rt * w * (a.build || 1) * (ab ? 1.15 : 1); const bw = wr * (.8 + .2 * Math.abs(Math.sin(yaw))); L.push(S3.add(c, S3.mul(S3.cam.right, -bw))); R.push(S3.add(c, S3.mul(S3.cam.right, bw))) }
       const cols = S3.inkFill(top, .85, true), sashT = [LP(hip, sh, .45), LP(hip, sh, .31)], sc = a.sash || '#8a5a3c';
@@ -97,7 +97,7 @@ function drawFigure(a, t, speaking, env, ph0) {
           g.fillStyle = a.tie || '#a8322f'; g.beginPath(); g.moveTo(nx - w * .28, ny + ey * .05); g.lineTo(nx + w * .28, ny + ey * .05); g.lineTo(nx + w * .22, ny + ey * .17); g.lineTo(nx + w * .42, ny + ey * .78); g.lineTo(nx + ex * .05, ny + ey * .88); g.lineTo(nx - w * .42, ny + ey * .78); g.lineTo(nx - w * .22, ny + ey * .17); g.closePath(); g.fill(); g.stroke() }
         if (co) { const top0 = [(pl[0][0] + pr[0][0]) / 2, (pl[0][1] + pr[0][1]) / 2], bot = [(pl[pl.length - 1][0] + pr[pr.length - 1][0]) / 2, (pl[pl.length - 1][1] + pr[pr.length - 1][1]) / 2]; g.strokeStyle = S3.INK; g.lineWidth = 3; g.beginPath(); g.moveTo(top0[0], top0[1] + 6); g.lineTo(bot[0], bot[1]); g.stroke(); g.fillStyle = S3.INK; for (let k = 1; k < 4; k++) { g.beginPath(); g.arc(top0[0] + (bot[0] - top0[0]) * k * .16, top0[1] + (bot[1] - top0[1]) * k * .16 + 10, 4, 0, 7); g.fill() } }
         g.strokeStyle = 'rgba(43,33,24,.32)'; g.lineWidth = 2; g.beginPath(); const n = prof.length - 1; for (let k = 1; k < 4; k++) { const f = k / 4, i = n; const x0 = pl[i - 3][0] * (1 - f) + pr[i - 3][0] * f, y0 = pl[i - 3][1] * (1 - f) + pr[i - 3][1] * f, x1 = pl[i][0] * (1 - f) + pr[i][0] * f, y1 = pl[i][1] * (1 - f) + pr[i][1] * f; g.moveTo(x0, y0); g.lineTo(x1, y1) } g.stroke() }) }
-    S3.chain([elN, haN], rl, col); S3.chain([shN, elN], rl * 1.45, top, true); S3.hand(elN, haN, .034 * h, col, false, HS[0]);
+    S3.chain([elN, haN], rl, col); if (a.outfit === 'abaya') S3.chain([elN, S3.add(elN, S3.mul(S3.sub(haN, elN), .74))], rl * 1.3, top, true); S3.chain([shN, elN], rl * 1.45, top, true); S3.hand(elN, haN, .034 * h, col, false, HS[0]);
   } else {
   S3.cap(hipF, kF, rl * 1.15, dim); S3.cap(kF, ftF, rl, dim); S3.cap(ftF, S3.add(ftF, S3.mul(fwd, .06 * h)), rl * .95, dim);
   S3.cap(shF, elF, rl, dim); S3.cap(elF, haF, rl * .92, dim); if (ink) S3.hand(elF, haF, .034 * h, dim, true); 
@@ -201,7 +201,8 @@ function drawFigure(a, t, speaking, env, ph0) {
       if (F.hair === 'tuft') S3.push(sp[2] - r * .9, g => { const R = r * sp[3]; g.strokeStyle = HC; g.lineCap = 'round'; g.lineWidth = Math.max(2.5, R * .1); for (let i = 0; i < 5; i++) { const o = i - 2, b0 = S3.proj(S3.add(S3.add(head, S3.mul(uH, r * .97)), S3.mul(sideH, r * o * .2))), tp = S3.proj(S3.add(S3.add(head, S3.mul(uH, r * (1.38 + .1 * (i % 2)))), S3.mul(sideH, r * o * .34))); if (!b0 || !tp) continue; g.beginPath(); g.moveTo(b0[0], b0[1]); g.quadraticCurveTo(b0[0] + (tp[0] - b0[0]) * .2 + o * R * .05, (b0[1] + tp[1]) / 2, tp[0], tp[1]); g.stroke() } });
       if (F.hair === 'bun') S3.ball(S3.add(S3.add(head, S3.mul(uH, r * 1.0)), S3.mul(fH, -r * .3)), r * .38, HC, { strong: true });
       if (F.hair === 'long') { S3.chain([S3.add(S3.add(head, S3.mul(uH, r * .6)), S3.mul(fH, -r * .75)), S3.add(S3.add(head, S3.mul(uH, -r * .6)), S3.mul(fH, -r * .95)), S3.add(S3.add(head, S3.mul(uH, -r * 1.7)), S3.mul(fH, -r * .75))], r * .55, HC, true); S3.ball(S3.add(S3.add(head, S3.mul(uH, r * .1)), S3.mul(fH, -r * .12)), r * 1.04, HC, { strong: true }) }
-      if (F.hijab) { S3.ball(S3.add(S3.add(head, S3.mul(uH, r * .06)), S3.mul(fH, -r * .28)), r * 1.2, F.hijabColor || '#7a3b4a', { strong: true }); S3.chain([S3.add(head, S3.mul(uH, -r * 1.1)), S3.add(sh, [0, -.07 * h, 0])], r * .95, F.hijabColor || '#7a3b4a', true) }
+      if (F.hijab) { S3.ball(S3.add(S3.add(head, S3.mul(uH, r * .06)), S3.mul(fH, -r * .28)), r * 1.2, F.hijabColor || '#7a3b4a', { strong: true }); S3.chain([S3.add(head, S3.mul(uH, -r * 1.1)), S3.add(sh, [0, -.07 * h, 0])], r * .8, F.hijabColor || '#7a3b4a', true) }
+      if (F.shawl) { const SC = F.shawlColor || '#c9a24a'; S3.chain([S3.add(shF, S3.mul(Y, .012 * h)), S3.add(shN, S3.mul(Y, .012 * h))], rl * 1.7, SC, true); S3.chain([S3.add(sh, S3.mul(fwd, .02 * h)), S3.add(S3.add(sh, S3.mul(S3.sub(hip, sh), .75)), S3.mul(fwd, .03 * h))], rl * 1.25, SC, true) }
       if (F.hood) S3.ball(S3.add(S3.add(head, S3.mul(uH, r * .08)), S3.mul(fH, -r * .3)), r * 1.22, F.hoodColor || '#3b3a46', { strong: true });
       if (F.prop === 'backpack') S3.chain([S3.add(S3.add(sh, S3.mul(fwd, -.085 * h)), S3.mul(Y, -.02 * h)), S3.add(S3.add(hip, S3.mul(fwd, -.085 * h)), S3.mul(Y, .1 * h))], rt * 1.7, F.propColor || '#8a5a3c', true);
       if (F.prop === 'cane' && haN[1] < sh[1] - .12 * h) S3.chain([haN, [haN[0], .02, haN[2]]], rl * .75, '#6d5238', true);   // lowered hand only: a raised hand drops the cane (it used to cut through the head)
