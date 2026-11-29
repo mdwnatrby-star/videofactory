@@ -172,7 +172,7 @@
     },
     "look": {
       "type": "string",
-      "enum": ["ink", "flat", "default"],
+      "enum": ["ink", "flat", "pen", "default"],
       "description": "stickman3d only. flat = Expressive 2D Stickman (flat colour, thick uniform outlines, big expressive eyes, no paper hatching). ink = hand-inked sketch look: paper texture, dark outlines, hatch shading, hands with fingers, expressive eyes and brows."
     },
     "visual_director": {

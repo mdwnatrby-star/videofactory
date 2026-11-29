@@ -42,7 +42,8 @@
   "look": {
    "enum": [
     "flat",
-    "ink"
+    "ink",
+    "pen"
    ]
   },
   "fiction": {

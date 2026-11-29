@@ -36,8 +36,8 @@ S3.proj = function (p) {
   return [S3.cam.cx + c[0] * k, S3.cam.cy - c[1] * k, c[2], k];
 };
 // ---------- ink sketch look (story.look = "ink"): flat paper fills, dark outlines, hatch shading ----------
-S3.ink = false; S3.INK = '#2b2118'; S3.paperK = 1; S3.fl = false;
-S3.inkFill = function (col, k, strong) { if (S3.fl) { const c = rgb(col); return [Math.min(255, c[0] * 1.04), Math.min(255, c[1] * 1.04), Math.min(255, c[2] * 1.04)] }  const c = mix([228, 209, 172], rgb(col), strong ? .7 : .26), kk = Math.min(1.04, .56 + .5 * (k == null ? 1 : k)) * S3.paperK; return [Math.min(255, c[0] * kk), Math.min(255, c[1] * kk), Math.min(255, c[2] * kk)] };
+S3.ink = false; S3.pen = false; S3.INK = '#2b2118'; S3.paperK = 1; S3.fl = false;
+S3.inkFill = function (col, k, strong) { if (S3.fl) { const c = rgb(col); return [Math.min(255, c[0] * 1.04), Math.min(255, c[1] * 1.04), Math.min(255, c[2] * 1.04)] }  const c = mix([228, 209, 172], rgb(col), strong ? (S3.pen ? .88 : .7) : .26), kk = Math.min(1.04, .56 + .5 * (k == null ? 1 : k)) * S3.paperK; return [Math.min(255, c[0] * kk), Math.min(255, c[1] * kk), Math.min(255, c[2] * kk)] };
 function hatchBox(g, x0, y0, x1, y1, sp, lw, a) { g.strokeStyle = 'rgba(43,33,24,' + a + ')'; g.lineWidth = lw; g.beginPath(); for (let c = x0 + y0; c < x1 + y1; c += sp) { g.moveTo(x0, c - x0); g.lineTo(x1, c - x1) } g.stroke() }
 S3.boil = 0; S3.wobAmp = 0; S3.hash = n => { const v = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return v - Math.floor(v) };
 // hand-drawn wobble: circles and limb outlines drift a little, re-rolled ~8 times a second (line boil)
@@ -66,7 +66,7 @@ S3.cap = function (a, b, r, col) {
     let nx = -dy / l, ny = dx / l; if (nx * -.55 + ny * -.83 < 0) { nx = -nx; ny = -ny }  // normal points to the lit side (upper left)
     const mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2, h = w / 2;
     if (S3.ink) {
-      const ow = S3.fl ? Math.max(5, w * .24) : Math.max(3, w * .3); g.strokeStyle = S3.INK; g.lineWidth = w + ow; g.beginPath(); g.moveTo(pa[0], pa[1]); g.lineTo(pb[0], pb[1]); g.stroke();
+      const ow = S3.pen ? Math.max(1.5, w * .1) : S3.fl ? Math.max(5, w * .24) : Math.max(3, w * .3); g.strokeStyle = S3.INK; g.lineWidth = w + ow; g.beginPath(); g.moveTo(pa[0], pa[1]); g.lineTo(pb[0], pb[1]); g.stroke();
       g.strokeStyle = css(S3.inkFill(col, 1)); g.lineWidth = w; g.stroke();
       if (S3.fl) return; g.strokeStyle = 'rgba(43,33,24,.32)'; g.lineWidth = Math.max(1.5, w * .22); g.beginPath(); g.moveTo(pa[0] - nx * h * .55, pa[1] - ny * h * .55); g.lineTo(pb[0] - nx * h * .55, pb[1] - ny * h * .55); g.stroke(); return;
     }
@@ -81,8 +81,8 @@ S3.ball = function (c, r, col, opt) {
   push(p[2], g => {
     if (S3.ink) {
       g.fillStyle = css(S3.inkFill(col, 1, opt && opt.strong)); g.beginPath(); g.arc(p[0], p[1], R, 0, TAU); g.fill();
-      if (R > 5 && !S3.fl && !(opt && opt.glow)) { g.save(); g.beginPath(); g.arc(p[0], p[1], R, 0, TAU); g.clip(); g.strokeStyle = 'rgba(43,33,24,.5)'; g.lineWidth = Math.max(1, R * .045); g.beginPath(); const sp = Math.max(3, R * .15); for (let c = p[0] + p[1] + R * .6; c < p[0] + p[1] + R * 1.6; c += sp) { g.moveTo(p[0] - R, c - p[0] + R); g.lineTo(p[0] + R, c - p[0] - R) } g.stroke(); g.restore() }
-      g.strokeStyle = opt && opt.glow ? 'rgba(43,33,24,.3)' : S3.INK; g.lineWidth = opt && opt.glow ? 1.5 : S3.fl ? Math.max(4, R * .055) : Math.max(2, R * .07); S3.wobCircle(g, p[0], p[1], R, p[0] * .37 + p[1] * .91); g.stroke(); return;
+      if (R > 5 && !S3.fl && !(opt && opt.glow)) { g.save(); g.beginPath(); g.arc(p[0], p[1], R, 0, TAU); g.clip(); g.strokeStyle = S3.pen ? 'rgba(43,33,24,.17)' : 'rgba(43,33,24,.5)'; g.lineWidth = S3.pen ? Math.max(.8, R * .012) : Math.max(1, R * .045); g.beginPath(); const sp = Math.max(3, R * (S3.pen ? .06 : .15)); for (let c = p[0] + p[1] + R * .6; c < p[0] + p[1] + R * 1.6; c += sp) { g.moveTo(p[0] - R, c - p[0] + R); g.lineTo(p[0] + R, c - p[0] - R) } g.stroke(); if (S3.pen) { g.strokeStyle = 'rgba(43,33,24,.1)'; g.lineWidth = Math.max(.7, R * .01); g.beginPath(); for (let c = p[0] - p[1] - R * 1.6; c < p[0] - p[1] - R * .5; c += sp * 1.3) { g.moveTo(p[0] - R, p[0] - R - c); g.lineTo(p[0] + R, p[0] + R - c) } g.stroke() } g.restore() }
+      g.strokeStyle = opt && opt.glow ? 'rgba(43,33,24,.3)' : S3.INK; g.lineWidth = opt && opt.glow ? 1.5 : S3.pen ? Math.max(1.3, R * .026) : S3.fl ? Math.max(4, R * .055) : Math.max(2, R * .07); S3.wobCircle(g, p[0], p[1], R, p[0] * .37 + p[1] * .91); g.stroke(); return;
     }
     const gr = g.createRadialGradient(p[0] - R * .34, p[1] - R * .38, R * .08, p[0], p[1], R);
     gr.addColorStop(0, css(S3.shade(col, 1.22, p[2]))); gr.addColorStop(.55, css(S3.shade(col, .85, p[2]))); gr.addColorStop(1, css(S3.shade(col, .36, p[2])));
@@ -113,8 +113,8 @@ S3.faces = function (polys, center, col, opt) {
         const fc = S3.fl && !opt.strong && !opt.emit && !opt.flat ? (() => { const q = rgb(col), m = mix(q, [238, 196, 150], .62); return [Math.min(255, m[0] * (.9 + .12 * f.k)), Math.min(255, m[1] * (.9 + .12 * f.k)), Math.min(255, m[2] * (.9 + .12 * f.k))] })() : null;
         g.fillStyle = fc ? css(fc, opt.alpha) : css(opt.soft ? mix(S3.inkFill(col, .9), [228, 209, 172].map(v => v * S3.paperK), .45) : S3.inkFill(col, opt.emit ? 1.3 : f.k, opt.strong), opt.alpha); g.fill();
         if (opt.soft) { g.strokeStyle = g.fillStyle; g.lineWidth = 1; g.stroke(); continue }
-        if (!S3.fl && !opt.emit && !opt.noEdge && f.k < .8 && (Math.max(...f.sp.map(q => q[0])) - Math.min(...f.sp.map(q => q[0]))) * (Math.max(...f.sp.map(q => q[1])) - Math.min(...f.sp.map(q => q[1]))) < 30000) { const xs = f.sp.map(s => s[0]), ys = f.sp.map(s => s[1]); g.save(); g.clip(); hatchBox(g, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), f.k < .6 ? 5 : 8, 1.1, f.k < .6 ? .5 : .32); g.restore() }
-        g.strokeStyle = opt.noEdge ? 'rgba(43,33,24,.4)' : S3.INK; g.lineWidth = opt.noEdge ? 1.1 : S3.fl ? 3.6 : 2.2; g.lineJoin = 'round'; g.stroke();
+        if (S3.pen && !opt.emit && !opt.noEdge && f.k < .97) { const xs = f.sp.map(s => s[0]), ys = f.sp.map(s => s[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs), y1 = Math.max(...ys); g.save(); g.clip(); hatchBox(g, x0, y0, x1, y1, f.k < .6 ? 5 : 8, .8, .16 + (1 - f.k) * .45); if (f.k < .8) { g.strokeStyle = 'rgba(43,33,24,' + (.12 + (1 - f.k) * .4) + ')'; g.lineWidth = .8; g.beginPath(); for (let c = x0 - y1; c < x1 - y0; c += 9) { g.moveTo(x0, x0 - c); g.lineTo(x1, x1 - c) } g.stroke() } g.restore() } else if (!S3.fl && !opt.emit && !opt.noEdge && f.k < .8 && (Math.max(...f.sp.map(q => q[0])) - Math.min(...f.sp.map(q => q[0]))) * (Math.max(...f.sp.map(q => q[1])) - Math.min(...f.sp.map(q => q[1]))) < 30000) { const xs = f.sp.map(s => s[0]), ys = f.sp.map(s => s[1]); g.save(); g.clip(); hatchBox(g, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), f.k < .6 ? 5 : 8, 1.1, f.k < .6 ? .5 : .32); g.restore() }
+        g.strokeStyle = opt.noEdge ? 'rgba(43,33,24,.4)' : S3.INK; g.lineWidth = opt.noEdge ? 1.1 : S3.pen ? 1.25 : S3.fl ? 3.6 : 2.2; g.lineJoin = 'round'; g.stroke();
       } return;
     }
     for (const f of out) {
@@ -159,7 +159,7 @@ S3.flat = (pts, col, opt) => { let c = [0, 0, 0]; for (const q of pts) c = add(c
 S3.chain = function (pts, r, col, strong, kk) {
   const ps = pts.map(q => S3.proj(q)); if (ps.some(q => !q)) return; const z = ps.reduce((q, c) => q + c[2], 0) / ps.length, w = Math.max(2, r * ps.reduce((q, c) => q + c[3], 0) / ps.length * 2);
   push(z, g => {
-    g.lineCap = g.lineJoin = 'round'; const path = () => { g.beginPath(); ps.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])) }, ow = S3.fl ? Math.max(5, w * .24) : Math.max(3, w * .3), seed = ps[0][0] * .37 + ps[0][1] * .91;
+    g.lineCap = g.lineJoin = 'round'; const path = () => { g.beginPath(); ps.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])) }, ow = S3.pen ? Math.max(1.5, w * .1) : S3.fl ? Math.max(5, w * .24) : Math.max(3, w * .3), seed = ps[0][0] * .37 + ps[0][1] * .91;
     S3.wobPath(g, ps, Math.max(.8, w * .07), seed); g.strokeStyle = S3.INK; g.lineWidth = w + ow * (1 + S3.wobAmp * .3 * (S3.hash(seed + S3.boil) - .5)); g.stroke(); path(); g.strokeStyle = css(S3.inkFill(col, kk || 1, strong)); g.lineWidth = w; g.stroke();
     const o = w * .27; if (!S3.fl) ps.forEach((q, i) => { if (!i) return; const p0 = ps[i - 1], dx = q[0] - p0[0], dy = q[1] - p0[1], l = Math.hypot(dx, dy) || 1; let nx = -dy / l, ny = dx / l; if (nx * -.55 + ny * -.83 < 0) { nx = -nx; ny = -ny } g.strokeStyle = 'rgba(43,33,24,.3)'; g.lineWidth = Math.max(1.5, w * .2); g.beginPath(); g.moveTo(p0[0] - nx * o, p0[1] - ny * o); g.lineTo(q[0] - nx * o, q[1] - ny * o); g.stroke() });
   });
@@ -169,7 +169,7 @@ S3.hand = function (from, to, r, col, mirror, shape) {
   const pa = S3.proj(from), pb = S3.proj(to); if (!pa || !pb) return; const R = Math.max(3, r * pb[3]), ang = Math.atan2(pb[1] - pa[1], pb[0] - pa[0]), m = mirror ? -1 : 1; shape = shape || 'relax';
   push(pb[2] - .03, g => {
     g.save(); g.translate(pb[0], pb[1]); g.rotate(ang); g.lineCap = g.lineJoin = 'round';
-    const fill = css(S3.inkFill(col, 1)), ow = Math.max(2.5, R * .2), fw = R * .46;
+    const fill = css(S3.inkFill(col, 1)), ow = S3.pen ? Math.max(1.4, R * .1) : Math.max(2.5, R * .2), fw = R * .46;
     const curl = { open: [.08, .08, .08, .08], relax: [.75, .85, .95, 1.05], fist: [2.2, 2.3, 2.3, 2.2], point: [.02, 2.3, 2.3, 2.2] }[shape] || [.5, .5, .5, .5], lenK = { open: 1, relax: .92, fist: .62, point: 1 }[shape];
     const fingers = []; for (let i = 0; i < 4; i++) {
       const y = (i - 1.5) * R * .42 * m, a = (i - 1.5) * (shape === 'open' ? .2 : .08) * m, L = R * (1.7 - Math.abs(i - 1.5) * .22) * (shape === 'point' && i === 0 ? 1.25 : lenK), c = curl[i], x0 = R * .7;

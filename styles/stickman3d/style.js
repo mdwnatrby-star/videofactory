@@ -144,7 +144,7 @@ let _qaT = -9;
 let _paper = null;
 function paperCanvas() {
   if (_paper) return _paper; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); let sd = 12345; const R = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
-  const gr = g.createRadialGradient(W / 2, H * .45, 120, W / 2, H * .5, H * .78); gr.addColorStop(0, '#e6d3ad'); gr.addColorStop(1, '#c9ae82'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const gr = g.createRadialGradient(W / 2, H * .45, 120, W / 2, H * .5, H * .78); gr.addColorStop(0, S3.pen ? '#f1e6cc' : '#e6d3ad'); gr.addColorStop(1, S3.pen ? '#dcc9a3' : '#c9ae82'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   for (let i = 0; i < 26; i++) { const x0 = R() * W, y0 = R() * H, r = 80 + R() * 220, bg = g.createRadialGradient(x0, y0, 0, x0, y0, r); bg.addColorStop(0, 'rgba(120,85,45,' + (.05 + R() * .05).toFixed(3) + ')'); bg.addColorStop(1, 'rgba(120,85,45,0)'); g.fillStyle = bg; g.fillRect(x0 - r, y0 - r, r * 2, r * 2) }
   for (let i = 0; i < 9000; i++) { g.fillStyle = 'rgba(' + (R() < .5 ? '90,62,34' : '255,244,215') + ',' + (.04 + R() * .08).toFixed(3) + ')'; g.fillRect(R() * W, R() * H, 1 + R() * 2, 1 + R() * 2) }
   g.strokeStyle = 'rgba(90,62,34,.07)'; g.lineWidth = 1; for (let i = 0; i < 260; i++) { const x0 = R() * W, y0 = R() * H, a = R() * 6.28, l = 6 + R() * 22; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + Math.cos(a) * l, y0 + Math.sin(a) * l); g.stroke() }
@@ -173,11 +173,11 @@ function drawFrame(t) {
   let shake = 0; for (const q of PROPS) if (q.enter === 'drop' && !q.attach && q.died == null) { const d = t - (q.born + .45); if (d > 0 && d < .25) shake += .012 * (1 - d / .25) }
   const cam = cameraAt(t); let P = cam.P; if (punch) P = S3.add(cam.T, S3.mul(S3.sub(cam.P, cam.T), 1 - punch * 1.5)); if (shake) P = S3.add(P, [Math.sin(t * 90) * shake, Math.cos(t * 77) * shake, 0]);
   S3.setCamera(P, cam.T, cam.fov, H * .44);
-  S3.fl = STORY.look === 'flat'; S3.ink = STORY.look === 'ink' || S3.fl; S3.boil = Math.floor(t * 8); S3.wobAmp = STORY.wobble == null ? 0 : +STORY.wobble; S3.paperK = .8 + .4 * lt.amb;
+  S3.fl = STORY.look === 'flat'; S3.pen = STORY.look === 'pen'; S3.INK = S3.pen ? '#3a2e25' : '#2b2118'; S3.ink = STORY.look === 'ink' || S3.fl || S3.pen; S3.boil = Math.floor(t * 8); S3.wobAmp = STORY.wobble == null ? (S3.pen ? .7 : 0) : +STORY.wobble; S3.paperK = .8 + .4 * lt.amb;
   sky(wd);
   const gcol = wd.ground.map(h => S3.shade(h, S3.light.amb * 1.6, 0));
   if (S3.fl) { const hz = S3.proj([0, 0, -40]), y0 = hz ? Math.max(0, hz[1]) : H * .5; x.fillStyle = '#e6d3ad'; x.fillRect(0, y0, W, H - y0); x.strokeStyle = S3.INK; x.lineWidth = 4; x.beginPath(); x.moveTo(0, y0); x.lineTo(W, y0); x.stroke() }
-  else if (S3.ink) { const pk = S3.paperK; S3.ground(x, [196 * pk, 170 * pk, 128 * pk], [214 * pk, 191 * pk, 150 * pk], [0, 0, 0], 0, {}); inkGround(t) }
+  else if (S3.ink) { const pk = S3.paperK; (S3.pen ? S3.ground(x, [222 * pk, 205 * pk, 170 * pk], [233 * pk, 218 * pk, 186 * pk], [0, 0, 0], 0, {}) : S3.ground(x, [196 * pk, 170 * pk, 128 * pk], [214 * pk, 191 * pk, 150 * pk], [0, 0, 0], 0, {})); inkGround(t) }
   else S3.ground(x, gcol[0], gcol[1], S3.rgb(wd.grid[0]), wd.grid[1], { step: wd.step || 1 });
   wd.build();
   dust(t);
