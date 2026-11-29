@@ -1,4 +1,8 @@
 import unittest, os, sys, io
+try:
+    import cairo, PIL  # modern_stickman needs pycairo + Pillow (optional, see modern_stickman/requirements.txt); skip these tests where they are not installed
+except ImportError:
+    raise unittest.SkipTest("pycairo/Pillow not installed")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, "modern_stickman"))
 import places
 class T(unittest.TestCase):
