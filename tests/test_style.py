@@ -7,10 +7,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.ins
 from core.org import style as ST
 import stick
 def proj(stamp=True):
-    d = tempfile.mkdtemp(); json.dump({"style": "modern_stickman", "characters": ["samir", "lina"]}, open(d + "/script.json", "w"))
+    d = tempfile.mkdtemp(); json.dump({"style": "modern_stickman", "characters": ["samir", "lina"], "reuse_cast_reason": "test"}, open(d + "/script.json", "w"))
     if stamp:
         os.makedirs(d + "/artifacts"); r = ST.record(); json.dump({"rig_spec": r["rig_spec"], "chars": r["chars"]}, open(d + "/artifacts/style_stamp.json", "w"))
     return d
+def proj2(chars, **kw):
+    d = proj(); sc = {"style": "modern_stickman", "characters": chars, "scenes": [{"id": "s", "ms_place": {"place": "cafe"}}]}; sc.update(kw)
+    json.dump(sc, open(d + "/script.json", "w")); return d
 class T(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(); self.o = (ST.REC, ST.IDENT)
@@ -52,4 +55,12 @@ class T(unittest.TestCase):
         c = self.codes(d); self.assertIn("bad_character_spec", c); self.assertIn("cast_changed", c)
     def test_bad_place(self):
         self.approve(); d = proj(); json.dump({"style": "modern_stickman", "characters": ["samir"], "places": [{"place": "moon"}]}, open(d + "/script.json", "w")); self.assertIn("bad_place", self.codes(d))
+
+    def test_new_cast_rules(self):
+        self.approve()
+        self.assertIn("reused_cast", self.codes(proj2(["samir", "lina"])))
+        self.assertNotIn("reused_cast", self.codes(proj2(["samir", "lina"], reuse_cast_reason="needs the model pair")))
+        self.assertIn("template_character", self.codes(proj2({"CHANGE_ME_1": {}})))
+        self.assertIn("old_look_character", self.codes(proj2({"yusuf": {"cast_ref": "hakim"}})))
+
 if __name__ == "__main__": unittest.main()

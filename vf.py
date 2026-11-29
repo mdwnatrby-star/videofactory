@@ -196,9 +196,10 @@ def main():
             except ValueError as ex: print(str(ex)); return 1
             print(json.dumps(r, ensure_ascii=False, indent=1)); return 0
         if a.action == "init":
-            os.makedirs(a.project, exist_ok=True); shutil.copy(a.script or "stories/scripts/template.script.json", a.project + "/script.json")
+            os.makedirs(a.project, exist_ok=True); shutil.copy(a.script or "stories/scripts/template_modern.script.json", a.project + "/script.json")
             if a.from_project and os.path.exists(a.from_project + "/next_idea.json") and not os.path.exists(a.project + "/idea.json"): shutil.copy(a.from_project + "/next_idea.json", a.project + "/idea.json")
             if not os.path.exists(a.project + "/idea.json"): shutil.copy("stories/scripts/template.idea.json", a.project + "/idea.json")
+            print("CAST STEP: choose NEW characters and places for this story (docs/START_HERE.md, step 3). The template ids CHANGE_ME_* and the old ink look are rejected by the lock gate.")
             print(f"project ready: {a.project} (edit idea.json and script.json, then `vf.py org gate --project {a.project} --gate lock`)"); return 0
         if a.action == "run": print(json.dumps(org.run_role(a.project, a.role), ensure_ascii=False, indent=1)); return 0
         if a.action == "status": print(json.dumps(org.status(a.project), indent=1)); return 0

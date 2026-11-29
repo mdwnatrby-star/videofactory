@@ -68,6 +68,16 @@ def check(proj):
             bad = places.validate(pl if isinstance(pl, dict) else {})
             if bad: err("bad_place", f"places[{k}]: " + "; ".join(bad))
     except Exception as e: err("style_check_failed", f"cannot run the rig checks (needs pycairo + Pillow): {e}")
+    try:
+        ids = list(sc.get("characters") or [])
+        for cid in ids:
+            if cid in ("hero", "other") or cid.startswith("CHANGE_ME"): err("template_character", f"character id '{cid}' is a template id: choose your own characters for this story (START_HERE step 3)")
+            if isinstance(sc["characters"], dict) and (sc["characters"][cid] or {}).get("cast_ref"): err("old_look_character", f"character '{cid}' uses cast_ref (the old ink look). Modern Stickman characters use \"ms\", \"cast\" or a generated id")
+        if ids and all(c in ("samir", "lina") for c in ids) and not str(sc.get("reuse_cast_reason", "")).strip():
+            err("reused_cast", "every character is samir or lina (the model-sheet demo pair). Choose new characters for this story, or set \"reuse_cast_reason\" in script.json if the story really needs them")
+        if isinstance(sc.get("scenes"), list) and not any(x.get("ms_place") for x in sc["scenes"]) and not sc.get("places"):
+            I.append(("warn", "default_places", "no scene sets ms_place: places are guessed from world/light. Choose a place per scene (docs/MODERN_STICKMAN.md, Place)"))
+    except NameError: pass
     sp = f"{proj}/artifacts/style_stamp.json"
     if not os.path.exists(sp):
         if not glob.glob(f"{proj}/render/*.mp4"): I.append(("warn", "not_rendered_yet", "no render yet: the stamp is checked again at the production gate"))

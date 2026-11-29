@@ -1,0 +1,219 @@
+{
+ "_guide": "Template. Replace every value. Rules: docs/WRITERS_ROOM.md. Delete this _guide key and all keys starting with _ when finished.",
+ "format": "vf-script/1",
+ "name": "my_story",
+ "title": "عنوان القصة",
+ "logline": "One sentence: who wants what, what stands in the way, how it turns.",
+ "theme": "The one idea the viewer carries away.",
+ "lang": "ar",
+ "genre": "philosophy",
+ "look": "flat",
+ "fiction": true,
+ "target_seconds": [
+  60,
+  90
+ ],
+ "characters": {
+  "CHANGE_ME_1": {
+   "_guide": "CAST STEP (required): rename this id to your own character id (a short Latin word, not hero/other). Look: add \"ms\": \"<id from stories/cast/modern_stickman_cast.json>\", or \"cast\": {a short spec, see docs/MODERN_STICKMAN.md}, or leave both out and the look is generated from the id. Pick a different look for every story. Do not reuse samir and lina. Remove this line.",
+   "role": "Who they are in this story",
+   "want": "What they want",
+   "flaw": "What gets in their way",
+   "voice": {
+    "gender": "male",
+    "age": "elder",
+    "pace": "normal",
+    "style": "How this person speaks: rhythm, register, warmth."
+   }
+  },
+  "CHANGE_ME_2": {
+   "role": "The person who changes the hero",
+   "want": "What they want",
+   "flaw": "Their flaw",
+   "voice": {
+    "gender": "female",
+    "age": "young",
+    "pace": "normal",
+    "style": "A clearly different way of speaking from the hero."
+   },
+   "_guide": "CAST STEP (required): rename this id to your own character id (a short Latin word, not hero/other). Look: add \"ms\": \"<id from stories/cast/modern_stickman_cast.json>\", or \"cast\": {a short spec, see docs/MODERN_STICKMAN.md}, or leave both out and the look is generated from the id. Pick a different look for every story. Do not reuse samir and lina. Remove this line."
+  }
+ },
+ "scenes": [
+  {
+   "id": "S1",
+   "place": "street at dusk",
+   "world": "street",
+   "light": "warm",
+   "role": "hook",
+   "purpose": "Hook: show the loss or the question.",
+   "conflict_or_change": "What changes in this scene.",
+   "characters": [
+    "CHANGE_ME_1",
+    "CHANGE_ME_2"
+   ],
+   "staging": {
+    "CHANGE_ME_1": {
+     "x": 0.3
+    },
+    "CHANGE_ME_2": {
+     "x": 0.7
+    }
+   },
+   "lines": [
+    {
+     "speaker": "CHANGE_ME_1",
+     "to": "CHANGE_ME_2",
+     "text": "سطر الافتتاح: سؤال أو خسارة، بنفَس واحد.",
+     "mood": "worried",
+     "intent": "establish",
+     "subtext": "What he means but does not say.",
+     "action": "What the audience sees."
+    },
+    {
+     "speaker": "CHANGE_ME_2",
+     "to": "CHANGE_ME_1",
+     "text": "ردّ قصير يجيب ولا يشرح.",
+     "mood": "sad",
+     "intent": "build",
+     "subtext": "She hides something.",
+     "action": "She looks away."
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "place": "room",
+   "world": "room",
+   "light": "day",
+   "role": "turn",
+   "purpose": "The turn.",
+   "conflict_or_change": "The hero decides.",
+   "characters": [
+    "CHANGE_ME_1",
+    "CHANGE_ME_2"
+   ],
+   "staging": {
+    "CHANGE_ME_1": {
+     "x": 0.3
+    },
+    "CHANGE_ME_2": {
+     "x": 0.7
+    }
+   },
+   "lines": [
+    {
+     "speaker": "CHANGE_ME_1",
+     "to": "CHANGE_ME_2",
+     "text": "سطر التحول: قرار.",
+     "mood": "angry",
+     "intent": "turn",
+     "subtext": "He chooses.",
+     "action": "He stands up."
+    },
+    {
+     "speaker": "CHANGE_ME_2",
+     "to": "CHANGE_ME_1",
+     "text": "ردّ يغيّر الاتجاه.",
+     "mood": "surprised",
+     "intent": "build",
+     "subtext": "She did not expect it.",
+     "action": "She steps back."
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "place": "street at dusk",
+   "world": "street",
+   "light": "warm",
+   "role": "resolution",
+   "purpose": "Payoff.",
+   "conflict_or_change": "The wish is met or accepted.",
+   "characters": [
+    "CHANGE_ME_1",
+    "CHANGE_ME_2"
+   ],
+   "staging": {
+    "CHANGE_ME_1": {
+     "x": 0.3
+    },
+    "CHANGE_ME_2": {
+     "x": 0.7
+    }
+   },
+   "lines": [
+    {
+     "speaker": "CHANGE_ME_1",
+     "to": "CHANGE_ME_2",
+     "text": "سطر النتيجة.",
+     "mood": "relieved",
+     "intent": "release",
+     "subtext": "Peace.",
+     "action": "They face each other."
+    },
+    {
+     "speaker": "CHANGE_ME_2",
+     "to": "CHANGE_ME_1",
+     "text": "الجملة التي يحملها المشاهد معه.",
+     "mood": "happy",
+     "intent": "question",
+     "subtext": "A question to the viewer.",
+     "action": "They smile."
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "place": "street at dusk",
+   "world": "street",
+   "light": "warm",
+   "role": "closing",
+   "purpose": "Closing: the line the viewer carries.",
+   "conflict_or_change": "The wish is met or accepted.",
+   "characters": [
+    "CHANGE_ME_1",
+    "CHANGE_ME_2"
+   ],
+   "staging": {
+    "CHANGE_ME_1": {
+     "x": 0.3
+    },
+    "CHANGE_ME_2": {
+     "x": 0.7
+    }
+   },
+   "lines": [
+    {
+     "speaker": "CHANGE_ME_1",
+     "to": "CHANGE_ME_2",
+     "text": "سطر النتيجة.",
+     "mood": "relieved",
+     "intent": "release",
+     "subtext": "Peace.",
+     "action": "They face each other."
+    },
+    {
+     "speaker": "CHANGE_ME_2",
+     "to": "CHANGE_ME_1",
+     "text": "الجملة التي يحملها المشاهد معه.",
+     "mood": "happy",
+     "intent": "question",
+     "subtext": "A question to the viewer.",
+     "action": "They smile."
+    }
+   ]
+  }
+ ],
+ "end_card": [
+  {
+   "text": "السؤال الأخير؟"
+  },
+  {
+   "text": "الجملة الحمراء",
+   "color": "red"
+  }
+ ],
+ "style": "modern_stickman",
+ "_style_guide": "Modern Stickman is the default look. Do not set cast_ref (that is the old ink look). Remove this line."
+}
