@@ -1,5 +1,7 @@
 # Changelog
 
+- Modern Stickman: the user's own identity text (stories/cast/modern_stickman_identity_ar.txt), a line-body rig with eyes, fingers, clothes and shoes (modern_stickman/), an approved model sheet and a style gate (`vf.py org style`, core/org/style.py). Repo tidied: short README, docs index, old looks and obsolete docs moved to archive/ (nothing deleted).
+
 - Enforced production chain: `vf.py org next|check|review|cast`; hand-off hashes between roles; new roles writers, planner, animator, camera, sound, character_fidelity; produce/render refuse past a missing gate; publisher needs the human approval; default cast lock (hakim, layla) with side-by-side review (`qa/fidelity_sheet.py`). Template script now uses the default cast.
 
 ## Unreleased
@@ -20,7 +22,7 @@
 - Add a multi-format director with explicit content modes and `--style auto` routing; no prose-keyword guessing.
 - Add procedural spatial3d geometry, eight world presets, perspective camera moves and object motion.
 - Add spatial3d validation, a non-story network explainer fixture and automated test coverage.
-- Stick camera: stronger close/detail zoom, edge clamping, picture raised when zoomed, infinite ground line. Beat field `weather: rain|none` (rain overlay), prop `bubbles` (chat bubbles that pop in). New `stories/demo_stick_bubbles.json`; end card for the emotional proof split into 3 lines. Test for weather/bubbles validation.
+- Stick camera: stronger close/detail zoom, edge clamping, picture raised when zoomed, infinite ground line. Beat field `weather: rain|none` (rain overlay), prop `bubbles` (chat bubbles that pop in). New `archive/stories/demo_stick_bubbles.json`; end card for the emotional proof split into 3 lines. Test for weather/bubbles validation.
 - Merged PR #1: visual-direction layer for Stick (per-beat `visual` block, camera shot/focus/move, gaze, hand-attached props, `vf.py visual-audit`, tests, CI).
 - Added emotional proof story `stories/emotional/khubz_ummi_visual.json` (placeholder tone voice, visual proof only).
 - Added AGENTS.md, CONTRIBUTING.md, PR template, docs/ROADMAP.md.

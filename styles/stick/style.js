@@ -1,6 +1,6 @@
 // STYLE: stick (minimalist stick-figure dialogue story). Dark plain background, white rounded-stroke figures
 // with dot eyes, one red accent colour, props that drop in, small outlined labels, plain subtitles with one red word.
-// Data driven by story.beats[i] (one beat per phrase). See docs/STICK_FORMAT.md.
+// Data driven by story.beats[i] (one beat per phrase). See archive/docs/STICK_FORMAT.md.
 // This reproduces a STYLE (visual language), not any particular video's content.
 (() => {
 const c = document.getElementById('c'), x = c.getContext('2d');

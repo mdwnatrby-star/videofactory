@@ -14,4 +14,4 @@ Tools you install separately keep their own licenses: ffmpeg (LGPL/GPL, depends 
 Videos you make: the generated frames and sounds from this code are yours to use, subject to the inputs you supplied (voice, images, text).
 
 ## stick style
-Original code (Canvas2D rig and props). Text uses the bundled Noto Kufi Arabic (SIL OFL). No third-party footage, images or audio. The look was derived from analysis of a public video, style only (docs/DECONSTRUCTION_REPORT.md).
+Original code (Canvas2D rig and props). Text uses the bundled Noto Kufi Arabic (SIL OFL). No third-party footage, images or audio. The look was derived from analysis of a public video, style only (archive/docs/DECONSTRUCTION_REPORT.md).

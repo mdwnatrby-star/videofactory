@@ -27,9 +27,11 @@
   }
  },
  "identity_sha": "068c1cb9beaab597",
- "approved_by_user": false,
- "user_quote": "",
- "approved_at": "",
+ "approved_by_user": true,
+ "user_quote": "نعم",
+ "approved_at": "2026-11-29T20:15:16+00:00",
  "note": "A new sheet is NOT approved. Only the user approves a model sheet: vf.py org style --quote \"<the user words>\" --by NAME",
- "identity_source": "user's own message 36529193 (Arabic, 2026-11-29 ~19:58 UTC), delivered as a .txt by the main agent; copied byte for byte (sha256 prefix recorded)"
+ "identity_source": "user's own message 36529193 (Arabic, 2026-11-29 ~19:58 UTC), delivered as a .txt by the main agent; copied byte for byte (sha256 prefix recorded)",
+ "recorded_by": "main agent relaying the user (msg 36600165, his reply to approval question 36598688); original not retrievable by this agent",
+ "approved_sheet_sha": "ddda617931353874"
 }

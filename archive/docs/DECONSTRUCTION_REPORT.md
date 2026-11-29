@@ -39,9 +39,9 @@ Fetched copy: 576x1024, 30 fps, 128.6 s, H.264 + AAC, about 1.6 MB (the lowest q
 - No sign of generated footage or photographic imagery.
 
 ## What was built from this (style, not content)
-`styles/stick`: a new stick-figure dialogue style that reproduces the visual language (dark flat background, one red accent, white rounded-stroke puppets with dot faces, props that drop in, small outlined labels, plain subtitles with one red word, a closing question card). It uses an original character rig, original props drawn in code, and original sample stories. Nothing from the reference video (script, characters, scenes, audio) was copied. See docs/STICK_FORMAT.md and docs/AGENT_GUIDE.md.
+`styles/stick`: a new stick-figure dialogue style that reproduces the visual language (dark flat background, one red accent, white rounded-stroke puppets with dot faces, props that drop in, small outlined labels, plain subtitles with one red word, a closing question card). It uses an original character rig, original props drawn in code, and original sample stories. Nothing from the reference video (script, characters, scenes, audio) was copied. See archive/docs/STICK_FORMAT.md and archive/docs/AGENT_GUIDE.md.
 
 ## Limits of this reproduction
 - The reference has finer pose animation (more poses, hand-held props, richer expressions). This pack has 15 poses, 15 props and simple faces. Hand/prop interaction is approximate (props sit next to hands, they are not attached).
-- Placeholder voice is tones, not speech. Real dialogue needs voices supplied by the operator (see docs/NOT_TRANSFERABLE.md).
+- Placeholder voice is tones, not speech. Real dialogue needs voices supplied by the operator (see archive/docs/NOT_TRANSFERABLE.md).
 - Timing is by silence gaps or manual `phrase_starts`; there is no word-level alignment, so a mouth moves with loudness, not phonemes.

@@ -14,7 +14,7 @@ Rules of thumb
 - End with a beat that has `big`: two lines, the second red, usually a question to the viewer.
 - Poses: stand walk sit wave point hold offer slump kneel hands_up hug reach shrug hold_hand hand_up think facepalm cross_arms run cheer. Sit needs a desk or chair prop nearby for realism.
 - Keep two figures at least 0.25 apart in x. Props near a figure overlap it; place them 0.15 or more away.
-Example: stories/demo_stick_reply.json.
+Example: archive/stories/demo_stick_reply.json.
 
 End card: in the last beat set `big` and hide the actors with `{"id":"x","show":false}` and `clear: true` (see the last beat of the demo).
 
@@ -22,7 +22,7 @@ End card: in the last beat set `big` and hide the actors with `{"id":"x","show":
 - Beat `punch` (true/false): short zoom hit at the start of the line. On by default for beats with `hl`.
 - Story `progress_bar: true`: thin red progress bar at the top.
 - Built in: slow camera push-in over the video, small shake and dust when a prop lands, soft shadows, vignette, blinking, eyebrows by mood, breathing and speech nods.
-- 60 to 90 s example: stories/demo_stick_story_60s.json (original story, 35 lines).
+- 60 to 90 s example: archive/stories/demo_stick_story_60s.json (original story, 35 lines).
 - v0.3.1: karaoke word times now snap to envelope dips (`WT` in timing.js); override with `word_starts` (list of lists, N+1 times per phrase). Still an estimate, no speech recognition.
 - v0.3: `captions: "karaoke"` (estimated word timing), `loop: true` (tail cross-fade), `vf.py draft` for rule-based first drafts, progress bar also in infographic/news.
 

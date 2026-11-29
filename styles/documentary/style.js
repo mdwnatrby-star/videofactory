@@ -1,6 +1,6 @@
 // STYLE: documentary cinematic. WebGL 3D scene engine (core/gl3d.js): perspective layers, camera moves,
 // depth-of-field, bloom, grain, dust, light leaks, letterbox HUD with Arabic subtitles.
-// Scene types: hook, hub, input, steps, cards, timeline, cta  (see docs/SCENE_TYPES.md)
+// Scene types: hook, hub, input, steps, cards, timeline, cta  (see archive/docs/SCENE_TYPES.md)
 (() => {
 const TH = Math.tan(19 * Math.PI / 180);
 const fillWH = (d, m = 1) => [W / H * 2 * TH * d * m, 2 * TH * d * m];

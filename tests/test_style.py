@@ -10,7 +10,7 @@ def proj(stamp=True):
 class T(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(); self.o = (ST.REC, ST.IDENT)
-        shutil.copy(ST.REC, self.tmp + "/rec.json"); shutil.copy(ST.IDENT, self.tmp + "/id.txt"); ST.REC = self.tmp + "/rec.json"; ST.IDENT = self.tmp + "/id.txt"
+        shutil.copy(ST.REC, self.tmp + "/rec.json"); shutil.copy(ST.IDENT, self.tmp + "/id.txt"); ST.REC = self.tmp + "/rec.json"; r = json.load(open(ST.REC)); r.update(approved_by_user=False, user_quote=""); json.dump(r, open(ST.REC, "w"));  ST.IDENT = self.tmp + "/id.txt"
         self.spec = json.dumps(stick.SPEC)
     def tearDown(self):
         ST.REC, ST.IDENT = self.o; stick.SPEC.clear(); stick.SPEC.update(json.loads(self.spec))
