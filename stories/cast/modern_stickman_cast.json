@@ -1,0 +1,70 @@
+{
+ "_note": "Starter library of Modern Stickman characters. Anyone can add a character with a short spec (docs/MODERN_STICKMAN.md). Samir and Lina live in modern_stickman/stick.py (the approved sample).",
+ "abu_salem": {
+  "role": "elder, calm",
+  "skin": "#C8956A",
+  "hair": "#e6e1d6",
+  "top": "#EDE6D6",
+  "trim": "#B08D57",
+  "pants": "#EDE6D6",
+  "shoe": "#6B3B24",
+  "garment": "robe",
+  "hair_style": "none",
+  "headwear": "turban",
+  "hat": "#F3F3F3",
+  "beard": "full",
+  "height": 0.95,
+  "width": 1.1,
+  "eyes": "sleepy"
+ },
+ "noor": {
+  "role": "student, curious",
+  "skin": "#D9A074",
+  "hair": "#1d120e",
+  "top": "#2F8F83",
+  "trim": "#FFD166",
+  "pants": "#4B4F6B",
+  "shoe": "#F3F3F3",
+  "garment": "jacket",
+  "headwear": "hijab",
+  "hat": "#7A5BB5",
+  "accessories": [
+   "glasses",
+   "backpack"
+  ],
+  "height": 0.97,
+  "eyes": "big"
+ },
+ "omar": {
+  "role": "child, restless",
+  "skin": "#B87A52",
+  "hair": "#16161d",
+  "top": "#D98E04",
+  "trim": "#F3E6D0",
+  "pants": "#333845",
+  "shoe": "#9b2d2d",
+  "garment": "shirt",
+  "hair_style": "curly",
+  "height": 0.68,
+  "width": 0.85,
+  "head": 1.18,
+  "eyes": "big"
+ },
+ "sara": {
+  "role": "manager, strict",
+  "skin": "#F1C9A5",
+  "hair": "#3b2417",
+  "top": "#333845",
+  "trim": "#C23B4A",
+  "pants": "#25252e",
+  "shoe": "#222222",
+  "garment": "coat",
+  "hair_style": "long",
+  "accessories": [
+   "glasses",
+   "tie"
+  ],
+  "height": 1.05,
+  "eyes": "sharp"
+ }
+}

@@ -2,8 +2,9 @@
 The reference is the REPO'S OWN model sheet (stories/cast/modern_stickman_model_sheet.png + modern_stickman_sheet.json). Mechanical promises only:
 1. the user's identity text (stories/cast/modern_stickman_identity_ar.txt) is unchanged (sha recorded in the sheet json);
 2. the model sheet file is the one that was recorded, and the USER approved it (approved_by_user + his words). Only the user can approve: agents never set it;
-3. the rig now draws the cast the way the sheet did: per-character spec hashes match, and the front view re-rendered today matches the sheet pixels (drift check);
-4. the project's render stamp (artifacts/style_stamp.json, written by modern_stickman/scene.py) was made by that same rig and cast.
+3. the rig now draws the cast the way the sheet did: the approved characters' spec hashes match, and the front view re-rendered today matches the sheet pixels (drift check);
+4. any other character (library, inline script 'cast', or generated) has a valid spec; NO per-character approval is needed: the user's style approval covers every character and place built inside the style;
+5. the project's render stamp (artifacts/style_stamp.json, written by modern_stickman/scene.py) was made by that same rig and cast.
 It can NOT judge whether a scene looks good. A person looks at the frames."""
 import json, os, hashlib, datetime, io
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -37,21 +38,32 @@ def check(proj):
     if _sha(SHEET) != r.get("sheet_sha"): err("sheet_changed", "the model sheet image differs from the recorded one; regenerate the record and ask the user to approve it")
     if not (r.get("approved_by_user") is True and str(r.get("user_quote", "")).strip() and r.get("approved_sheet_sha") == r.get("sheet_sha")):
         err("sheet_not_approved", "the model sheet is not approved by the user (or it changed after approval). Show it to him; only his yes approves it: vf.py org style --quote \"<his words>\" --by NAME")
+    used = {}
     try:
-        import sys; sys.path.insert(0, os.path.join(ROOT, "modern_stickman")); import stick
-        cast = set(json.load(open(f"{proj}/script.json", encoding="utf-8")).get("characters") or [])
+        import sys; sys.path.insert(0, os.path.join(ROOT, "modern_stickman")); import stick, places
+        sc = json.load(open(f"{proj}/script.json", encoding="utf-8"))
+        cast = list(sc.get("characters") or []); inline = sc.get("cast") or {}
         for cid in r["chars"]:
             if stick.char_hash(cid) != r["chars"][cid]: err("cast_changed", f"character '{cid}' was edited in the rig after the sheet was made. Make a new sheet and get the user's approval")
-        for cid in cast:
-            if cid not in r["chars"]: err("not_style_cast", f"character '{cid}' is not in the Modern Stickman cast {list(r['chars'])}")
-        for cid in r["chars"]:
             d = _drift(cid, r)
             if d > 2.0: err("render_drift", f"today's front view of '{cid}' differs from the approved sheet (mean pixel diff {d:.2f} > 2.0)")
+        for cid, sp in inline.items():
+            if cid in r["chars"]: err("cast_changed", f"script.json 'cast' redefines approved character '{cid}'. Use a new id"); continue
+            bad = stick.validate_spec(sp)
+            if bad: err("bad_character_spec", f"character '{cid}': " + "; ".join(bad))
+            else: stick.REG[cid] = sp
+        for cid in cast:
+            if cid in stick.REG and not stick.validate_spec(stick.REG[cid]): used[cid] = stick.char_hash(cid)
+            elif cid not in inline: err("unknown_character", f"character '{cid}' is not in the library (stories/cast/modern_stickman_cast.json), not in script.json 'cast', and not an approved character. Define it with a short spec")
+        for k, pl in enumerate(sc.get("places") or []):
+            bad = places.validate(pl if isinstance(pl, dict) else {})
+            if bad: err("bad_place", f"places[{k}]: " + "; ".join(bad))
     except Exception as e: err("style_check_failed", f"cannot run the rig checks (needs pycairo + Pillow): {e}")
     sp = f"{proj}/artifacts/style_stamp.json"
     if not os.path.exists(sp): err("no_stamp", "no artifacts/style_stamp.json: render the scene with `python3 modern_stickman/scene.py video OUT --project P`")
     else:
         s = json.load(open(sp))
-        if s.get("rig_spec") != r.get("rig_spec") or s.get("chars") != r.get("chars"): err("stamp_mismatch", "the project was rendered with a different rig or cast than the approved sheet; render again")
+        if s.get("rig_spec") != r.get("rig_spec"): err("stamp_mismatch", "the project was rendered with a different rig than the approved one; render again")
+        elif used and s.get("chars") != used: err("stamp_mismatch", "the characters stamped at render time differ from the characters the script uses now (or one was edited); render again")
     return I
 def _sha_rec_ident(r): return r.get("identity_sha")

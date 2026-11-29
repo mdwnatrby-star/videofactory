@@ -3,7 +3,7 @@ import sys, math, io, subprocess, os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, cairo
 from stick import *
-import voice
+import voice, places
 import tempfile
 TMP=tempfile.mkdtemp(prefix='msrender')
 FPS=24; DUR=13.0; N=int(DUR*FPS)+1; W,H=1280,720; GY=630; K=1.25
@@ -14,7 +14,7 @@ def kf(t,keys):
     return keys[-1][1]
 class Actor:
     def __init__(a,cid,xk,fk,eyek,gazek,gest,lines,f0,seed,wav=None,smilek=None):
-        a.cid=cid;a.p=SPEC[cid];a.fk=fk;a.eyek=eyek;a.gazek=gazek;a.gest=gest;a.seed=seed;a.smilek=smilek or [(0,0)]
+        a.cid=cid;a.p=resolve(REG[cid]);a.fk=fk;a.eyek=eyek;a.gazek=gazek;a.gest=gest;a.seed=seed;a.smilek=smilek or [(0,0)]
         a.X=[kf(i/FPS,xk) for i in range(N)]
         a.PH=[0.0]
         for i in range(1,N):
@@ -71,7 +71,9 @@ class Actor:
             arms[sd]=dict(dx=tx,dy=ty,curl=curl,spread=spread,trem=trem)
         st['arms']=arms
         a.cache[i]=st; return st
-def bg():
+PLACE=None
+def bg(place=None):
+    if place is not None: return places.render(place,0.0,W,H,GY)
     s=cairo.ImageSurface(cairo.FORMAT_ARGB32,W,H); c=cairo.Context(s)
     g=cairo.LinearGradient(0,0,0,H); g.add_color_stop_rgb(0,*rgb('#20243a')); g.add_color_stop_rgb(1,*rgb('#4a3f5c')); c.set_source(g); c.paint()
     import random; r=random.Random(4)
@@ -128,6 +130,7 @@ def cast(wavs={}):
       gest=[(3.0,5.4,'guard','n',0),(5.6,7.0,'half','n',1.0),(6.3,7.2,'neck','f',0),(7.4,8.2,'guard','n',0),(8.4,10.7,'point','n',0)],
       lines=[(6.4,7.1,3,False),(8.5,10.4,5,False)],f0=118,seed=7,wav=wavs.get('samir'),smilek=[(0,0),(11.5,0.4)])
     return {'lin':lin,'sam':sam}
+def A_USED(A): return {a.cid for a in A.values()}
 def run(out,wavs={},project=None):
     A=cast(wavs); B=bg()
     p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgra','-s',f'{W}x{H}','-r','24','-i','-','-c:v','libx264','-pix_fmt','yuv420p','-crf','17',TMP+'/silent.mp4'],stdin=subprocess.PIPE)
@@ -135,7 +138,7 @@ def run(out,wavs={},project=None):
     p.stdin.close(); p.wait()
     if project:
         import json; os.makedirs(project+'/artifacts',exist_ok=True)
-        json.dump({'format':'vf-style-stamp/1','style':SPEC['style'],'rig_spec':spec_hash(),'chars':{cid:char_hash(cid) for cid in ('samir','lina')},'video':os.path.basename(out)},open(project+'/artifacts/style_stamp.json','w'),indent=1)
+        json.dump({'format':'vf-style-stamp/1','style':SPEC['style'],'rig_spec':spec_hash(),'chars':{cid:char_hash(cid) for cid in sorted(A_USED(A))},'video':os.path.basename(out)},open(project+'/artifacts/style_stamp.json','w'),indent=1)
     voice.write_wav(TMP+'/voice.wav',A['lin'].wave*0.9+A['sam'].wave*0.9)
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',TMP+'/silent.mp4','-i',TMP+'/voice.wav','-c:v','copy','-c:a','aac','-shortest',out])
 if __name__=='__main__':

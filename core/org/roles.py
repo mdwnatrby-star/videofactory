@@ -12,7 +12,7 @@ ROLES = {  # key: (arabic title, phase, repo owner, status)
  "idea": ("صاحب الفكرة والباحث", "pre", "core/org/roles.py:idea  (reads idea.json)", "module"),
  "writers": ("كاتب السيناريو", "pre", "core/writers", "module"),
  "character_design": ("مصمم الشخصيات", "pre", "core/org/roles.py:character_design + stories/cast/cast.json", "module"),
- "character_fidelity": ("مطابقة الشخصيات لرسوماته", "pre", "core/org/fidelity.py (default cast lock + side-by-side review) + qa/fidelity_sheet.py", "module"),
+ "character_fidelity": ("فحص الهوية والنمط (ضمن مصمم الشخصيات)", "pre", "core/org/fidelity.py (default cast lock + side-by-side review) + qa/fidelity_sheet.py", "module"),
  "voice_lead": ("مسؤول صوت ما قبل الإنتاج", "pre", "core/writers/voices.py (`vf.py write voices`) + voice profile check", "module"),
  "storyboard": ("رسام الستوري بورد", "pre", "core/org/roles.py:storyboard (shot per line from the director/camera)", "module"),
  "planner": ("المخطط ومدير الإنتاج", "pre", "core/showrunner.py (length, pauses, notes) + gates", "module"),

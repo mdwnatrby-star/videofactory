@@ -94,7 +94,7 @@ def main():
     sr = sub.add_parser("showrun", help="run one round of the crew loop (writers, voices, cinema, notes back, producer length check); JSON report"); sr.add_argument("--script", required=True); sr.add_argument("--wavs", nargs="*", help="recorded line WAVs in order (real timing)"); sr.add_argument("--target", nargs=2, type=float, default=[60, 90]); sr.add_argument("--out-dir", required=True); sr.add_argument("--round", type=int, default=1)
     pr = sub.add_parser("produce", help="script -> check -> compile -> cinema crew -> render -> QA. Placeholder voice unless --wavs (one WAV per line, in order) is given"); pr.add_argument("--script", required=True); pr.add_argument("--out-dir", required=True); pr.add_argument("--wavs", nargs="*"); pr.add_argument("--frames", help="render only a frame range, for tests")
     sub.add_parser("selfcheck", help="one command: doctor, unit tests, example script check, and a 6-frame test render. Prints PASS or FAIL per step")
-    og = sub.add_parser("org", help="production org chart: roles, gates, director sign-off (docs/ORG_CHART.md)"); og.add_argument("action", choices=["roles", "init", "run", "gate", "status", "check", "next", "review", "cast", "style"]); og.add_argument("--upto", default="all", choices=["lock", "production", "approval", "all"]); og.add_argument("--by", default=""); og.add_argument("--accept", nargs="*", default=[]); og.add_argument("--reject", nargs="*", default=[]); og.add_argument("--sheet-sha", nargs="*", default=[], help="sha256 prefixes of the user sheet files compared (printed by qa/fidelity_sheet.py)"); og.add_argument("--waiver-quote", default=""); og.add_argument("--quote", default="", help="the user's own words (cast lock)"); og.add_argument("--ids", nargs="*", default=[]); og.add_argument("--project"); og.add_argument("--script"); og.add_argument("--role"); og.add_argument("--gate", choices=["lock", "production", "approval"]); og.add_argument("--sign-by", help="name of the person or agent signing as director"); og.add_argument("--kind", default="agent", choices=["agent", "human"]); og.add_argument("--note", default="")
+    og = sub.add_parser("org", help="production org chart: roles, gates, director sign-off (docs/ORG_CHART.md)"); og.add_argument("action", choices=["roles", "init", "run", "gate", "status", "check", "next", "review", "cast", "style"]); og.add_argument("--upto", default="all", choices=["lock", "production", "approval", "all"]); og.add_argument("--by", default=""); og.add_argument("--accept", nargs="*", default=[]); og.add_argument("--reject", nargs="*", default=[]); og.add_argument("--sheet-sha", nargs="*", default=[], help="sha256 prefixes of the user sheet files compared (printed by qa/fidelity_sheet.py)"); og.add_argument("--waiver-quote", default=""); og.add_argument("--quote", default="", help="the user's own words (cast lock)"); og.add_argument("--ids", nargs="*", default=[]); og.add_argument("--project"); og.add_argument("--script"); og.add_argument("--role"); og.add_argument("--gate", choices=["lock", "production", "approval"]); og.add_argument("--sign-by", help="name of the person or agent signing as director"); og.add_argument("--kind", default="agent", choices=["agent", "human"]); og.add_argument("--note", default=""); og.add_argument("--from-project", default="", help="init: start from the next_idea.json the analyst wrote in an earlier project (the loop)")
     cr = sub.add_parser("crew", help="machine-readable list of the departments (writers, set, continuity, director, camera): inputs, outputs, commands")
     vv = sub.add_parser("validate"); vv.add_argument("--story", required=True); vv.add_argument("--style", choices=STYLE_CHOICES, required=True)
     r = sub.add_parser("render"); r.add_argument("--project", help="org project folder (required for a full render of your own story)"); r.add_argument("--story", required=True); r.add_argument("--style", choices=STYLE_CHOICES, required=True)
@@ -177,8 +177,12 @@ def main():
             from core.org import chain as CH
             r = CH.check(a.project, a.upto)
             if a.action == "next":
-                print("chain complete" if r["passed"] else f"NEXT STEP: {r['next']}  ->  {r['next_hint']}")
-                for s in r["steps"]: print(f"  [{'OK ' if s['state'] == 'ok' else 'NO '}] {s['kind']:4} {s['step']:18} {s['state']} {s['why']}")
+                print("chain complete" if r["passed"] else f"NEXT STEP: {r['next']}  ->  {CH.AR.get(r['next'], '')}  ->  {r['next_hint']}")
+                print("  " + CH.AR["director"])
+                for s in r["steps"]: print(f"  [{'OK ' if s['state'] == 'ok' else 'NO '}] {s['kind']:4} {s['step']:18} {CH.AR.get(s['step'], ''):34} {s['state']} {s['why']}")
+                import os as _o; nx = _o.path.exists(a.project + "/next_idea.json")
+                if r["passed"] or r["steps"][-1]["step"] == "analyst": print(f"  [{'OK ' if nx else 'NO '}] loop {'next_idea.json':18} {CH.AR['loop']}  " + ("next_idea.json written: start the next project with `vf.py org init --project NEW --from-project " + a.project + "`" if nx else "write verdict.json (analyst role) and it is produced"))
+                print("  " + CH.proof())
                 return 0 if r["passed"] else 2
             print(json.dumps(r, ensure_ascii=False, indent=1)); return 0 if r["passed"] else 2
         if a.action == "review":
@@ -189,6 +193,7 @@ def main():
             print(json.dumps(r, ensure_ascii=False, indent=1)); return 0
         if a.action == "init":
             os.makedirs(a.project, exist_ok=True); shutil.copy(a.script or "stories/scripts/template.script.json", a.project + "/script.json")
+            if a.from_project and os.path.exists(a.from_project + "/next_idea.json") and not os.path.exists(a.project + "/idea.json"): shutil.copy(a.from_project + "/next_idea.json", a.project + "/idea.json")
             if not os.path.exists(a.project + "/idea.json"): shutil.copy("stories/scripts/template.idea.json", a.project + "/idea.json")
             print(f"project ready: {a.project} (edit idea.json and script.json, then `vf.py org gate --project {a.project} --gate lock`)"); return 0
         if a.action == "run": print(json.dumps(org.run_role(a.project, a.role), ensure_ascii=False, indent=1)); return 0

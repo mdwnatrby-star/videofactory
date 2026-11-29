@@ -51,3 +51,5 @@ You can check structure, timing, loudness and frames. You cannot judge taste, he
 `docs/ORG_CHART.md` roles and gates. `docs/WRITERS_ROOM.md` writing contract. `docs/CREW_LOOP.md` crew and notes. `docs/CINEMA.md` set, continuity, director, camera. `docs/LOOK.md` the flat 2D-stickman look. `docs/WORKED_EXAMPLE.md` one full run. `docs/STICKMAN3D.md` renderer details. `AGENTS.md` repo rules (branches, checks before a push).
 
 Legacy material (old stick-style demos, briefs, runbooks) was moved, not deleted, to `archive/`. Ignore it unless the user asks for a legacy style.
+
+Characters and places: you (the installing agent) choose or generate them. The owner approved the Modern Stickman style once, and that covers every character and place you build inside it. See `MODERN_STICKMAN.md`.

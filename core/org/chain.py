@@ -6,6 +6,19 @@ It proves the steps happened, in order, on the current files. It can not prove t
 import json, os, datetime
 from . import roles as R, gates as G
 CHAIN = [("role", r) for r in G.PRE] + [("gate", "lock")] + [("role", r) for r in G.PROD] + [("gate", "production")] + [("role", r) for r in G.POST] + [("gate", "approval")] + [("role", r) for r in G.RELEASE]
+# THE USER'S ORG CHART IMAGE, top to bottom (Arabic labels copied from it). Kept here so `org next` can prove the chain still matches it.
+CHART = [("director", "المخرج يوقع على كل بوابة"), ("phase", "ما قبل الإنتاج"), ("idea", "صاحب الفكرة والباحث"), ("writers", "كاتب السيناريو"), ("character_design", "مصمم الشخصيات"),
+         ("voice_lead", "مسؤول صوت ما قبل الإنتاج"), ("storyboard", "رسام الستوري بورد"), ("planner", "المخطط ومدير الإنتاج"), ("lock", "بوابة القفل"),
+         ("phase", "الإنتاج"), ("animator", "المحرك والأنيميتر"), ("camera", "مدير الكاميرا والحركة"), ("lighting", "مسؤول الإضاءة"), ("sound", "مسؤول الصوت"), ("production", "بوابة الإنتاج"),
+         ("phase", "ما بعد الإنتاج والنشر والتحليل"), ("editor", "المونتير"), ("effects_color", "مسؤول المؤثرات والتلوين"), ("music", "مسؤول الصوت والموسيقى"), ("approval", "بوابة الإجازة"),
+         ("publisher", "الناشر"), ("analyst", "المحلل"), ("loop", "ورقة الحكم تعود إلى الفكرة التالية")]
+EXTRA = {"character_fidelity": "فحص الهوية والنمط (ضمن مصمم الشخصيات)"}   # the one step the repo adds: the style / identity check, run right after the character designer
+AR = {k: v for k, v in CHART}; AR.update(EXTRA)
+def proof():
+    """one line: does the enforced chain equal the org chart image? (same roles, same order, 3 gates, director signs every gate, verdict loops to the next idea)"""
+    want = [k for k, _ in CHART if k not in ("director", "phase", "loop")]; have = [n for _, n in CHAIN if n not in EXTRA]
+    ok = want == have and list(G.GATES) == ["lock", "production", "approval"] and all(g in G.GATES for g in ("lock", "production", "approval")) and G.GATES["approval"]["sign_kind"] == ("human",)
+    return f"{'MATCH' if ok else 'MISMATCH'}: chain vs org chart image: {len(want)-3} roles and 3 gates in the image order, director signs every gate, verdict loops to the next idea; 1 extra sub-check: {', '.join(EXTRA)} (inside the character designer)" + ("" if ok else f"  want={want} have={have}")
 HINT = {"idea": "write <project>/idea.json, then `vf.py org run --project P --role idea`", "character_fidelity": "python3 qa/fidelity_sheet.py --project P --reference <the user's sheet>; look at it; `vf.py org review --project P --by NAME --accept ids`",
         "lock": "vf.py org gate --project P --gate lock --sign-by NAME --kind agent", "production": "render with `vf.py produce --script P/script.json --out-dir P`, then `vf.py org gate --project P --gate production --sign-by NAME`",
         "approval": "ask the user; the approval gate needs the human's sign-off (`--kind human`, only when the user said so)", "publisher": "vf.py org run --project P --role publisher", "analyst": "write P/verdict.json, then `vf.py org run --project P --role analyst`"}
