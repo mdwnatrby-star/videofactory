@@ -5,9 +5,9 @@ SCENE_FIELDS = {
 ICONS = {"passport", "id", "med", "contract", "mic", "check", "shield", "doc", "lock"}
 PROPS = {"desk", "calendar", "clock", "stack", "heart", "frame", "jar", "sun", "scale", "laptop", "spotlight", "door", "board", "chairs", "phone", "bulb", "arrow", "coin", "warning", "cross", "tick", "trophy", "bubbles", "text", "bread", "envelope", "tie", "bag"}
 POSES = ["stand","walk","sit","wave","point","hold","offer","slump","kneel","hands_up","hug","reach","shrug","hold_hand","hand_up","think","facepalm","cross_arms","run","cheer","withdraw","hesitate","protect","open_hands","lean_in","listen","turn_away","reach_back","fall"]
-MOODS = ["neutral","sad","happy","worried","angry","relieved","shy","tired"]
+MOODS = ["neutral","sad","happy","worried","angry","relieved","shy","tired","surprised"]
 GAZES = {"forward", "away", "toward", "down", "up"}
-SHOTS = {"wide", "medium", "close", "detail", "low", "over_shoulder"}
+SHOTS = {"wide", "medium", "close", "bust", "face", "detail", "low", "over_shoulder"}
 CAMERA_MOVES = {"hold", "push", "pull"}
 ENTER = {"drop", "pop", "fade", "slide", "none"}
 SPATIAL_WORLDS = {"space", "studio", "city", "room", "forest", "gallery", "abstract", "void"}
@@ -105,7 +105,7 @@ def check(story, style):
                 if a.get("pose") and a["pose"] not in POSES: e.append(f"beats[{i}] unknown pose '{a['pose']}'; use {sorted(POSES)}")
                 if a.get("mood") and a["mood"] not in MOODS: e.append(f"beats[{i}] unknown mood '{a['mood']}'; use {sorted(MOODS)}")
                 if a.get("gaze") and a["gaze"] not in GAZES: e.append(f"beats[{i}] unknown gaze '{a['gaze']}'; use {sorted(GAZES)}")
-                if a.get("x") is not None and not 0 <= a["x"] <= 1: e.append(f"beats[{i}] actor x must be 0..1")
+                if a.get("x") is not None and not -.3 <= a["x"] <= 1.3: e.append(f"beats[{i}] actor x must be -0.3..1.3 (outside 0..1 is off screen)")
                 if a.get("z") is not None and not (isinstance(a["z"], (int, float)) and -1 <= a["z"] <= 1): e.append(f"beats[{i}] actor z must be -1..1 (stickman3d depth)")
             for p in bt.get("props", []):
                 if p.get("type") not in PROPS: e.append(f"beats[{i}] unknown prop type '{p.get('type')}'; use {sorted(PROPS)}")
@@ -125,7 +125,10 @@ def check(story, style):
                     if camera.get("shot") and camera["shot"] not in SHOTS: e.append(f"beats[{i}].visual.camera.shot must be one of {sorted(SHOTS)}")
                     if camera.get("move") and camera["move"] not in CAMERA_MOVES: e.append(f"beats[{i}].visual.camera.move must be one of {sorted(CAMERA_MOVES)}")
                     if camera.get("from") is not None and camera["from"] not in cast: e.append(f"beats[{i}].visual.camera.from '{camera['from']}' not in cast")
-                    for key in ("angle", "orbit"):
+                    for cut in camera.get("cuts") or []:
+                        if not isinstance(cut, dict) or not 0 <= cut.get("at", -1) < 1: e.append(f"beats[{i}].visual.camera.cuts[].at must be 0..1")
+                        elif cut.get("shot") and cut["shot"] not in SHOTS: e.append(f"beats[{i}].visual.camera.cuts[].shot must be one of {sorted(SHOTS)}")
+                    for key in ("angle", "orbit", "pitch", "dist"):
                         if camera.get(key) is not None and not isinstance(camera[key], (int, float)): e.append(f"beats[{i}].visual.camera.{key} must be a number of degrees")
                     for axis in ("x", "y"):
                         if camera.get(axis) is not None and not 0 <= camera[axis] <= 1: e.append(f"beats[{i}].visual.camera.{axis} must be between 0 and 1")

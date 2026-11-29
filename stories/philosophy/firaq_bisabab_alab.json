@@ -1,0 +1,723 @@
+{
+ "name": "firaq_bisabab_alab",
+ "lang": "ar",
+ "genre": "philosophy",
+ "visual_director": true,
+ "captions": "karaoke",
+ "progress_bar": false,
+ "look": "flat",
+ "meta": {
+  "title": "فراق بسبب الأب",
+  "fiction": true
+ },
+ "arc": {
+  "pain": 2,
+  "turn": 8,
+  "hope": 12
+ },
+ "cast": {
+  "murad": {
+   "kind": "adult",
+   "scale": 1.04,
+   "color": "#e6bf94",
+   "top": "#3a4a63",
+   "legs": "#262c3a",
+   "head": 1.04,
+   "build": 1.0,
+   "outfit": "suit",
+   "tie": "#a8322f",
+   "feat": {
+    "hair": "short",
+    "hairColor": "#2b2118"
+   },
+   "voice_hz": 120
+  },
+  "nour": {
+   "kind": "adult",
+   "scale": 0.97,
+   "color": "#f0d3b6",
+   "top": "#2f7f86",
+   "outfit": "gown",
+   "sash": "#b0644d",
+   "head": 1.05,
+   "feat": {
+    "hair": "long",
+    "hairColor": "#241a16"
+   },
+   "voice_hz": 215
+  },
+  "hakim": {
+   "kind": "adult",
+   "scale": 0.97,
+   "color": "#e6bf94",
+   "top": "#8a7a60",
+   "legs": "#5a5048",
+   "outfit": "coat",
+   "accent": "",
+   "head": 1.06,
+   "build": 1.12,
+   "feat": {
+    "beard": "goatee",
+    "beardColor": "#e9e2d0",
+    "prop": "cane"
+   },
+   "voice_hz": 100
+  }
+ },
+ "phrases": [
+  "أحببتُ مراداً، وأحبّني بصدق.",
+  "جئتُ أطلب يدها من أبيها، بكل احترام.",
+  "لا يا بني. ابنتي لها مستقبل آخر، ولن أغيّر رأيي.",
+  "أعطني فرصةً أُثبت لك فيها صدقي.",
+  "انتهى الأمر. ولا تلتقيا بعد اليوم.",
+  "حاولتُ أن أقنعه، لكن خوفه عليّ كان أقوى من كلامي.",
+  "لم أجادله. احترمتُ أباها، ومشيتُ وقلبي ثقيل.",
+  "كنتُ أبكي في الليل، وأسأل: لماذا يؤلمنا الحبّ هكذا؟",
+  "ثم قررتُ أن أحوّل ألمي إلى عمل. بدأتُ أبني نفسي.",
+  "وتعلّمتُ أن أحبّه دون أن أكره أبي.",
+  "مرّت السنوات، ورأيتُ أن ابنتي لم تنسَ، ولم تتمرّد.",
+  "رأيتُ الرجل الذي صبر. وقلتُ: ربما أخطأتُ الحكم.",
+  "عدتُ إليه بعد سنين، بلا غضب، وبقلبٍ مفتوح.",
+  "الحبّ الصادق لا يكسر أحداً، بل ينتظر بكرامة."
+ ],
+ "scenes": [
+  {
+   "type": "stick",
+   "from": 0,
+   "world": "street",
+   "visual_language": "stickman3d"
+  }
+ ],
+ "beats": [
+  {
+   "speaker": "nour",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.3,
+     "pose": "stand",
+     "mood": "happy",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "nour",
+     "x": 0.7,
+     "pose": "stand",
+     "mood": "happy",
+     "gaze": "toward",
+     "dir": -1
+    },
+    {
+     "id": "hakim",
+     "x": 0.9,
+     "pose": "stand",
+     "mood": "neutral",
+     "gaze": "toward",
+     "dir": -1,
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "establish",
+    "subtext": "Mutual love.",
+    "action": "They stand together, happy.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "nour"
+    }
+   },
+   "world": "street",
+   "light": "warm",
+   "weather": "none",
+   "to": "murad"
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.2,
+     "pose": "stand",
+     "mood": "shy",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "nour",
+     "x": 0.85,
+     "pose": "stand",
+     "mood": "worried",
+     "gaze": "toward",
+     "dir": -1,
+     "z": -0.35
+    },
+    {
+     "id": "hakim",
+     "x": 0.6,
+     "pose": "cross_arms",
+     "mood": "neutral",
+     "gaze": "toward",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "Asking with respect.",
+    "action": "He asks her father for her hand.",
+    "camera": {
+     "shot": "wide",
+     "move": "hold",
+     "focus": "murad"
+    }
+   },
+   "world": "room",
+   "light": "day",
+   "weather": "none",
+   "to": "hakim"
+  },
+  {
+   "speaker": "hakim",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.2,
+     "pose": "stand",
+     "mood": "worried",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "nour",
+     "x": 0.85,
+     "pose": "stand",
+     "mood": "sad",
+     "gaze": "toward",
+     "dir": -1,
+     "z": -0.35
+    },
+    {
+     "id": "hakim",
+     "x": 0.6,
+     "pose": "point",
+     "mood": "angry",
+     "gaze": "toward",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "turn",
+    "subtext": "The refusal.",
+    "action": "The father refuses firmly.",
+    "camera": {
+     "shot": "wide",
+     "move": "hold",
+     "focus": "hakim"
+    }
+   },
+   "to": "murad"
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.2,
+     "pose": "open_hands",
+     "mood": "sad",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "hakim",
+     "x": 0.6,
+     "pose": "cross_arms",
+     "mood": "neutral",
+     "gaze": "toward",
+     "dir": -1
+    },
+    {
+     "id": "nour",
+     "x": 0.85,
+     "pose": "stand",
+     "mood": "sad",
+     "gaze": "toward",
+     "dir": -1,
+     "show": false,
+     "z": -0.35
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "A humble plea.",
+    "action": "He pleads with open hands.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "murad"
+    }
+   },
+   "to": "hakim"
+  },
+  {
+   "speaker": "hakim",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.2,
+     "pose": "stand",
+     "mood": "sad",
+     "gaze": "down",
+     "dir": 1
+    },
+    {
+     "id": "hakim",
+     "x": 0.6,
+     "pose": "point",
+     "mood": "angry",
+     "gaze": "toward",
+     "dir": -1
+    },
+    {
+     "id": "nour",
+     "x": 0.85,
+     "pose": "stand",
+     "mood": "sad",
+     "gaze": "toward",
+     "dir": -1,
+     "show": false,
+     "z": -0.35
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "Final word.",
+    "action": "The father ends it.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "hakim"
+    }
+   },
+   "to": "murad"
+  },
+  {
+   "speaker": "nour",
+   "actors": [
+    {
+     "id": "nour",
+     "x": 0.85,
+     "pose": "hold_hand",
+     "mood": "sad",
+     "gaze": "down",
+     "dir": 1,
+     "z": -0.35
+    },
+    {
+     "id": "murad",
+     "x": 0.9,
+     "pose": "stand",
+     "mood": "sad",
+     "gaze": "toward",
+     "dir": 1,
+     "show": false
+    },
+    {
+     "id": "hakim",
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "pause",
+    "subtext": "Her helplessness.",
+    "action": "She holds her hand to her chest.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "nour"
+    }
+   },
+   "world": "room",
+   "light": "warm",
+   "weather": "none"
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.35,
+     "pose": "walk",
+     "mood": "sad",
+     "gaze": "away",
+     "dir": 1
+    },
+    {
+     "id": "nour",
+     "x": 0.9,
+     "pose": "stand",
+     "mood": "sad",
+     "gaze": "toward",
+     "dir": -1,
+     "show": false
+    },
+    {
+     "id": "hakim",
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "release",
+    "subtext": "He walks away.",
+    "action": "He leaves without arguing.",
+    "camera": {
+     "shot": "wide",
+     "move": "hold",
+     "focus": "murad"
+    }
+   },
+   "world": "street",
+   "light": "day",
+   "weather": "none"
+  },
+  {
+   "speaker": "nour",
+   "actors": [
+    {
+     "id": "nour",
+     "x": 0.5,
+     "pose": "sit",
+     "mood": "sad",
+     "gaze": "down",
+     "dir": 1
+    },
+    {
+     "id": "murad",
+     "show": false
+    },
+    {
+     "id": "hakim",
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "Night of tears.",
+    "action": "She sits alone.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "nour"
+    }
+   },
+   "world": "room",
+   "light": "day",
+   "weather": "none"
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.5,
+     "pose": "stand",
+     "mood": "relieved",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "nour",
+     "show": false
+    },
+    {
+     "id": "hakim",
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "turn",
+    "subtext": "Pain into work.",
+    "action": "He straightens up.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "murad"
+    }
+   },
+   "world": "street",
+   "light": "warm",
+   "weather": "none"
+  },
+  {
+   "speaker": "nour",
+   "actors": [
+    {
+     "id": "nour",
+     "x": 0.5,
+     "pose": "stand",
+     "mood": "relieved",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "murad",
+     "show": false
+    },
+    {
+     "id": "hakim",
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "turn",
+    "subtext": "Love without hatred.",
+    "action": "She lifts her head.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "nour"
+    }
+   },
+   "world": "room",
+   "light": "warm",
+   "weather": "none"
+  },
+  {
+   "speaker": "hakim",
+   "actors": [
+    {
+     "id": "hakim",
+     "x": 0.5,
+     "pose": "think",
+     "mood": "worried",
+     "gaze": "up",
+     "dir": 1
+    },
+    {
+     "id": "murad",
+     "show": false
+    },
+    {
+     "id": "nour",
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "The father watches.",
+    "action": "He thinks, hand on chin.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "hakim"
+    }
+   },
+   "world": "room",
+   "light": "day",
+   "weather": "none"
+  },
+  {
+   "speaker": "hakim",
+   "actors": [
+    {
+     "id": "hakim",
+     "x": 0.5,
+     "pose": "stand",
+     "mood": "relieved",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "murad",
+     "show": false
+    },
+    {
+     "id": "nour",
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "turn",
+    "subtext": "He changes his mind.",
+    "action": "He sighs, softening.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "hakim"
+    }
+   }
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.3,
+     "pose": "stand",
+     "mood": "happy",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "hakim",
+     "x": 0.7,
+     "pose": "offer",
+     "mood": "relieved",
+     "gaze": "toward",
+     "dir": -1
+    },
+    {
+     "id": "nour",
+     "x": 0.9,
+     "pose": "stand",
+     "mood": "happy",
+     "gaze": "toward",
+     "dir": -1,
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "release",
+    "subtext": "Patient return.",
+    "action": "They meet again calmly.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "murad"
+    }
+   },
+   "world": "street",
+   "light": "warm",
+   "weather": "none",
+   "to": "hakim"
+  },
+  {
+   "speaker": "nour",
+   "actors": [
+    {
+     "id": "nour",
+     "x": 0.4,
+     "pose": "stand",
+     "mood": "happy",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "murad",
+     "x": 0.62,
+     "pose": "stand",
+     "mood": "happy",
+     "gaze": "toward",
+     "dir": -1
+    },
+    {
+     "id": "hakim",
+     "x": 0.9,
+     "pose": "stand",
+     "mood": "neutral",
+     "gaze": "toward",
+     "dir": -1,
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "question",
+    "subtext": "Question to the viewer.",
+    "action": "They smile together.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "nour"
+    }
+   },
+   "world": "room",
+   "light": "day",
+   "weather": "none",
+   "big": [
+    {
+     "text": "هل تنتظر بكرامة؟"
+    },
+    {
+     "text": "أم تهدم؟",
+     "color": "red"
+    }
+   ],
+   "to": "murad"
+  }
+ ],
+ "phrase_starts": [
+  0,
+  4.279,
+  9.952,
+  19.947,
+  24.244,
+  29.813,
+  36.388,
+  43.431,
+  50.132,
+  58.642,
+  63.04,
+  71.317,
+  77.964,
+  84.856
+ ],
+ "cinema": {
+  "scenes": [
+   {
+    "from": 0,
+    "world": "street",
+    "light": "warm",
+    "place": "street at dusk, where they meet"
+   },
+   {
+    "from": 1,
+    "world": "room",
+    "light": "day",
+    "place": "the father's living room"
+   },
+   {
+    "from": 6,
+    "world": "street",
+    "light": "day",
+    "place": "street, Murad leaves"
+   },
+   {
+    "from": 7,
+    "world": "room",
+    "light": "night",
+    "place": "Nour's room at night"
+   },
+   {
+    "from": 8,
+    "world": "street",
+    "light": "warm",
+    "place": "street, Murad rebuilding himself"
+   },
+   {
+    "from": 9,
+    "world": "room",
+    "light": "warm",
+    "place": "Nour's room, acceptance"
+   },
+   {
+    "from": 10,
+    "world": "room",
+    "light": "day",
+    "place": "the father reflects"
+   },
+   {
+    "from": 12,
+    "world": "street",
+    "light": "warm",
+    "place": "street, the father returns to Murad"
+   },
+   {
+    "from": 13,
+    "world": "room",
+    "light": "day",
+    "place": "the reunion"
+   }
+  ]
+ }
+}

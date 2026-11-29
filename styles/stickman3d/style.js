@@ -14,7 +14,7 @@ let ACT = {}, PROPS = [], LABELS = [], FADES = [], CAMS = [], WORLDAT = [], LIGH
 // ---------- timeline ----------
 function build() {
   const actors = {}; PROPS = []; LABELS = []; FADES = [];
-  for (const id in CAST) { const cc = CAST[id], child = cc.kind === 'child'; actors[id] = { id, child, h: (child ? CHILD : ADULT) * (cc.scale || 1), accent: cc.accent, color: cc.color, top: cc.top, legs: cc.legs, outfit: cc.outfit, keys: [], ph0: [...id].reduce((q, ch) => q + ch.charCodeAt(0), 0) % 7 } }
+  for (const id in CAST) { const cc = CAST[id], child = cc.kind === 'child'; actors[id] = { id, child, h: (child ? CHILD : ADULT) * (cc.scale || 1), accent: cc.accent, color: cc.color, top: cc.top, legs: cc.legs, outfit: cc.outfit, feat: cc.feat, headK: cc.head, build: cc.build, keys: [], ph0: [...id].reduce((q, ch) => q + ch.charCodeAt(0), 0) % 7 } }
   let cam = { shot: 'wide', move: 'hold' }, camStart = 0, world = (SCL[0] && SCL[0].world) || 'studio', light = 'day', weather = 'none';
   CAMS = []; WORLDAT = []; LIGHTAT = []; WEATHERAT = [];
   B.forEach((b, i) => {
@@ -31,8 +31,8 @@ function build() {
     for (const ad of (b.actors || [])) {
       const a = actors[ad.id]; if (!a) throw new Error('unknown actor ' + ad.id);
       const prev = a.keys.length ? a.keys[a.keys.length - 1] : { x: .5, z: 0, dir: 1, pose: 'stand', mood: 'neutral', show: false };
-      const k = { t: t0 + (ad.delay || 0), x: ad.x == null ? prev.x : ad.x, z: ad.z == null ? prev.z : ad.z, px: prev.x, pz: prev.z, dir: ad.dir || prev.dir, pose: ad.pose || (ad.x != null && ad.x !== prev.x ? 'stand' : prev.pose), mood: ad.mood || prev.mood, gaze: ad.gaze || prev.gaze || 'forward', show: ad.show == null ? true : ad.show, speed: ad.speed, lift: (ad.lift || 0) * PXM };
-      if (prev.show === false && ad.show !== false) { k.px = k.x; k.pz = k.z; k.fadein = true }
+      const k = { t: t0 + (ad.delay || 0), x: ad.x == null ? prev.x : ad.x, z: ad.z == null ? prev.z : ad.z, px: prev.x, pz: prev.z, dir: ad.dir || prev.dir, pose: ad.pose || (ad.x != null && ad.x !== prev.x ? 'stand' : prev.pose), mood: ad.mood || prev.mood, gaze: ad.gaze || prev.gaze || 'forward', show: ad.show == null ? true : ad.show, jump: !!ad.jump, speed: ad.speed, lift: (ad.lift || 0) * PXM, yaw: ad.yaw };
+      if ((prev.show === false || ad.jump) && ad.show !== false) { k.px = k.x; k.pz = k.z; k.fadein = !ad.jump }
       a.keys.push(k);
     }
     (b.props || []).forEach((p, n) => {
@@ -54,12 +54,12 @@ function actorState(a, t) {
   let pose = from.map((f, i) => lerp(f, to[i], E.inOut(v)));
   let bob = 0;
   if (walking) { const run = k.pose === 'run', ph = (u * dist) / (a.h * (run ? .8 : .55)) * Math.PI, amp = run ? 38 : 26, s = Math.sin(ph) * amp; pose = pose.slice(); pose[6] = s; pose[7] = Math.max(0, -s) * (run ? 1.1 : .6); pose[8] = -s; pose[9] = Math.max(0, s) * (run ? 1.1 : .6); pose[2] = -s * .6 + 10; pose[4] = s * .6 - 6; bob = Math.abs(Math.sin(ph)) * .025 * a.h; if (run) { pose[0] = 12; pose[3] = -60; pose[5] = -60 } }
-  if (k.pose === 'sit' && !walking) { pose = pose.slice(); const ty = Math.sin(t * 9) * 3; pose[3] += ty; pose[5] -= ty }
-  if (k.pose === 'hesitate') { pose = pose.slice(); pose[0] += Math.sin(t * 31 + a.h) * 1.7 }
-  const alpha = k.show ? (k.fadein ? clamp((t - k.t) / .35) : 1) : (1 - clamp((t - k.t) / .3)); if (alpha <= 0) return null;
+  if (k.pose === 'sit' && !walking && !(S3.ink && !STORY.tremor)) { pose = pose.slice(); const ty = Math.sin(t * 9) * 3; pose[3] += ty; pose[5] -= ty }
+  if (k.pose === 'hesitate' && !(S3.ink && !STORY.tremor)) { pose = pose.slice(); pose[0] += Math.sin(t * 31 + a.h) * 1.7 }
+  const alpha = k.show ? (k.fadein ? clamp((t - k.t) / .35) : 1) : (k.jump ? 0 : 1 - clamp((t - k.t) / .3)); if (alpha <= 0) return null;
   const dir = (dist > .02 && u < 1) ? (k.x > k.px ? 1 : k.x < k.px ? -1 : k.dir) : k.dir;
   const sinceFall = k.pose === 'fall' ? clamp((t - k.t) / .5) : 1, yawOff = (SM3.YAW[k.pose] || 0) * (k.pose === 'fall' ? sinceFall : v);
-  return { x: wx(px), z: wz(pz), curPose: pose, poseName: k.pose, h: a.h, child: a.child, dir, mood: k.mood, gaze: k.gaze, accent: a.accent, color: a.color, top: a.top, legs: a.legs, outfit: a.outfit, alpha, lift: k.lift + bob, yawOff, ph0: a.ph0 };
+  return { x: wx(px), z: wz(pz), curPose: pose, poseName: k.pose, h: a.h, child: a.child, dir, mood: k.mood, gaze: k.gaze, accent: a.accent, color: a.color, top: a.top, legs: a.legs, outfit: a.outfit, feat: a.feat, headK: a.headK, build: a.build, yawAbs: k.yaw, alpha, lift: k.lift + bob, yawOff, ph0: a.ph0 };
 }
 // ---------- lighting ----------
 const LIGHTS = { day: { amb: .46, col: [1, 1, 1], tint: [0, 0, 0, 0] }, warm: { amb: .44, col: [1.12, .94, .76], tint: [255, 150, 60, .09] }, cold: { amb: .42, col: [.78, .9, 1.12], tint: [60, 110, 210, .12] }, dusk: { amb: .38, col: [1.08, .82, .78], tint: [200, 80, 110, .10] }, night: { amb: .3, col: [.72, .78, 1.05], tint: [8, 14, 52, .26] }, dim: { amb: .3, col: [.86, .86, .92], tint: [0, 0, 0, .22] } };
@@ -71,7 +71,7 @@ function lightAt(t) {
 }
 function weatherAt(t) { let w = 'none', since = 0; for (const q of WEATHERAT) if (q.t <= t) { w = q.v; since = q.t } return { w, since } }
 // ---------- camera rig ----------
-const SHOTS = { wide: { d: 9.5, tyAbs: 1.65, pit: 5, fov: 38, yaw: 0 }, medium: { d: 5.4, tyf: .55, pit: 3, fov: 38, yaw: -5 }, close: { d: 3.1, tyf: .86, pit: 1.5, fov: 38, yaw: 8 }, detail: { d: 1.7, tyf: .62, pit: 0, fov: 38, yaw: 12 }, low: { d: 5.4, tyf: .5, pit: -9, fov: 40, yaw: 0 }, over_shoulder: { d: 3, tyf: .8, pit: 2, fov: 36, yaw: 0 } };
+const SHOTS = { wide: { d: 9.5, tyAbs: 1.65, pit: 5, fov: 38, yaw: 0 }, medium: { d: 5.4, tyf: .55, pit: 3, fov: 38, yaw: -5 }, close: { d: 3.1, tyf: .86, pit: 1.5, fov: 38, yaw: 8 }, bust: { d: 2.0, tyf: .88, pit: 1, fov: 38, yaw: 6 }, face: { d: 1.25, tyf: .93, pit: 0, fov: 38, yaw: 8 }, detail: { d: 1.7, tyf: .62, pit: 0, fov: 38, yaw: 12 }, low: { d: 5.4, tyf: .5, pit: -9, fov: 40, yaw: 0 }, over_shoulder: { d: 3, tyf: .8, pit: 2, fov: 36, yaw: 0 } };
 function focusPoint(spec, t, sh) {
   const f = spec.focus;
   if (f && ACT[f]) { const s = actorState(ACT[f], t); if (s) return { p: [s.x, sh.tyAbs != null ? sh.tyAbs : sh.tyf * s.h + (s.lift || 0), s.z], s } }
@@ -79,19 +79,27 @@ function focusPoint(spec, t, sh) {
     if (pr) { if (pr.attach && ACT[pr.attach.actor]) { const s = actorState(ACT[pr.attach.actor], t); if (s) return { p: [s.x + s.dir * .22, sh.tyAbs != null ? sh.tyAbs : (.58 * s.h), s.z], s } } else return { p: [wx(pr.x == null ? .5 : pr.x), (pr.y || 0) * PXM + (sh.tyAbs != null ? sh.tyAbs : .3), wz(pr.z == null ? -.3 : pr.z)] } } }
   return { p: [typeof spec.x === 'number' ? wx(spec.x) : 0, sh.tyAbs != null ? sh.tyAbs : 1.0, 0] };
 }
+// a beat's camera may carry `cuts`: [{at: 0..1 of the line, shot, focus, from, angle, move, ...}]; each cut is a HARD cut to a new setup (camera department output, see core/cinema)
+function segAt(ci, t, bi) {
+  const c = CAMS[ci], spec = c.spec; if (!c.own || !spec.cuts || !spec.cuts.length) return { spec, start: c.start };
+  const span = Math.max(1.2, ((PT[bi + 1] != null ? PT[bi + 1] : DUR) - c.start)); let eff = spec, st = c.start;
+  for (const q of spec.cuts) { const tq = c.start + q.at * span; if (t >= tq) { eff = Object.assign({}, spec, { from: null, with: null, pitch: null, dist: null }, q, { cuts: null }); st = tq } }
+  return { spec: eff, start: st };
+}
 function camPose(ci, t, bi) {
-  const { spec, start } = CAMS[ci], sh = SHOTS[spec.shot || 'medium'] || SHOTS.medium, fp = focusPoint(spec, t, sh);
+  const seg = segAt(ci, t, bi), spec = seg.spec, start = seg.start, sh = SHOTS[spec.shot || 'medium'] || SHOTS.medium, fp = focusPoint(spec, t, sh);
   const span = Math.max(1.2, ((PT[bi + 1] != null ? PT[bi + 1] : DUR) - start)), pr = clamp((t - start) / (spec.duration || span));
   const factor = spec.move === 'push' ? lerp(1.3, 1, E.inOut(pr)) : spec.move === 'pull' ? lerp(1, 1.3, E.inOut(pr)) : 1;
-  let T = fp.p.slice(), d = sh.d * factor;
+  let T = fp.p.slice(), d = sh.d * factor * (spec.dist || 1);
+  if (spec.with && ACT[spec.with] && fp.s) { const o = actorState(ACT[spec.with], t); if (o) { const lo = Math.min(o.x, fp.s.x), hi = Math.max(o.x, fp.s.x), need = (hi - lo) / 2 + .8, dn = need / (Math.tan(rad_(spec.fov || sh.fov) / 2) * (W / H)); T[0] = (lo + hi) / 2; d = Math.max(d, dn) } }
   if (fp.s && (spec.shot === 'wide' || spec.shot === 'medium' || !spec.shot) && !spec.tight) {   // keep close companions in frame: widen to the group
     const xs = [fp.s.x]; for (const id in ACT) { const o = actorState(ACT[id], t); if (o && o !== fp.s && Math.abs(o.x - fp.s.x) < 2.6) xs.push(o.x) }
     if (xs.length > 1) { const lo = Math.min(...xs), hi = Math.max(...xs), need = (hi - lo) / 2 + .75, dn = need / (Math.tan(rad_(spec.fov || sh.fov) / 2) * (W / H)); if (dn > d) d = Math.min(11, dn); T[0] = (lo + hi) / 2 }
   }
-  const yaw = rad_(((spec.angle != null ? spec.angle : sh.yaw)) + (spec.orbit || 0) * pr + Math.sin(t * .31) * 2.2), pit = rad_(sh.pit), fov = spec.fov || sh.fov;
+  const yaw = rad_(((spec.angle != null ? spec.angle : sh.yaw)) + (spec.orbit || 0) * pr + Math.sin(t * .31) * 2.2), pit = rad_(spec.pitch != null ? spec.pitch : sh.pit), fov = spec.fov || sh.fov;
   if (spec.shot === 'over_shoulder' && spec.from && ACT[spec.from]) {
     const A = actorState(ACT[spec.from], t), Bt = fp.s; if (A && Bt) { const A3 = [A.x, 0, A.z], B3 = [Bt.x, 0, Bt.z]; let dv = S3.norm(S3.sub(A3, B3)); if (S3.len(S3.sub(A3, B3)) < .05) dv = [0, 0, 1];
-      const perp = [-dv[2], 0, dv[0]], P = S3.add(S3.add(A3, S3.mul(dv, 1.7)), S3.add(S3.mul(perp, .55), [0, A.h * 1.02, 0])), ty = Bt.poseName === 'fall' ? .25 : Bt.poseName === 'sit' ? Bt.h * .55 : Bt.h * .72; return { P, T: [Bt.x, ty, Bt.z], fov } }
+      const perp = [-dv[2], 0, dv[0]], P = S3.add(S3.add(A3, S3.mul(dv, 2.9)), S3.add(S3.mul(perp, .8), [0, A.h * 1.02, 0])), ty = Bt.poseName === 'fall' ? .25 : Bt.poseName === 'sit' ? Bt.h * .55 : Bt.h * .72; return { P, T: [Bt.x, ty, Bt.z], fov } }
   }
   const half = d * Math.tan(rad_(fov) / 2) * (W / H), LIM = 3.4; T[0] = half >= LIM ? 0 : clamp(T[0], -LIM + half, LIM - half);
   const P = [T[0] + Math.sin(yaw) * Math.cos(pit) * d, T[1] + Math.sin(pit) * d, T[2] + Math.cos(yaw) * Math.cos(pit) * d];
@@ -102,7 +110,7 @@ function cameraAt(t) {
   const bi = phraseIdx(t), ci = bi, cur = CAMS[ci]; let pose = camPose(ci, t, bi);
   const u = clamp((t - cur.start) / .7);
   if (u < 1) { const pc = CAMS[Math.max(0, bi - 1)];
-    if (pc && pc.spec !== cur.spec && cur.spec.shot !== 'over_shoulder' && pc.spec.shot !== 'over_shoulder') {  // over-shoulder cuts are hard cuts: a blend would fly the camera through the bodies
+    if (pc && pc.spec !== cur.spec && !(cur.own && cur.spec.cut) && cur.spec.shot !== 'over_shoulder' && pc.spec.shot !== 'over_shoulder') {  // over-shoulder cuts are hard cuts: a blend would fly the camera through the bodies
       const pp = camPose(Math.max(0, bi - 1), t, Math.max(0, bi - 1)), e = E.inOut(u); pose = { P: lerp3(pp.P, pose.P, e), T: lerp3(pp.T, pose.T, e), fov: lerp(pp.fov, pose.fov, e) } } }
   return pose;
 }
@@ -119,6 +127,7 @@ function karaoke(t, p, s, y0, lh) {
       x.save(); x.translate(right - x.measureText(w).width / 2, y); x.scale(1 + sc, 1 + sc); x.textAlign = 'center'; x.fillStyle = hot ? RED : cur ? '#ffffff' : on ? FG : 'rgba(242,242,244,.38)'; x.fillText(w, 0, 0); x.restore(); right -= x.measureText(w).width + sp; wi++ }) });
 }
 function subtitle(t) {
+  if (STORY.no_subtitles) return;
   const p = phraseIdx(t), b = B[p] || {}; if (b.big || (b.visual && b.visual.hide_subtitle)) return;
   x.font = `700 38px ${K}`; x.direction = 'rtl'; const s = subLines(x, t, 600, 38, K), al = E.lin(s.lt / .18), lh = 54, y0 = 1075 - (s.lines.length - 1) * lh / 2;
   x.save(); x.fillStyle = 'rgba(8,4,14,.45)'; x.fillRect(0, 1075 - (s.lines.length) * lh / 2 - 14, W, s.lines.length * lh + 28); x.restore();
@@ -146,7 +155,7 @@ function inkGround(t) {  // sketchy horizontal strokes on the ground plane, stab
   x.lineCap = 'round'; for (let i = 0; i < 150; i++) { const u = Math.pow(R(), 1.6), y = y0 + 4 + u * (H - y0), len = 20 + u * 120 + R() * 60, x0 = R() * W - 20; x.strokeStyle = 'rgba(43,33,24,' + (.1 + u * .18).toFixed(3) + ')'; x.lineWidth = 1 + u * 1.5; x.beginPath(); x.moveTo(x0, y); x.lineTo(x0 + len, y + (R() - .5) * 3); x.stroke() }
 }
 function sky(wd) {
-  if (S3.ink) { x.drawImage(paperCanvas(), 0, 0); return } const g = x.createLinearGradient(0, 0, 0, H * .75); g.addColorStop(0, wd.sky[0]); g.addColorStop(1, wd.sky[1]); x.fillStyle = g; x.fillRect(0, 0, W, H) }
+  if (S3.fl) { const g = x.createLinearGradient(0, 0, 0, H * .6); g.addColorStop(0, '#8fc0de'); g.addColorStop(1, '#f6cfa3'); x.fillStyle = g; x.fillRect(0, 0, W, H); return } if (S3.ink) { x.drawImage(paperCanvas(), 0, 0); return } const g = x.createLinearGradient(0, 0, 0, H * .75); g.addColorStop(0, wd.sky[0]); g.addColorStop(1, wd.sky[1]); x.fillStyle = g; x.fillRect(0, 0, W, H) }
 function rain(t, cam) {
   const { w, since } = weatherAt(t); if (w !== 'rain') return; const a = clamp((t - since) / .8), T = cam.T;
   for (let i = 0; i < 40; i++) { const rx = T[0] + (((i * 37.7) % 6) - 3) * 1.2, rz = T[2] + (((i * 53.3) % 5) - 2.5) * 1.2, ph = (t * 1.4 + i * .37) % 1; S3.alpha = a * (1 - ph) * .6; S3.ring([rx, 0, rz], .05 + ph * .3, 'rgba(190,205,235,.7)', 1.3) }
@@ -164,14 +173,16 @@ function drawFrame(t) {
   let shake = 0; for (const q of PROPS) if (q.enter === 'drop' && !q.attach && q.died == null) { const d = t - (q.born + .45); if (d > 0 && d < .25) shake += .012 * (1 - d / .25) }
   const cam = cameraAt(t); let P = cam.P; if (punch) P = S3.add(cam.T, S3.mul(S3.sub(cam.P, cam.T), 1 - punch * 1.5)); if (shake) P = S3.add(P, [Math.sin(t * 90) * shake, Math.cos(t * 77) * shake, 0]);
   S3.setCamera(P, cam.T, cam.fov, H * .44);
-  S3.ink = STORY.look === 'ink'; S3.boil = Math.floor(t * 8); S3.paperK = .8 + .4 * lt.amb;
+  S3.fl = STORY.look === 'flat'; S3.ink = STORY.look === 'ink' || S3.fl; S3.boil = Math.floor(t * 8); S3.wobAmp = STORY.wobble == null ? 0 : +STORY.wobble; S3.paperK = .8 + .4 * lt.amb;
   sky(wd);
   const gcol = wd.ground.map(h => S3.shade(h, S3.light.amb * 1.6, 0));
-  if (S3.ink) { const pk = S3.paperK; S3.ground(x, [196 * pk, 170 * pk, 128 * pk], [214 * pk, 191 * pk, 150 * pk], [0, 0, 0], 0, {}); inkGround(t) }
+  if (S3.fl) { const hz = S3.proj([0, 0, -40]), y0 = hz ? Math.max(0, hz[1]) : H * .5; x.fillStyle = '#e6d3ad'; x.fillRect(0, y0, W, H - y0); x.strokeStyle = S3.INK; x.lineWidth = 4; x.beginPath(); x.moveTo(0, y0); x.lineTo(W, y0); x.stroke() }
+  else if (S3.ink) { const pk = S3.paperK; S3.ground(x, [196 * pk, 170 * pk, 128 * pk], [214 * pk, 191 * pk, 150 * pk], [0, 0, 0], 0, {}); inkGround(t) }
   else S3.ground(x, gcol[0], gcol[1], S3.rgb(wd.grid[0]), wd.grid[1], { step: wd.step || 1 });
   wd.build();
   dust(t);
-  const speaker = b.speaker, env = envAt(t);
+  let env = envAt(t); if (S3.ink) { let e = 0; for (let i = 0; i < 8; i++) e += envAt(Math.max(0, t - i * .04)); env = e / 8 * .6 }  // ink: smoothed, gentler speech motion (no per-frame arm jitter)
+  const speaker = b.speaker;
   for (const id in ACT) { const st = actorState(ACT[id], t); if (!st) { ACT[id].rig = null; continue } ACT[id].st = st; ACT[id].rig = SM3.drawFigure(st, t, speaker === id, env, st.ph0) }
   for (const p of PROPS) {
     const age = t - p.born; if (age < 0 || (p.died != null && t > p.died + .25)) continue; const f = PR3[p.type]; if (!f) throw new Error('unknown prop ' + p.type);
@@ -199,8 +210,8 @@ function drawFrame(t) {
   subtitle(t); bigText(t);
   for (const f of FADES) { const d = Math.abs(t - f); if (d < .2) { x.fillStyle = `rgba(16,8,24,${1 - d / .2})`; x.fillRect(0, 0, W, H) } }
   // framing QA: the focus actor's head must stay inside the frame once the camera has settled
-  const spec = CAMS[bi].spec, fa = spec.focus && ACT[spec.focus] && ACT[spec.focus].rig;
-  if (fa && t - CAMS[bi].start > 1 && t - _qaT > .5 && !(b.visual && b.visual.hide_subtitle && false)) { const hp = S3.proj(fa.head); if (hp && (hp[0] < 30 || hp[0] > W - 30 || hp[1] < 24 || hp[1] > 1000)) { window.QA.push({ t: +t.toFixed(2), what: 'framing: focus head outside safe frame', x: Math.round(hp[0]), y: Math.round(hp[1]) }); _qaT = t } }
+  const sg = segAt(bi, t, bi), spec = sg.spec, fa = spec.focus && ACT[spec.focus] && ACT[spec.focus].rig;
+  if (fa && t - sg.start > 1 && t - _qaT > .5 && !(b.visual && b.visual.hide_subtitle && false)) { const hp = S3.proj(fa.head); if (hp && (hp[0] < 30 || hp[0] > W - 30 || hp[1] < 24 || hp[1] > 1000)) { window.QA.push({ t: +t.toFixed(2), what: 'framing: focus head outside safe frame', x: Math.round(hp[0]), y: Math.round(hp[1]) }); _qaT = t } }
 }
 window.VF_RENDERERS = window.VF_RENDERERS || {}; window.VF_RENDERERS.stickman3d = {
   async init() { build() },

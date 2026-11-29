@@ -79,6 +79,12 @@ def main():
     va = sub.add_parser("visual-audit", help="audit visual-direction structure; does not judge emotional meaning"); va.add_argument("--story", required=True)
     lt = sub.add_parser("lint"); lt.add_argument("--story", required=True); lt.add_argument("--style", choices=STYLE_CHOICES, required=True); lt.add_argument("--platform", choices=list(PLATFORMS), default="tiktok")
     dr = sub.add_parser("draft", help="draft a stick story JSON from plain text lines (rule based starting point)"); dr.add_argument("--text", required=True); dr.add_argument("--out", required=True); dr.add_argument("--template", choices=["dialogue", "listicle", "before_after"], default="dialogue"); dr.add_argument("--cta", help="red second line on the end card"); dr.add_argument("--name", default="draft_story")
+    ci = sub.add_parser("cinema", help="run the cinema crew (set, continuity, director, camera) on a story and write the directed story + shot list"); ci.add_argument("--story", required=True); ci.add_argument("--out", required=True); ci.add_argument("--report")
+    wr = sub.add_parser("write", help="writers' room: check a script (vf-script/1), compile it to a story, or list the voice lines to record. Output is JSON."); wr.add_argument("action", choices=["check", "compile", "voices"]); wr.add_argument("--script", required=True); wr.add_argument("--out")
+    sr = sub.add_parser("showrun", help="run one round of the crew loop (writers, voices, cinema, notes back, producer length check); JSON report"); sr.add_argument("--script", required=True); sr.add_argument("--wavs", nargs="*", help="recorded line WAVs in order (real timing)"); sr.add_argument("--target", nargs=2, type=float, default=[60, 90]); sr.add_argument("--out-dir", required=True); sr.add_argument("--round", type=int, default=1)
+    pr = sub.add_parser("produce", help="script -> check -> compile -> cinema crew -> render -> QA. Placeholder voice unless --wavs (one WAV per line, in order) is given"); pr.add_argument("--script", required=True); pr.add_argument("--out-dir", required=True); pr.add_argument("--wavs", nargs="*"); pr.add_argument("--frames", help="render only a frame range, for tests")
+    sub.add_parser("selfcheck", help="one command: doctor, unit tests, example script check, and a 6-frame test render. Prints PASS or FAIL per step")
+    cr = sub.add_parser("crew", help="machine-readable list of the departments (writers, set, continuity, director, camera): inputs, outputs, commands")
     vv = sub.add_parser("validate"); vv.add_argument("--story", required=True); vv.add_argument("--style", choices=STYLE_CHOICES, required=True)
     r = sub.add_parser("render"); r.add_argument("--story", required=True); r.add_argument("--style", choices=STYLE_CHOICES, required=True)
     r.add_argument("--voice"); r.add_argument("--placeholder-voice", action="store_true"); r.add_argument("--out", required=True)
@@ -91,6 +97,67 @@ def main():
         report = VISUAL_AUDIT.inspect(json.load(open(a.story, encoding="utf-8")))
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 1 if report["issues"] else 0
+    if a.cmd == "cinema":
+        from core import cinema as CIN
+        st, rep = CIN.direct(json.load(open(a.story, encoding="utf-8"))); st.pop("cinema_applied", None)
+        json.dump(st, open(a.out, "w"), ensure_ascii=False, indent=1)
+        if a.report: open(a.report, "w", encoding="utf-8").write(CIN.shot_list_md(st, rep))
+        print("wrote", a.out, "| min separation", rep.get("min_separation_m"), "m | warnings:", rep["warnings"] or "none"); return 0
+    if a.cmd == "showrun":
+        from core import showrunner as SR, voices_assemble as VA
+        sc = json.load(open(a.script, encoding="utf-8")); os.makedirs(a.out_dir, exist_ok=True); durs = None
+        if a.wavs:
+            import wave; durs = [wave.open(w).getnframes() / wave.open(w).getframerate() for w in a.wavs]
+        res = SR.run(sc, durs, tuple(a.target), None, a.round); story = res.pop("story", None)
+        if story is not None:
+            json.dump(story, open(f"{a.out_dir}/story.directed.json", "w"), ensure_ascii=False, indent=1)
+            if a.wavs: res["voice_track"] = VA.assemble(a.wavs, f"{a.out_dir}/voice.wav", res["pauses"]["gap"], res["pauses"]["lead"], res["pauses"]["tail"])
+        json.dump(res, open(f"{a.out_dir}/round{a.round}.json", "w"), ensure_ascii=False, indent=1)
+        print(json.dumps({k: res[k] for k in res if k not in ("notes",)}, ensure_ascii=False)); [print(f"[{n['level']}] {n['from']} -> {n['to']} {n['code']}: {n['msg']} | {n['suggest']}") for n in res["notes"]]
+        return 0 if res["status"] == "ready" else 2
+    if a.cmd == "selfcheck":
+        steps = [("doctor", [sys.executable, "vf.py", "doctor"]), ("unit tests", [sys.executable, "-m", "unittest", "discover", "-s", "tests"]),
+                 ("example script check", [sys.executable, "vf.py", "write", "check", "--script", "stories/scripts/firaq_bisabab_alab.script.json"]),
+                 ("test render (6 frames)", [sys.executable, "vf.py", "produce", "--script", "stories/scripts/firaq_bisabab_alab.script.json", "--out-dir", "build/selfcheck", "--frames", "0:6"])]
+        bad = 0
+        for name, cmd in steps:
+            r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT); ok = r.returncode == 0; bad += not ok
+            print(("PASS " if ok else "FAIL ") + name)
+            if not ok: print((r.stdout + r.stderr)[-1500:])
+        print("SELFCHECK " + ("PASS: ready to produce" if not bad else "FAIL: fix the step above, then rerun")); return 1 if bad else 0
+    if a.cmd == "produce":
+        from core import writers as WR, showrunner as SR, voices_assemble as VA
+        sc = json.load(open(a.script, encoding="utf-8")); issues = WR.check.validate(sc)
+        if WR.check.errors(issues): print(json.dumps({"ok": False, "issues": issues}, ensure_ascii=False, indent=1)); return 1
+        os.makedirs(a.out_dir, exist_ok=True); story_path = f"{a.out_dir}/story.json"
+        for i in issues: print(f"WARN {i['code']} {i['path']}: {i['msg']}")
+        if a.wavs:
+            import wave; durs = []
+            for w in a.wavs:
+                with wave.open(w) as f: durs.append(f.getnframes() / f.getframerate())
+            res = SR.run(sc, durs, (60, 90)); story = res.pop("story"); voice = f"{a.out_dir}/voice.wav"; VA.assemble(a.wavs, voice, res["pauses"]["gap"], res["pauses"]["lead"], res["pauses"]["tail"]); story["cinema_applied"] = True
+            json.dump(res, open(f"{a.out_dir}/round1.json", "w"), ensure_ascii=False, indent=1); [print(f"NOTE [{n['level']}] {n['from']}->{n['to']} {n['code']}: {n['msg']}") for n in res["notes"]]
+            voice_args = ["--voice", voice]
+        else:
+            story = WR.compile_story(sc); voice_args = ["--placeholder-voice"]; print("NOTE placeholder voice (tone, not speech): record the lines with `vf.py write voices`, then pass --wavs")
+        json.dump(story, open(story_path, "w"), ensure_ascii=False, indent=1)
+        cmd = [sys.executable, "vf.py", "render", "--story", story_path, "--style", "stickman3d", "--out", a.out_dir + "/render"] + voice_args + (["--frames", a.frames] if a.frames else [])
+        return subprocess.run(cmd, cwd=ROOT).returncode
+    if a.cmd == "crew":
+        from core import crew as CREW
+        print(json.dumps(CREW.CREW, ensure_ascii=False, indent=1)); return 0
+    if a.cmd == "write":
+        from core import writers as WR
+        sc = json.load(open(a.script, encoding="utf-8")); issues = WR.check.validate(sc); bad = WR.check.errors(issues)
+        if a.action == "check":
+            print(json.dumps({"ok": not bad, "errors": len(bad), "warnings": len(issues) - len(bad), "issues": issues}, ensure_ascii=False, indent=1)); return 1 if bad else 0
+        if bad:
+            print(json.dumps({"ok": False, "issues": issues}, ensure_ascii=False, indent=1)); return 1
+        res = WR.compile_story(sc) if a.action == "compile" else WR.voice_sheet(sc)
+        txt = json.dumps(res, ensure_ascii=False, indent=1)
+        if a.out: open(a.out, "w", encoding="utf-8").write(txt); print(json.dumps({"ok": True, "wrote": a.out}))
+        else: print(txt)
+        return 0
     if a.cmd == "validate":
         story = json.load(open(a.story, encoding="utf-8"))
         try: default_style, render_styles, selected_style = resolve_render_plan(story, a.style)
@@ -114,6 +181,9 @@ def main():
     os.makedirs(frames, exist_ok=True)
     if a.resume: os.environ["VF_RESUME"] = "1"
     story = json.load(open(a.story, encoding="utf-8")); name = story.get("name", "video")
+    if story.get("cinema") and not story.get("cinema_applied"):
+        from core import cinema as CIN
+        story, _rep = CIN.direct(story); story["cinema_applied"] = True; print("cinema crew applied:", "; ".join(_rep["warnings"]) or "no warnings")
     try: default_style, render_styles, selected_style = resolve_render_plan(story, a.style)
     except ValueError as ex: raise SystemExit(str(ex))
     errs = VAL.check(story, selected_style)

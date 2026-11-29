@@ -1,0 +1,600 @@
+{
+ "name": "hob_min_taraf_wahid",
+ "lang": "ar",
+ "genre": "philosophy",
+ "visual_director": true,
+ "captions": "karaoke",
+ "progress_bar": true,
+ "look": "ink",
+ "meta": {
+  "title": "حبّ من طرف واحد",
+  "fiction": true
+ },
+ "arc": {
+  "pain": 5,
+  "turn": 10,
+  "hope": 14
+ },
+ "cast": {
+  "murad": {
+   "kind": "adult",
+   "scale": 1.04,
+   "color": "#e6bf94",
+   "top": "#7a5a44",
+   "legs": "#4a4038",
+   "outfit": "coat",
+   "accent": "scarf",
+   "head": 1.04,
+   "build": 1.0,
+   "feat": {
+    "stache": true,
+    "beardColor": "#2b2118",
+    "prop": "satchel"
+   },
+   "voice_hz": 120
+  },
+  "nour": {
+   "kind": "adult",
+   "scale": 0.97,
+   "color": "#f0d3b6",
+   "top": "#2f7f86",
+   "outfit": "gown",
+   "sash": "#b0644d",
+   "head": 1.05,
+   "feat": {
+    "hair": "long",
+    "hairColor": "#241a16"
+   },
+   "voice_hz": 210
+  }
+ },
+ "phrases": [
+  "أحبّها منذ سنوات، ولم تعلم يوماً.",
+  "كان يظنّ أن الحبّ يكفي ليصل صوتُه إليها.",
+  "كتب لها رسائل كثيرة، ثم طواها ولم يرسلها.",
+  "كانت تبتسم له كما تبتسم لكل الناس.",
+  "وكان يقرأ في ابتسامتها وعداً لم تقله.",
+  "ثم رآها يوماً تضحك مع غيره، فانكسر شيءٌ في الداخل.",
+  "لم تكن قد خانته، فهي لم تعده بشيء أصلاً.",
+  "الحبّ من طرف واحد ليس عيباً فيك، ولا هو دليل أنك أقلّ.",
+  "هو شعورٌ صادق وُلد في المكان الخطأ.",
+  "وتبقى الحقيقة: من أحبّ بصدق لا يخسر شيئاً من قيمته.",
+  "حين قال لها الحقيقة أخيراً، لم يطلب منها أن تبادله.",
+  "قالت بلطف: أنا ممتنّة لصدقك، لكن قلبي ليس هناك.",
+  "كان الجواب مؤلماً، لكنه كان أخفّ من انتظارٍ بلا نهاية.",
+  "شكرها، ومشى، ولم يلتفت ليرى إن كانت تراقبه.",
+  "أن تُحبّ بلا مقابل يعلّمك أن تعطي دون أن تُحاسب.",
+  "وأن تُحبّ نفسك أولاً، فلا تتسوّل قلباً لا يريدك.",
+  "ما الحبّ الذي تنتظره؟ وهل نسيتَ أن تحبّ نفسك؟"
+ ],
+ "scenes": [
+  {
+   "type": "stick",
+   "from": 0,
+   "world": "street",
+   "visual_language": "stickman3d"
+  }
+ ],
+ "beats": [
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.3,
+     "pose": "stand",
+     "mood": "shy",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "nour",
+     "x": 0.75,
+     "pose": "walk",
+     "mood": "happy",
+     "gaze": "away",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "establish",
+    "subtext": "He loves her quietly.",
+    "action": "He watches her walk past.",
+    "camera": {
+     "shot": "wide",
+     "move": "push",
+     "focus": "murad"
+    }
+   },
+   "world": "street",
+   "light": "warm",
+   "weather": "none"
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.4,
+     "pose": "hold",
+     "mood": "worried",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "nour",
+     "x": 0.9,
+     "pose": "stand",
+     "mood": "neutral",
+     "gaze": "away",
+     "dir": -1,
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "Belief that love is audible.",
+    "action": "He holds a folded letter.",
+    "camera": {
+     "shot": "close",
+     "move": "push",
+     "focus": "murad"
+    }
+   }
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.5,
+     "pose": "sit",
+     "mood": "sad",
+     "gaze": "down",
+     "dir": 1
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "Unsent words.",
+    "action": "He sits writing, then folds the page.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "murad"
+    }
+   },
+   "world": "room",
+   "light": "day",
+   "weather": "none"
+  },
+  {
+   "speaker": "nour",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.3,
+     "pose": "stand",
+     "mood": "shy",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "nour",
+     "x": 0.7,
+     "pose": "wave",
+     "mood": "happy",
+     "gaze": "toward",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "Kindness is not love.",
+    "action": "She waves politely.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "murad"
+    }
+   },
+   "world": "street",
+   "light": "day",
+   "weather": "none"
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.45,
+     "pose": "think",
+     "mood": "worried",
+     "gaze": "up",
+     "dir": 1
+    },
+    {
+     "id": "nour",
+     "x": 0.9,
+     "pose": "stand",
+     "mood": "neutral",
+     "gaze": "away",
+     "dir": -1,
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "He reads promises into a smile.",
+    "action": "He turns the smile over in his mind.",
+    "camera": {
+     "shot": "close",
+     "move": "push",
+     "focus": "murad"
+    }
+   }
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.25,
+     "pose": "slump",
+     "mood": "sad",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "nour",
+     "x": 0.78,
+     "pose": "stand",
+     "mood": "happy",
+     "gaze": "away",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "turn",
+    "subtext": "The truth arrives.",
+    "action": "He sees her laughing with someone else.",
+    "camera": {
+     "shot": "wide",
+     "move": "pull",
+     "focus": "murad"
+    }
+   },
+   "world": "room",
+   "light": "warm",
+   "weather": "none"
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.45,
+     "pose": "stand",
+     "mood": "tired",
+     "gaze": "down",
+     "dir": 1
+    },
+    {
+     "id": "nour",
+     "x": 0.9,
+     "pose": "stand",
+     "mood": "neutral",
+     "gaze": "away",
+     "dir": -1,
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "pause",
+    "subtext": "She owed him nothing.",
+    "action": "He stands still, understanding.",
+    "camera": {
+     "shot": "close",
+     "move": "hold",
+     "focus": "murad"
+    }
+   }
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.5,
+     "pose": "stand",
+     "mood": "neutral",
+     "gaze": "toward",
+     "dir": 1
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "He speaks to himself.",
+    "action": "He lifts his head.",
+    "camera": {
+     "shot": "close",
+     "move": "push",
+     "focus": "murad"
+    }
+   },
+   "world": "room",
+   "light": "day",
+   "weather": "none"
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.5,
+     "pose": "open_hands",
+     "mood": "sad",
+     "gaze": "toward",
+     "dir": 1
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "An honest feeling in the wrong place.",
+    "action": "His open hands hold nothing.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "murad"
+    }
+   }
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.5,
+     "pose": "stand",
+     "mood": "relieved",
+     "gaze": "toward",
+     "dir": 1
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "Worth does not depend on being chosen.",
+    "action": "He breathes out.",
+    "camera": {
+     "shot": "close",
+     "move": "push",
+     "focus": "murad"
+    }
+   }
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.3,
+     "pose": "stand",
+     "mood": "shy",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "nour",
+     "x": 0.7,
+     "pose": "listen",
+     "mood": "neutral",
+     "gaze": "toward",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "turn",
+    "subtext": "He tells her, asking nothing.",
+    "action": "He speaks, she listens.",
+    "camera": {
+     "shot": "medium",
+     "move": "hold",
+     "focus": "murad"
+    }
+   },
+   "world": "street",
+   "light": "warm",
+   "weather": "none"
+  },
+  {
+   "speaker": "nour",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.3,
+     "pose": "stand",
+     "mood": "sad",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "nour",
+     "x": 0.7,
+     "pose": "hold_hand",
+     "mood": "worried",
+     "gaze": "toward",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "reaction",
+    "subtext": "A kind, clear no.",
+    "action": "She answers gently.",
+    "camera": {
+     "shot": "close",
+     "move": "hold",
+     "focus": "nour"
+    }
+   }
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.45,
+     "pose": "stand",
+     "mood": "relieved",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "nour",
+     "x": 0.9,
+     "pose": "stand",
+     "mood": "neutral",
+     "gaze": "away",
+     "dir": -1,
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "pause",
+    "subtext": "Relief inside the pain.",
+    "action": "He nods slowly.",
+    "camera": {
+     "shot": "close",
+     "move": "hold",
+     "focus": "murad"
+    }
+   },
+   "world": "room",
+   "light": "day",
+   "weather": "none"
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.35,
+     "pose": "walk",
+     "mood": "neutral",
+     "gaze": "away",
+     "dir": 1
+    },
+    {
+     "id": "nour",
+     "x": 0.7,
+     "pose": "stand",
+     "mood": "neutral",
+     "gaze": "toward",
+     "dir": -1
+    }
+   ],
+   "visual": {
+    "intent": "release",
+    "subtext": "He leaves with dignity.",
+    "action": "He walks away, upright.",
+    "camera": {
+     "shot": "wide",
+     "move": "pull",
+     "focus": "murad"
+    }
+   }
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.5,
+     "pose": "walk",
+     "mood": "relieved",
+     "gaze": "forward",
+     "dir": 1
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "Giving without keeping accounts.",
+    "action": "He walks, shoulders open.",
+    "camera": {
+     "shot": "medium",
+     "move": "push",
+     "focus": "murad"
+    }
+   },
+   "world": "room",
+   "light": "warm",
+   "weather": "none"
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.5,
+     "pose": "stand",
+     "mood": "happy",
+     "gaze": "toward",
+     "dir": 1
+    }
+   ],
+   "visual": {
+    "intent": "build",
+    "subtext": "Self-worth first.",
+    "action": "He smiles faintly.",
+    "camera": {
+     "shot": "close",
+     "move": "push",
+     "focus": "murad"
+    }
+   }
+  },
+  {
+   "speaker": "murad",
+   "actors": [
+    {
+     "id": "murad",
+     "x": 0.5,
+     "pose": "point",
+     "mood": "neutral",
+     "gaze": "toward",
+     "dir": 1
+    },
+    {
+     "id": "nour",
+     "x": 0.9,
+     "pose": "stand",
+     "mood": "neutral",
+     "gaze": "away",
+     "dir": -1,
+     "show": false
+    }
+   ],
+   "visual": {
+    "intent": "question",
+    "subtext": "Question to the viewer.",
+    "action": "He points at the viewer.",
+    "camera": {
+     "shot": "close",
+     "move": "push",
+     "focus": "murad"
+    }
+   },
+   "world": "room",
+   "light": "day",
+   "weather": "none",
+   "big": [
+    {
+     "text": "من تنتظر؟"
+    },
+    {
+     "text": "ونفسك؟",
+     "color": "red"
+    }
+   ]
+  }
+ ]
+}

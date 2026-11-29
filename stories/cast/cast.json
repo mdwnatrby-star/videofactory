@@ -1,0 +1,211 @@
+{
+ "_note": "Candidate cast for the ink look (stickman3d). Heroes are options until the user picks one; supporting characters work with any hero. Keys follow the story cast format: kind, scale, color (skin tint), top, legs, outfit (robe|coat|dress), accent (cap, scarf, hat, turban), head (head size factor), build (torso width factor), feat {hair: short|tuft|bun|long, hairColor, beard: full|goatee, stache, beardColor, glasses, hood, hoodColor, prop: backpack|cane|satchel}.",
+ "heroes": {
+  "murad": {
+   "name_ar": "مراد",
+   "name_en": "Murad",
+   "role": "The Wanderer: a quiet thinker who walks, notices, and asks one question per story.",
+   "silhouette": "Tall, long coat, big round bald head.",
+   "signature": "Red scarf, shoulder satchel, thick expressive brows, thin moustache.",
+   "cast": {
+    "kind": "adult",
+    "scale": 1.04,
+    "color": "#e6bf94",
+    "top": "#7a5a44",
+    "legs": "#4a4038",
+    "outfit": "coat",
+    "accent": "scarf",
+    "head": 1.04,
+    "build": 1.0,
+    "feat": {
+     "stache": true,
+     "beardColor": "#2b2118",
+     "prop": "satchel"
+    }
+   }
+  },
+  "zein": {
+   "name_ar": "زين",
+   "name_en": "Zein",
+   "role": "The Dreamer: a young person starting out, full of questions, makes the mistakes the viewer recognises.",
+   "silhouette": "Slightly smaller, big head, backpack bump, messy tuft.",
+   "signature": "Round glasses, hair tuft, teal hoodie, backpack.",
+   "cast": {
+    "kind": "adult",
+    "scale": 0.94,
+    "color": "#f3d9bd",
+    "top": "#4f8a8b",
+    "legs": "#3d4a5a",
+    "head": 1.1,
+    "build": 1.05,
+    "feat": {
+     "hair": "tuft",
+     "glasses": true,
+     "prop": "backpack"
+    }
+   }
+  },
+  "hakim": {
+   "name_ar": "حكيم",
+   "name_en": "Hakim",
+   "role": "The Storyteller: an older man who tells the story and gives the quiet turn at the end.",
+   "silhouette": "Solid, slightly stooped, cap and white beard, cane.",
+   "signature": "White full beard, flat cap, waistcoat, wooden cane.",
+   "cast": {
+    "kind": "adult",
+    "scale": 0.97,
+    "color": "#e6bf94",
+    "top": "#8a7a60",
+    "legs": "#5a5048",
+    "outfit": "coat",
+    "accent": "cap",
+    "head": 1.06,
+    "build": 1.12,
+    "feat": {
+     "beard": "full",
+     "beardColor": "#e9e2d0",
+     "stache": false,
+     "prop": "cane"
+    }
+   }
+  },
+  "nour": {
+   "name_ar": "نور",
+   "name_en": "Nour",
+   "role": "The Light: a graceful, grounded young woman who leads stories about choices, family and self-worth; warm, sharp, never a victim.",
+   "silhouette": "Cinched waist, long flowing skirt, long dark hair; elegant hourglass line.",
+   "signature": "Long wavy hair, teal flared gown with a wide rust sash, calm direct gaze.",
+   "cast": {
+    "kind": "adult",
+    "scale": 0.97,
+    "color": "#f0d3b6",
+    "top": "#2f7f86",
+    "outfit": "gown",
+    "sash": "#b0644d",
+    "head": 1.05,
+    "feat": {
+     "hair": "long",
+     "hairColor": "#241a16"
+    }
+   }
+  },
+  "nour_abaya": {
+   "name_ar": "نور (عباءة)",
+   "name_en": "Nour, abaya variant",
+   "role": "Same character, modest variant for audiences who prefer it.",
+   "silhouette": "Long flowing abaya, soft headscarf, graceful straight line.",
+   "signature": "Dusty-rose headscarf, deep navy abaya.",
+   "cast": {
+    "kind": "adult",
+    "scale": 0.97,
+    "color": "#f0d3b6",
+    "top": "#2b3b5c",
+    "outfit": "abaya",
+    "head": 1.05,
+    "feat": {
+     "hijab": true,
+     "hijabColor": "#c98a96"
+    }
+   }
+  },
+  "murad_suit": {
+   "name_ar": "مراد (بدلة)",
+   "name_en": "Murad in suit",
+   "role": "Murad, office/modern variant.",
+   "silhouette": "Fitted jacket to the hip, white shirt, tie.",
+   "signature": "Dark suit, burgundy tie.",
+   "cast": {
+    "kind": "adult",
+    "scale": 1.04,
+    "color": "#e6bf94",
+    "top": "#2e3a4f",
+    "legs": "#262c3a",
+    "head": 1.04,
+    "build": 1.0,
+    "outfit": "suit",
+    "tie": "#a8322f",
+    "feat": {
+     "stache": true,
+     "beardColor": "#2b2118"
+    }
+   }
+  }
+ },
+ "supporting": {
+  "layla": {
+   "name_ar": "ليلى",
+   "name_en": "Layla",
+   "role": "The Heart: asks the honest question, sees what the hero avoids.",
+   "silhouette": "Dress line, long hair behind the head.",
+   "signature": "Long dark hair, rust dress.",
+   "cast": {
+    "kind": "adult",
+    "scale": 0.95,
+    "color": "#f3d9bd",
+    "top": "#b0644d",
+    "outfit": "dress",
+    "head": 1.05,
+    "feat": {
+     "hair": "long"
+    }
+   }
+  },
+  "yassine": {
+   "name_ar": "ياسين",
+   "name_en": "Yassine",
+   "role": "The Child: simple questions that break the hero's certainty.",
+   "silhouette": "Small body, oversized head, cap.",
+   "signature": "Green top, flat cap, huge curious eyes.",
+   "cast": {
+    "kind": "child",
+    "color": "#c99a72",
+    "top": "#6d8a5a",
+    "legs": "#4a4038",
+    "accent": "cap",
+    "head": 1.15
+   }
+  },
+  "gharib": {
+   "name_ar": "الغريب",
+   "name_en": "The Stranger",
+   "role": "The Shadow: fate, the inner voice, the temptation. Appears, says one line, leaves.",
+   "silhouette": "Tallest figure, hooded cloak to the knee.",
+   "signature": "Dark hood, long coat, no smile.",
+   "cast": {
+    "kind": "adult",
+    "scale": 1.1,
+    "color": "#f3d9bd",
+    "top": "#3b3a46",
+    "legs": "#2b2a33",
+    "outfit": "coat",
+    "head": 0.98,
+    "build": 1.05,
+    "feat": {
+     "hood": true,
+     "hoodColor": "#3b3a46"
+    }
+   }
+  },
+  "ummsalem": {
+   "name_ar": "أم سالم",
+   "name_en": "Umm Salem",
+   "role": "The Keeper: grandmother figure who holds the family memory and the proverb.",
+   "silhouette": "Short, round, hair bun, cane.",
+   "signature": "Grey hair bun, plum dress, cane.",
+   "cast": {
+    "kind": "adult",
+    "scale": 0.9,
+    "color": "#e6bf94",
+    "top": "#7a6a8f",
+    "outfit": "dress",
+    "head": 1.08,
+    "build": 1.1,
+    "feat": {
+     "hair": "bun",
+     "hairColor": "#8d887a",
+     "prop": "cane"
+    }
+   }
+  }
+ }
+}

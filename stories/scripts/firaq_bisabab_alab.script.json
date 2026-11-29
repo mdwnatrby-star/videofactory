@@ -1,0 +1,507 @@
+{
+ "format": "vf-script/1",
+ "name": "firaq_bisabab_alab",
+ "title": "فراق بسبب الأب",
+ "lang": "ar",
+ "genre": "philosophy",
+ "look": "flat",
+ "fiction": true,
+ "logline": "Two lovers are parted by the girl's father; the young man answers with dignity and work, and years later the father softens.",
+ "theme": "Love that respects does not break anyone; it waits with dignity.",
+ "target_seconds": [
+  45,
+  90
+ ],
+ "characters": {
+  "murad": {
+   "role": "The suitor",
+   "want": "To marry Nour with her father's blessing.",
+   "flaw": "Pride in being worthy; he walks away rather than fight.",
+   "voice": {
+    "gender": "male",
+    "age": "young",
+    "pace": "slow",
+    "style": "Calm, respectful, low voice; swallows emotion instead of showing anger."
+   },
+   "cast": {
+    "scale": 1.04,
+    "color": "#e6bf94",
+    "top": "#3a4a63",
+    "legs": "#262c3a",
+    "head": 1.04,
+    "build": 1.0,
+    "outfit": "suit",
+    "tie": "#a8322f",
+    "feat": {
+     "hair": "short",
+     "hairColor": "#2b2118"
+    }
+   }
+  },
+  "nour": {
+   "role": "The daughter",
+   "want": "To keep her love and her father both.",
+   "flaw": "Cannot oppose her father out loud.",
+   "voice": {
+    "gender": "female",
+    "age": "young",
+    "pace": "slow",
+    "style": "Soft, honest, hurt but never bitter; slows down on painful words."
+   },
+   "cast": {
+    "scale": 0.97,
+    "color": "#f0d3b6",
+    "top": "#2f7f86",
+    "outfit": "gown",
+    "sash": "#b0644d",
+    "head": 1.05,
+    "feat": {
+     "hair": "long",
+     "hairColor": "#241a16"
+    }
+   }
+  },
+  "hakim": {
+   "role": "The father",
+   "want": "To protect his daughter from a future he fears.",
+   "flaw": "Fear turns into stubbornness.",
+   "voice": {
+    "gender": "male",
+    "age": "elder",
+    "pace": "slow",
+    "style": "Firm, deep, formal; short sentences; softens only at the end."
+   },
+   "cast": {
+    "scale": 0.97,
+    "color": "#e6bf94",
+    "top": "#8a7a60",
+    "legs": "#5a5048",
+    "outfit": "coat",
+    "accent": "",
+    "head": 1.06,
+    "build": 1.12,
+    "feat": {
+     "beard": "goatee",
+     "beardColor": "#e9e2d0",
+     "prop": "cane"
+    }
+   }
+  }
+ },
+ "scenes": [
+  {
+   "id": "S1",
+   "place": "street at dusk, where they meet",
+   "world": "street",
+   "light": "warm",
+   "role": "hook",
+   "purpose": "Meet the lovers at dusk.",
+   "conflict_or_change": "See lines: the emotional state changes by the last line of the scene.",
+   "characters": [
+    "murad",
+    "nour"
+   ],
+   "staging": {
+    "murad": {
+     "x": 0.3
+    },
+    "nour": {
+     "x": 0.7
+    }
+   },
+   "lines": [
+    {
+     "speaker": "nour",
+     "text": "أحببتُ مراداً، وأحبّني بصدق.",
+     "mood": "happy",
+     "pose": "stand",
+     "gaze": "toward",
+     "intent": "establish",
+     "subtext": "Mutual love.",
+     "action": "They stand together, happy.",
+     "to": "murad",
+     "others": {
+      "murad": {
+       "mood": "happy",
+       "pose": "stand"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "place": "the father's living room",
+   "world": "room",
+   "light": "day",
+   "role": "setup",
+   "purpose": "The proposal at the father's house.",
+   "conflict_or_change": "See lines: the emotional state changes by the last line of the scene.",
+   "characters": [
+    "murad",
+    "nour",
+    "hakim"
+   ],
+   "staging": {
+    "murad": {
+     "x": 0.2
+    },
+    "nour": {
+     "x": 0.85,
+     "z": -0.35
+    },
+    "hakim": {
+     "x": 0.6
+    }
+   },
+   "lines": [
+    {
+     "speaker": "murad",
+     "text": "جئتُ أطلب يدها من أبيها، بكل احترام.",
+     "mood": "shy",
+     "pose": "stand",
+     "gaze": "toward",
+     "intent": "build",
+     "subtext": "Asking with respect.",
+     "action": "He asks her father for her hand.",
+     "to": "hakim",
+     "others": {
+      "nour": {
+       "mood": "worried",
+       "pose": "stand"
+      },
+      "hakim": {
+       "mood": "neutral",
+       "pose": "cross_arms"
+      }
+     }
+    },
+    {
+     "speaker": "hakim",
+     "text": "لا يا بني. ابنتي لها مستقبل آخر، ولن أغيّر رأيي.",
+     "mood": "angry",
+     "pose": "point",
+     "gaze": "toward",
+     "intent": "turn",
+     "subtext": "The refusal.",
+     "action": "The father refuses firmly.",
+     "to": "murad",
+     "others": {
+      "murad": {
+       "mood": "worried",
+       "pose": "stand"
+      },
+      "nour": {
+       "mood": "sad",
+       "pose": "stand"
+      }
+     }
+    },
+    {
+     "speaker": "murad",
+     "text": "أعطني فرصةً أُثبت لك فيها صدقي.",
+     "mood": "sad",
+     "pose": "open_hands",
+     "gaze": "toward",
+     "intent": "build",
+     "subtext": "A humble plea.",
+     "action": "He pleads with open hands.",
+     "to": "hakim",
+     "present": [
+      "murad",
+      "hakim"
+     ],
+     "others": {
+      "hakim": {
+       "mood": "neutral",
+       "pose": "cross_arms"
+      }
+     }
+    },
+    {
+     "speaker": "hakim",
+     "text": "انتهى الأمر. ولا تلتقيا بعد اليوم.",
+     "mood": "angry",
+     "pose": "point",
+     "gaze": "toward",
+     "intent": "build",
+     "subtext": "Final word.",
+     "action": "The father ends it.",
+     "to": "murad",
+     "present": [
+      "murad",
+      "hakim"
+     ],
+     "others": {
+      "murad": {
+       "mood": "sad",
+       "pose": "stand"
+      }
+     }
+    },
+    {
+     "speaker": "nour",
+     "text": "حاولتُ أن أقنعه، لكن خوفه عليّ كان أقوى من كلامي.",
+     "mood": "sad",
+     "pose": "hold_hand",
+     "gaze": "down",
+     "intent": "pause",
+     "subtext": "Her helplessness.",
+     "action": "She holds her hand to her chest.",
+     "present": [
+      "nour"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "place": "street, Murad leaves",
+   "world": "street",
+   "light": "day",
+   "role": "conflict",
+   "purpose": "Murad leaves with dignity.",
+   "conflict_or_change": "See lines: the emotional state changes by the last line of the scene.",
+   "characters": [
+    "murad"
+   ],
+   "staging": {
+    "murad": {
+     "x": 0.35
+    }
+   },
+   "lines": [
+    {
+     "speaker": "murad",
+     "text": "لم أجادله. احترمتُ أباها، ومشيتُ وقلبي ثقيل.",
+     "mood": "sad",
+     "pose": "walk",
+     "gaze": "away",
+     "intent": "release",
+     "subtext": "He walks away.",
+     "action": "He leaves without arguing."
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "place": "Nour's room at night",
+   "world": "room",
+   "light": "night",
+   "role": "conflict",
+   "purpose": "Night of tears.",
+   "conflict_or_change": "See lines: the emotional state changes by the last line of the scene.",
+   "characters": [
+    "nour"
+   ],
+   "staging": {
+    "nour": {
+     "x": 0.5
+    }
+   },
+   "lines": [
+    {
+     "speaker": "nour",
+     "text": "كنتُ أبكي في الليل، وأسأل: لماذا يؤلمنا الحبّ هكذا؟",
+     "mood": "sad",
+     "pose": "sit",
+     "gaze": "down",
+     "intent": "build",
+     "subtext": "Night of tears.",
+     "action": "She sits alone."
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "place": "street, Murad rebuilding himself",
+   "world": "street",
+   "light": "warm",
+   "role": "turn",
+   "purpose": "Murad turns pain into work.",
+   "conflict_or_change": "See lines: the emotional state changes by the last line of the scene.",
+   "characters": [
+    "murad"
+   ],
+   "staging": {
+    "murad": {
+     "x": 0.5
+    }
+   },
+   "lines": [
+    {
+     "speaker": "murad",
+     "text": "ثم قررتُ أن أحوّل ألمي إلى عمل. بدأتُ أبني نفسي.",
+     "mood": "relieved",
+     "pose": "stand",
+     "gaze": "toward",
+     "intent": "turn",
+     "subtext": "Pain into work.",
+     "action": "He straightens up."
+    }
+   ]
+  },
+  {
+   "id": "S6",
+   "place": "Nour's room, acceptance",
+   "world": "room",
+   "light": "warm",
+   "role": "turn",
+   "purpose": "Nour learns to love without hating her father.",
+   "conflict_or_change": "See lines: the emotional state changes by the last line of the scene.",
+   "characters": [
+    "nour"
+   ],
+   "staging": {
+    "nour": {
+     "x": 0.5
+    }
+   },
+   "lines": [
+    {
+     "speaker": "nour",
+     "text": "وتعلّمتُ أن أحبّه دون أن أكره أبي.",
+     "mood": "relieved",
+     "pose": "stand",
+     "gaze": "toward",
+     "intent": "turn",
+     "subtext": "Love without hatred.",
+     "action": "She lifts her head."
+    }
+   ]
+  },
+  {
+   "id": "S7",
+   "place": "the father reflects",
+   "world": "room",
+   "light": "day",
+   "role": "resolution",
+   "purpose": "The father reflects after years.",
+   "conflict_or_change": "See lines: the emotional state changes by the last line of the scene.",
+   "characters": [
+    "hakim"
+   ],
+   "staging": {
+    "hakim": {
+     "x": 0.5
+    }
+   },
+   "lines": [
+    {
+     "speaker": "hakim",
+     "text": "مرّت السنوات، ورأيتُ أن ابنتي لم تنسَ، ولم تتمرّد.",
+     "mood": "worried",
+     "pose": "think",
+     "gaze": "up",
+     "intent": "build",
+     "subtext": "The father watches.",
+     "action": "He thinks, hand on chin."
+    },
+    {
+     "speaker": "hakim",
+     "text": "رأيتُ الرجل الذي صبر. وقلتُ: ربما أخطأتُ الحكم.",
+     "mood": "relieved",
+     "pose": "stand",
+     "gaze": "toward",
+     "intent": "turn",
+     "subtext": "He changes his mind.",
+     "action": "He sighs, softening."
+    }
+   ]
+  },
+  {
+   "id": "S8",
+   "place": "street, the father returns to Murad",
+   "world": "street",
+   "light": "warm",
+   "role": "resolution",
+   "purpose": "The father returns to Murad.",
+   "conflict_or_change": "See lines: the emotional state changes by the last line of the scene.",
+   "characters": [
+    "murad",
+    "hakim"
+   ],
+   "staging": {
+    "murad": {
+     "x": 0.3
+    },
+    "hakim": {
+     "x": 0.7
+    }
+   },
+   "lines": [
+    {
+     "speaker": "murad",
+     "text": "عدتُ إليه بعد سنين، بلا غضب، وبقلبٍ مفتوح.",
+     "mood": "happy",
+     "pose": "stand",
+     "gaze": "toward",
+     "intent": "release",
+     "subtext": "Patient return.",
+     "action": "They meet again calmly.",
+     "to": "hakim",
+     "others": {
+      "hakim": {
+       "mood": "relieved",
+       "pose": "offer"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "S9",
+   "place": "the reunion",
+   "world": "room",
+   "light": "day",
+   "role": "closing",
+   "purpose": "The reunion and the question to the viewer.",
+   "conflict_or_change": "See lines: the emotional state changes by the last line of the scene.",
+   "characters": [
+    "nour",
+    "murad"
+   ],
+   "staging": {
+    "nour": {
+     "x": 0.4
+    },
+    "murad": {
+     "x": 0.62
+    }
+   },
+   "lines": [
+    {
+     "speaker": "nour",
+     "text": "الحبّ الصادق لا يكسر أحداً، بل ينتظر بكرامة.",
+     "mood": "happy",
+     "pose": "stand",
+     "gaze": "toward",
+     "intent": "question",
+     "subtext": "Question to the viewer.",
+     "action": "They smile together.",
+     "to": "murad",
+     "others": {
+      "murad": {
+       "mood": "happy",
+       "pose": "stand"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "end_card": [
+  {
+   "text": "هل تنتظر بكرامة؟"
+  },
+  {
+   "text": "أم تهدم؟",
+   "color": "red"
+  }
+ ],
+ "structure": {
+  "pain": 2,
+  "turn": 8,
+  "hope": 12
+ }
+}

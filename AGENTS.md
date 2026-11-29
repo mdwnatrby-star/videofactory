@@ -3,11 +3,15 @@
 Video Factory makes 60 to 90 s vertical narrated videos (target: TikTok, Reels, Shorts) from a story JSON plus a voice file. The primary style is `stickman3d`: a rigged 3D stickman acting in 3D sets with a camera rig (see `docs/STICKMAN3D.md`). The 2D `stick` style is legacy/fallback. This file is the entry point. Keep it short and true.
 
 ## Read first (10 minutes)
+0. `docs/START_HERE.md` (cold start: setup, first video, story and dialogue quality bar)
 1. `README.md` (what it is, how to run)
 2. `docs/ROADMAP.md` (status per style, what is next, known gaps) and `CHANGELOG.md`
 3. `docs/STICKMAN3D.md`, `docs/STICK_FORMAT.md` and `docs/VISUAL_DIRECTION.md` (story format and directing rules)
 4. `docs/EMOTIONAL_STORY_GUIDE.md` (for painful-story-with-hope videos)
 5. `docs/AGENT_GUIDE.md` (runbook for producing a video)
+
+## Crew (read before changing story, shots or timing)
+`python3 vf.py crew` prints the units. Writers' room: `docs/WRITERS_ROOM.md`. Crew loop and notes: `docs/CREW_LOOP.md`. Cinema crew: `docs/CINEMA.md`.
 
 ## Where things live
 - `vf.py` CLI: doctor, validate, lint, visual-audit, draft, render

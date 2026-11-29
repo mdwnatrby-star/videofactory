@@ -1,0 +1,325 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "vf-script/1",
+ "description": "Screenplay written by an agent for the writers' room. Semantic checks (voices, speakers in scene, line length, structure) are in core/writers/check.py; run `python3 vf.py write check`.",
+ "type": "object",
+ "additionalProperties": true,
+ "required": [
+  "format",
+  "title",
+  "logline",
+  "theme",
+  "lang",
+  "characters",
+  "scenes",
+  "end_card"
+ ],
+ "properties": {
+  "format": {
+   "const": "vf-script/1"
+  },
+  "name": {
+   "type": "string"
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1
+  },
+  "logline": {
+   "type": "string",
+   "minLength": 1
+  },
+  "theme": {
+   "type": "string",
+   "minLength": 1
+  },
+  "lang": {
+   "type": "string"
+  },
+  "genre": {
+   "type": "string"
+  },
+  "look": {
+   "enum": [
+    "flat",
+    "ink"
+   ]
+  },
+  "fiction": {
+   "type": "boolean"
+  },
+  "target_seconds": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "structure": {
+   "type": "object",
+   "properties": {
+    "pain": {
+     "type": "integer"
+    },
+    "turn": {
+     "type": "integer"
+    },
+    "hope": {
+     "type": "integer"
+    }
+   },
+   "description": "line indexes (0-based over all lines); defaults come from scene roles"
+  },
+  "characters": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "role",
+     "want",
+     "flaw",
+     "voice"
+    ],
+    "properties": {
+     "role": {
+      "type": "string"
+     },
+     "want": {
+      "type": "string"
+     },
+     "flaw": {
+      "type": "string"
+     },
+     "voice": {
+      "type": "object",
+      "required": [
+       "gender",
+       "age",
+       "style"
+      ],
+      "properties": {
+       "gender": {
+        "enum": [
+         "male",
+         "female"
+        ]
+       },
+       "age": {
+        "enum": [
+         "child",
+         "young",
+         "adult",
+         "elder"
+        ]
+       },
+       "pace": {
+        "enum": [
+         "slow",
+         "normal",
+         "fast"
+        ]
+       },
+       "style": {
+        "type": "string"
+       }
+      }
+     },
+     "cast": {
+      "type": "object",
+      "description": "renderer look: color, top, legs, outfit, head, build, sash, tie, feat{hair,hairColor,beard,prop}"
+     }
+    }
+   }
+  },
+  "scenes": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "place",
+     "world",
+     "light",
+     "role",
+     "purpose",
+     "conflict_or_change",
+     "characters",
+     "staging",
+     "lines"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "place": {
+      "type": "string"
+     },
+     "world": {
+      "enum": [
+       "studio",
+       "void",
+       "street",
+       "room",
+       "field",
+       "cliff"
+      ]
+     },
+     "light": {
+      "enum": [
+       "day",
+       "warm",
+       "cold",
+       "dusk",
+       "night",
+       "dim"
+      ]
+     },
+     "role": {
+      "enum": [
+       "hook",
+       "setup",
+       "conflict",
+       "turn",
+       "resolution",
+       "closing"
+      ]
+     },
+     "purpose": {
+      "type": "string"
+     },
+     "conflict_or_change": {
+      "type": "string"
+     },
+     "characters": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1
+     },
+     "staging": {
+      "type": "object",
+      "description": "per character id: {x: 0..1 left to right, z?: -1..1 depth}",
+      "additionalProperties": {
+       "type": "object",
+       "required": [
+        "x"
+       ],
+       "properties": {
+        "x": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        },
+        "z": {
+         "type": "number",
+         "minimum": -1,
+         "maximum": 1
+        }
+       }
+      }
+     },
+     "lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "required": [
+        "speaker",
+        "text",
+        "mood",
+        "intent",
+        "subtext",
+        "action"
+       ],
+       "properties": {
+        "speaker": {
+         "type": "string"
+        },
+        "to": {
+         "type": "string"
+        },
+        "text": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 90
+        },
+        "mood": {
+         "enum": [
+          "neutral",
+          "sad",
+          "happy",
+          "worried",
+          "angry",
+          "relieved",
+          "shy",
+          "tired",
+          "surprised"
+         ]
+        },
+        "pose": {
+         "type": "string"
+        },
+        "gaze": {
+         "enum": [
+          "forward",
+          "away",
+          "toward",
+          "down",
+          "up"
+         ]
+        },
+        "intent": {
+         "type": "string"
+        },
+        "subtext": {
+         "type": "string"
+        },
+        "action": {
+         "type": "string"
+        },
+        "hl": {
+         "type": "string"
+        },
+        "present": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "others": {
+         "type": "object",
+         "description": "mood/pose of non-speaking characters"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "end_card": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "color": {
+      "enum": [
+       "white",
+       "red"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

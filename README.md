@@ -1,5 +1,7 @@
 # Video Factory
 
+**New agent with a terminal? Run `./setup.sh`, then read `docs/START_HERE.md`. It goes from clone to a first video in a few commands and sets the story, hero and dialogue quality bar.**
+
 **Working on this repo (human or agent): start with `AGENTS.md`, then `docs/ROADMAP.md`.**
 
 Makes vertical (720x1280, 24 fps) narrated short videos from a story file plus a voice WAV, entirely on the command line, with no GPU.
@@ -8,7 +10,7 @@ Built for Arabic (right-to-left, shaped text), works with any text.
 
 **Identity: this is a Stickman 3D video repo.** The primary style is `stickman3d` (a rigged, lit 3D stickman with a camera rig, docs/STICKMAN3D.md) for stories, philosophy and explainers. The older 2D `stick` style is kept as a legacy/fallback. The other languages below are support styles.
 
-Visual languages are distinct production choices: `stickman3d` (primary: 3D stickman actor), `stick` (legacy 2D), `documentary` (cinematic layered environment), `infographic` (data and systems), `news` (broadcast/editorial), and `spatial3d` (procedural 3D objects and environments). Use explicit `director.content_mode` metadata with `--style auto` when the right language should be selected from the project brief. See docs/DIRECTOR_AND_SPATIAL3D.md. Agent runbook: docs/AGENT_GUIDE.md.
+Visual languages are distinct production choices: `stickman3d` (primary: 3D stickman actor), `stick` (legacy 2D), `documentary` (cinematic layered environment), `infographic` (data and systems), `news` (broadcast/editorial), and `spatial3d` (procedural 3D objects and environments). Use explicit `director.content_mode` metadata with `--style auto` when the right language should be selected from the project brief. See docs/DIRECTOR_AND_SPATIAL3D.md. Agent runbook: docs/START_HERE.md.
 
 ## Requirements
 - Linux, Python 3.10+, Node.js 22+ (no npm packages; required for the built-in WebSocket client in core/cdp.mjs), ffmpeg with libx264/aac, Google Chrome or Chromium (set `CHROME_BIN` if it is not `google-chrome`).
@@ -17,7 +19,12 @@ Visual languages are distinct production choices: `stickman3d` (primary: 3D stic
 - Fonts are bundled in `fonts/` (see LICENSES.md). Chrome loads them from there, nothing needs installing system-wide.
 - Speed on 2 CPU cores, software WebGL: documentary about 2.5 frames/s, infographic and news about 15 to 40 frames/s. A 30 s documentary takes about 5 minutes.
 
-## Quick start
+## Quick start (stickman3d stories)
+```
+./setup.sh
+python3 vf.py produce --script stories/scripts/firaq_bisabab_alab.script.json --out-dir build/example
+```
+Older styles:
 ```
 pip install -r requirements.txt
 python3 vf.py doctor

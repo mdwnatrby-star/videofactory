@@ -32,3 +32,6 @@
 
 ## 0.1
 - Core renderer, validation, four styles (documentary, infographic, news, stick), audio, QA.
+
+## Unreleased (local)
+- Cinema crew (core/cinema, docs/CINEMA.md, `vf.py cinema`): set, continuity, director, camera. Renderer: camera cuts, bust/face shots, two-shot, jump cuts, profile yaw, sad/worried brow fix, stool instead of boulder in flat look.

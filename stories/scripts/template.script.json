@@ -1,0 +1,218 @@
+{
+ "_guide": "Template. Replace every value. Rules: docs/WRITERS_ROOM.md. Delete this _guide key and all keys starting with _ when finished.",
+ "format": "vf-script/1",
+ "name": "my_story",
+ "title": "عنوان القصة",
+ "logline": "One sentence: who wants what, what stands in the way, how it turns.",
+ "theme": "The one idea the viewer carries away.",
+ "lang": "ar",
+ "genre": "philosophy",
+ "look": "flat",
+ "fiction": true,
+ "target_seconds": [
+  60,
+  90
+ ],
+ "characters": {
+  "hero": {
+   "_guide": "Use cast_ref with an id from stories/cast/cast.json (murad, zein, hakim, nour) or a cast object.",
+   "cast_ref": "zein",
+   "role": "Who they are in this story",
+   "want": "What they want",
+   "flaw": "What gets in their way",
+   "voice": {
+    "gender": "male",
+    "age": "young",
+    "pace": "normal",
+    "style": "How this person speaks: rhythm, register, warmth."
+   }
+  },
+  "other": {
+   "cast_ref": "nour",
+   "role": "The person who changes the hero",
+   "want": "What they want",
+   "flaw": "Their flaw",
+   "voice": {
+    "gender": "female",
+    "age": "young",
+    "pace": "normal",
+    "style": "A clearly different way of speaking from the hero."
+   }
+  }
+ },
+ "scenes": [
+  {
+   "id": "S1",
+   "place": "street at dusk",
+   "world": "street",
+   "light": "warm",
+   "role": "hook",
+   "purpose": "Hook: show the loss or the question.",
+   "conflict_or_change": "What changes in this scene.",
+   "characters": [
+    "hero",
+    "other"
+   ],
+   "staging": {
+    "hero": {
+     "x": 0.3
+    },
+    "other": {
+     "x": 0.7
+    }
+   },
+   "lines": [
+    {
+     "speaker": "hero",
+     "to": "other",
+     "text": "سطر الافتتاح: سؤال أو خسارة، بنفَس واحد.",
+     "mood": "worried",
+     "intent": "establish",
+     "subtext": "What he means but does not say.",
+     "action": "What the audience sees."
+    },
+    {
+     "speaker": "other",
+     "to": "hero",
+     "text": "ردّ قصير يجيب ولا يشرح.",
+     "mood": "sad",
+     "intent": "build",
+     "subtext": "She hides something.",
+     "action": "She looks away."
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "place": "room",
+   "world": "room",
+   "light": "day",
+   "role": "turn",
+   "purpose": "The turn.",
+   "conflict_or_change": "The hero decides.",
+   "characters": [
+    "hero",
+    "other"
+   ],
+   "staging": {
+    "hero": {
+     "x": 0.3
+    },
+    "other": {
+     "x": 0.7
+    }
+   },
+   "lines": [
+    {
+     "speaker": "hero",
+     "to": "other",
+     "text": "سطر التحول: قرار.",
+     "mood": "angry",
+     "intent": "turn",
+     "subtext": "He chooses.",
+     "action": "He stands up."
+    },
+    {
+     "speaker": "other",
+     "to": "hero",
+     "text": "ردّ يغيّر الاتجاه.",
+     "mood": "surprised",
+     "intent": "build",
+     "subtext": "She did not expect it.",
+     "action": "She steps back."
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "place": "street at dusk",
+   "world": "street",
+   "light": "warm",
+   "role": "resolution",
+   "purpose": "Payoff.",
+   "conflict_or_change": "The wish is met or accepted.",
+   "characters": [
+    "hero",
+    "other"
+   ],
+   "staging": {
+    "hero": {
+     "x": 0.3
+    },
+    "other": {
+     "x": 0.7
+    }
+   },
+   "lines": [
+    {
+     "speaker": "hero",
+     "to": "other",
+     "text": "سطر النتيجة.",
+     "mood": "relieved",
+     "intent": "release",
+     "subtext": "Peace.",
+     "action": "They face each other."
+    },
+    {
+     "speaker": "other",
+     "to": "hero",
+     "text": "الجملة التي يحملها المشاهد معه.",
+     "mood": "happy",
+     "intent": "question",
+     "subtext": "A question to the viewer.",
+     "action": "They smile."
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "place": "street at dusk",
+   "world": "street",
+   "light": "warm",
+   "role": "closing",
+   "purpose": "Closing: the line the viewer carries.",
+   "conflict_or_change": "The wish is met or accepted.",
+   "characters": [
+    "hero",
+    "other"
+   ],
+   "staging": {
+    "hero": {
+     "x": 0.3
+    },
+    "other": {
+     "x": 0.7
+    }
+   },
+   "lines": [
+    {
+     "speaker": "hero",
+     "to": "other",
+     "text": "سطر النتيجة.",
+     "mood": "relieved",
+     "intent": "release",
+     "subtext": "Peace.",
+     "action": "They face each other."
+    },
+    {
+     "speaker": "other",
+     "to": "hero",
+     "text": "الجملة التي يحملها المشاهد معه.",
+     "mood": "happy",
+     "intent": "question",
+     "subtext": "A question to the viewer.",
+     "action": "They smile."
+    }
+   ]
+  }
+ ],
+ "end_card": [
+  {
+   "text": "السؤال الأخير؟"
+  },
+  {
+   "text": "الجملة الحمراء",
+   "color": "red"
+  }
+ ]
+}
