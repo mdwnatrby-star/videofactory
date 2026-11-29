@@ -8,7 +8,7 @@
   "hakim": "da14489950ce300e",
   "layla": "ff77b843a053be7d"
  },
- "set_by_user_quote": "RELAYED by the main agent, not verbatim: the user chose (msgs 35874509, 35879350, 35889441) that the old man replaces Hakim and the red-dress girl replaces Layla as the default cast.",
  "source": "set with vf.py org cast",
- "rule": "Projects use these characters. Anything else needs <project>/cast_override.json carrying the user's own words. Editing a default character in cast.json changes its hash and fails the fidelity check until the user approves a new lock."
+ "rule": "Projects use these characters. Anything else needs <project>/cast_override.json carrying the user's own words. Editing a default character in cast.json changes its hash and fails the fidelity check until the user approves a new lock.",
+ "provenance": "Legacy default (Hakim, Layla). Its earlier quote was relayed by an agent, not the user's words, and is removed. Projects with \"style\":\"modern_stickman\" use stories/cast/modern_stickman_sheet.json instead (the user's own identity text: stories/cast/modern_stickman_identity_ar.txt)."
 }

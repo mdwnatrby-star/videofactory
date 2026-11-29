@@ -1,0 +1,35 @@
+{
+ "format": "vf-style-sheet/1",
+ "style": "modern_stickman",
+ "sheet": "modern_stickman_model_sheet.png",
+ "sheet_sha": "ddda617931353874",
+ "rig_spec": "3e804f0c31663589",
+ "chars": {
+  "samir": "247a158b7d71d36d",
+  "lina": "94faef9c44d45995"
+ },
+ "cells": {
+  "samir": {
+   "front": [
+    20,
+    86,
+    300,
+    520
+   ]
+  },
+  "lina": {
+   "front": [
+    20,
+    1248,
+    300,
+    520
+   ]
+  }
+ },
+ "identity_sha": "068c1cb9beaab597",
+ "approved_by_user": false,
+ "user_quote": "",
+ "approved_at": "",
+ "note": "A new sheet is NOT approved. Only the user approves a model sheet: vf.py org style --quote \"<the user words>\" --by NAME",
+ "identity_source": "user's own message 36529193 (Arabic, 2026-11-29 ~19:58 UTC), delivered as a .txt by the main agent; copied byte for byte (sha256 prefix recorded)"
+}

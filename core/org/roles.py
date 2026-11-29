@@ -138,7 +138,10 @@ def writers_role(proj):
     return _w(proj, "writers", _fin(I, script_sha=sha(f"{proj}/script.json")))
 
 def character_fidelity(proj):
-    from . import fidelity
+    from . import fidelity, style
+    if style.declared(proj):
+        I = [_issue(l, c, m) for l, c, m in style.check(proj)]
+        return _w(proj, "character_fidelity", _fin(I, style="modern_stickman", sheet_sha=style.record().get("sheet_sha")))
     I = [_issue(l, c, m) for l, c, m in fidelity.check(proj)]
     try: cs = fidelity.cast_sha(proj)
     except Exception: cs = None
