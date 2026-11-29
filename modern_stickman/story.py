@@ -5,7 +5,7 @@ VOICE HOOK (no speech is built into this repo): the operating agent makes the au
 A line with a WAV gets its real length, mouth and brow sync from the WAV. A line without one gets the placeholder tone (NOT speech) so the pipeline always runs.
 Characters: script characters[id]["ms"] = id from the library, or script "cast": {id: spec}, or else a character is generated from the id (same id, same look).
 Places: scene["ms_place"] = a places.spec dict, or scene "world" + "light" are mapped (street, room, field->park; warm->dusk). Needs pycairo, Pillow with raqm, numpy, scipy, ffmpeg."""
-import io, os, sys, json, math, hashlib, subprocess, argparse, tempfile, wave
+import re, io, os, sys, json, math, hashlib, subprocess, argparse, tempfile, wave
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, cairo
 from PIL import Image, ImageDraw, ImageFont
@@ -48,7 +48,7 @@ def load_audio(proj, n, text):
         y, sr = voice.read_wav(p)
         if sr != voice.SR: y = np.interp(np.arange(int(len(y) * voice.SR / sr)) * sr / voice.SR, np.arange(len(y)), y)
         return y, True
-    words = max(1, len(text.split())); dur = 0.5 + 0.36 * words; syl = max(2, sum(1 for ch in text if ch.isalpha()) // 3)
+    words = max(1, len(text.split())); dur = 0.6 + 0.5 * words; syl = max(2, sum(1 for ch in text if ch.isalpha()) // 3)
     return voice.synth_line(syl, dur, 120 if hash(text) % 2 else 220, len(text)), False
 def plan(proj, sc, seconds=None):
     """timeline: list of dicts per line with start/end seconds and audio; scenes with start times"""
@@ -69,7 +69,7 @@ def wrap_ar(draw, text, font, maxw):
         else: cur = cand
     if cur: lines_.append(cur)
     return words, lines_, sp
-def clean(text): return text.replace(".", "").replace("!", "").strip()
+def clean(text): return re.sub(r"[.!:;]", "", text).strip()
 def caption(img, text, active, who_color):
     text = clean(text)
     d = ImageDraw.Draw(img, "RGBA"); f = ImageFont.truetype(FONT, 50, layout_engine=ImageFont.Layout.RAQM)
@@ -137,7 +137,26 @@ def render(proj, out, seconds=None, list_only=False):
     os.makedirs(proj + "/artifacts", exist_ok=True)
     json.dump({"format": "vf-style-stamp/1", "style": stick.SPEC["style"], "rig_spec": stick.spec_hash(), "chars": {c: stick.char_hash(c) for c in used}, "video": os.path.basename(out),
                "voice": {"real_wavs": sum(1 for e in tl if e["real"]), "placeholder_lines": sum(1 for e in tl if not e["real"])}}, open(proj + "/artifacts/style_stamp.json", "w"), indent=1)
+    qa(proj, out, total, tl, seconds)
     print(f"wrote {out}: {total:.1f}s, {len(tl)} lines, {sum(1 for e in tl if e['real'])} real WAVs, {sum(1 for e in tl if not e['real'])} placeholder"); return 0
+def qa(proj, out, total, tl, seconds):
+    """automated checks written next to the video (render/<name>_modern_stickman_qa.json); the production gate reads automated_pass"""
+    import re
+    try: tgt = json.load(open(proj + "/script.json", encoding="utf-8")).get("target_seconds") or [60, 90]
+    except Exception: tgt = [60, 90]
+    pr = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", out], capture_output=True, text=True).stdout
+    eb = subprocess.run(["ffmpeg", "-nostats", "-i", out, "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
+    li = re.findall(r"I:\s+(-?[\d.]+) LUFS", eb); tp = re.findall(r"Peak:\s+(-?[\d.]+) dBFS", eb)
+    issues = []
+    if "audio" not in pr: issues.append("no audio track")
+    if "video" not in pr: issues.append("no video track")
+    if seconds is None and not (tgt[0] * 0.9 <= total <= tgt[1] * 1.05): issues.append(f"length {total:.0f}s outside target {tgt[0]}-{tgt[1]}s")
+    if seconds is not None: issues.append(f"partial preview ({seconds}s), not deliverable")
+    real = sum(1 for e in tl if e["real"]); ph = len(tl) - real
+    d = {"format": "vf-modern-stickman-qa/1", "automated_pass": not issues, "issues": issues, "duration_s": round(total, 1), "target_s": tgt, "lines": len(tl),
+         "real_voice_lines": real, "placeholder_voice_lines": ph, "final_voice": ph == 0, "loudness_LUFS": float(li[-1]) if li else None, "true_peak_dBFS": float(tp[-1]) if tp else None,
+         "voice_lag_ms": 0, "note": "captions and mouth are built from the same WAV timing; placeholder lines are a tone, not speech" if ph else "all lines use supplied WAVs"}
+    json.dump(d, open(os.path.splitext(out)[0] + "_modern_stickman_qa.json", "w"), indent=1)
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--project", required=True); ap.add_argument("--out"); ap.add_argument("--list", action="store_true"); ap.add_argument("--seconds", type=float)
     a = ap.parse_args(); sys.exit(render(a.project, a.out, a.seconds, a.list))

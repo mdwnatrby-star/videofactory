@@ -6,7 +6,7 @@ The reference is the REPO'S OWN model sheet (stories/cast/modern_stickman_model_
 4. any other character (library, inline script 'cast', or generated) has a valid spec; NO per-character approval is needed: the user's style approval covers every character and place built inside the style;
 5. the project's render stamp (artifacts/style_stamp.json, written by modern_stickman/scene.py) was made by that same rig and cast.
 It can NOT judge whether a scene looks good. A person looks at the frames."""
-import json, os, hashlib, datetime, io
+import glob, json, os, hashlib, datetime, io
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CAST = os.path.join(ROOT, "stories", "cast")
 IDENT = os.path.join(CAST, "modern_stickman_identity_ar.txt"); SHEET = os.path.join(CAST, "modern_stickman_model_sheet.png"); REC = os.path.join(CAST, "modern_stickman_sheet.json")
@@ -52,6 +52,15 @@ def check(proj):
             bad = stick.validate_spec(sp)
             if bad: err("bad_character_spec", f"character '{cid}': " + "; ".join(bad))
             else: stick.REG[cid] = sp
+        if isinstance(sc.get("characters"), dict):       # vf-script/1 story: every character is a library, inline or generated one (generated needs no approval)
+            import story as _story
+            try:
+                for cid, rid in _story.resolve_cast(sc).items():
+                    bad = stick.validate_spec(stick.REG[rid])
+                    if bad: err("bad_character_spec", f"character '{cid}': " + "; ".join(bad))
+                    else: used[rid] = stick.char_hash(rid)
+            except SystemExit as e: err("unknown_character", str(e))
+            cast = []
         for cid in cast:
             if cid in stick.REG and not stick.validate_spec(stick.REG[cid]): used[cid] = stick.char_hash(cid)
             elif cid not in inline: err("unknown_character", f"character '{cid}' is not in the library (stories/cast/modern_stickman_cast.json), not in script.json 'cast', and not an approved character. Define it with a short spec")
@@ -60,7 +69,9 @@ def check(proj):
             if bad: err("bad_place", f"places[{k}]: " + "; ".join(bad))
     except Exception as e: err("style_check_failed", f"cannot run the rig checks (needs pycairo + Pillow): {e}")
     sp = f"{proj}/artifacts/style_stamp.json"
-    if not os.path.exists(sp): err("no_stamp", "no artifacts/style_stamp.json: render the scene with `python3 modern_stickman/scene.py video OUT --project P`")
+    if not os.path.exists(sp):
+        if not glob.glob(f"{proj}/render/*.mp4"): I.append(("warn", "not_rendered_yet", "no render yet: the stamp is checked again at the production gate"))
+        else: err("no_stamp", "no artifacts/style_stamp.json: render the scene with `python3 modern_stickman/scene.py video OUT --project P`")
     else:
         s = json.load(open(sp))
         if s.get("rig_spec") != r.get("rig_spec"): err("stamp_mismatch", "the project was rendered with a different rig than the approved one; render again")

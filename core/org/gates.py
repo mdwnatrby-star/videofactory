@@ -44,6 +44,9 @@ def _checks(proj, name):
     elif name == "production":
         add(_signed(proj, "lock"), "lock gate signed and not stale", "run the lock gate again if the script changed")
         for r in ("animator", "camera", "lighting"): artifact(r)
+        from . import style as _s0
+        if _s0.declared(proj):       # the render stamp must match the approved rig and the cast the script uses now (read-only: does not touch the lock-signed artifact)
+            se = [m for l, c, m in _s0.check(proj) if l == "error"]; add(not se, "style stamp matches the rig and cast", "; ".join(se))
         mp4 = glob.glob(f"{proj}/render/*.mp4"); add(mp4, "rendered mp4 exists", "run: vf.py produce --script <project>/script.json --out-dir <project>")
         q = glob.glob(f"{proj}/render/*_qa.json"); qa = json.load(open(q[0])) if q else {}; add(qa.get("automated_pass"), "automated QA passed", "QA json missing or failed")
         try:
@@ -51,8 +54,9 @@ def _checks(proj, name):
             dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp4[0]], capture_output=True, text=True).stdout.strip()) if mp4 else None
         except Exception: tgt, dur = [60, 90], None
         rj = f"{proj}/round1.json"; rd = json.load(open(rj)) if os.path.exists(rj) else None
-        eff = None if dur is None else (dur if rd else dur * 1.5)     # placeholder-tone timing runs short; real voices are about 1.5x slower (measured on the shipped example)
-        add(eff is not None and tgt[0] * .9 <= eff <= tgt[1] * 1.05, f"video length {dur and round(dur)}s ({'real voices' if rd else 'placeholder tone, estimated x1.5 = ' + str(eff and round(eff)) + 's'}) vs target {tgt[0]}-{tgt[1]}s", "extend or cut the script (and re-record), then render again")
+        from . import style as _st; own = _st.declared(proj)
+        eff = None if dur is None else (dur if (rd or own) else dur * 1.5)     # placeholder-tone timing runs short; real voices are about 1.5x slower (measured on the shipped example)
+        add(eff is not None and tgt[0] * .9 <= eff <= tgt[1] * 1.05, f"video length {dur and round(dur)}s ({'real voices' if rd else 'modern stickman render' if own else 'placeholder tone, estimated x1.5 = ' + str(eff and round(eff)) + 's'}) vs target {tgt[0]}-{tgt[1]}s", "extend or cut the script (and re-record), then render again")
         add(rd is None or rd.get("status") == "ready", "crew round has no blockers", "needs_revision in round1.json" if rd else "")
         artifact("sound")
         files = ["script.json"] + [os.path.relpath(f, proj) for f in mp4 + q] + (["round1.json"] if rd else []) + [f"artifacts/{r}.json" for r in PROD]

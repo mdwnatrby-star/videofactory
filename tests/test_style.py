@@ -33,7 +33,10 @@ class T(unittest.TestCase):
         self.approve(); open(ST.IDENT, "a", encoding="utf-8").write("x"); self.assertIn("identity_changed", self.codes(proj()))
     def test_stale_stamp(self):
         self.approve(); d = proj(); json.dump({"rig_spec": "old", "chars": {}}, open(d + "/artifacts/style_stamp.json", "w")); self.assertIn("stamp_mismatch", self.codes(d))
-    def test_no_stamp(self): self.approve(); self.assertIn("no_stamp", self.codes(proj(False)))
+    def test_no_stamp(self):
+        self.approve(); d = proj(False); self.assertIn("not_rendered_yet", self.codes(d))      # before the first render only a warning
+        os.makedirs(d + "/render", exist_ok=True); open(d + "/render/x.mp4", "wb").close()      # a render without a stamp is an error
+        self.assertIn("no_stamp", self.codes(d))
     def test_unknown_character(self):
         self.approve(); d = proj(); json.dump({"style": "modern_stickman", "characters": ["samir", "hakim"]}, open(d + "/script.json", "w")); self.assertIn("unknown_character", self.codes(d))
     def test_generated_character_needs_no_approval(self):

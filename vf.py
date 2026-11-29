@@ -142,6 +142,10 @@ def main():
             from core.org import chain as CH
             ok, msg = CH.require(a.out_dir, "lock")
             if not ok: print(msg); return 3
+        from core.org import style as _ST
+        if _ST.declared(a.out_dir) and not a.frames and not a.wavs:      # Modern Stickman project: the story renderer, voices from <project>/voice/NN.wav
+            os.makedirs(a.out_dir + "/render", exist_ok=True); nm = json.load(open(a.script, encoding="utf-8")).get("name", "video")
+            return subprocess.call([sys.executable, "modern_stickman/story.py", "--project", a.out_dir, "--out", f"{a.out_dir}/render/{nm}.mp4"])
         sc = json.load(open(a.script, encoding="utf-8")); issues = WR.check.validate(sc)
         if WR.check.errors(issues): print(json.dumps({"ok": False, "issues": issues}, ensure_ascii=False, indent=1)); return 1
         if os.path.basename(a.script).startswith(("firaq_", "template")): print("NOTE reference example: this ships with the repo. It is NOT your own work; do not deliver it as a sample.")

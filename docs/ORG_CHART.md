@@ -2,7 +2,7 @@
 
 ![the owner's org chart](org_chart.jpg)
 
-This image (`docs/org_chart.jpg`) is the core of the repo, sent by the owner. In it: the pre-production voice lead (highlighted) feeds the planner; the release gate (بوابة الإجازة) sits between the sound and music lead and the publisher; the verdict paper returns to the next idea. The enforced chain follows it (`vf.py org next` ends with a MATCH line; `tests/test_org_chart.py`).
+This image (`docs/org_chart.jpg`) is the core of the repo, supplied by the repo owner (relayed to the operating agent). In it: the pre-production voice lead (highlighted) feeds the planner; the release gate (بوابة الإجازة) sits between the sound and music lead and the publisher; the verdict paper returns to the next idea. The enforced chain follows it (`vf.py org next` ends with a MATCH line; `tests/test_org_chart.py`).
 
 Source: the user's org chart (director signs every gate; pre-production, production, post/publish/analysis; verdict loops back to the next idea). Commands: `python3 vf.py org roles` (machine-readable map).
 
