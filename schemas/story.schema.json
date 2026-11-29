@@ -135,7 +135,11 @@
           },
           "accent": {
             "enum": [
-              "clip"
+              "clip",
+              "cap",
+              "flatcap",
+              "hat",
+              "scarf"
             ],
             "description": "red hair dot"
           },
@@ -144,7 +148,7 @@
           "outfit": {"enum": ["robe", "coat", "dress", "gown", "abaya", "suit"], "description": "stickman3d ink look: long robe, knee coat, dress, flared gown (waist sash), or abaya instead of trousers"},
           "head": {"type": "number", "description": "stickman3d ink look: head size factor"},
           "build": {"type": "number", "description": "stickman3d ink look: torso width factor"},
-          "feat": {"type": "object", "description": "stickman3d ink look: hair, beard, stache, glasses, hood, prop (see stories/cast/cast.json)"},
+          "feat": {"type": "object", "description": "stickman3d ink look: hair (short|tuft|bun|long|wavy), beard (full|goatee|long), stache, glasses, hood, prop, capColor, vest, coatLen, shoe, buttons, puff, hem, shawl (see stories/cast/cast.json)"},
           "voice_hz": {
             "type": "number",
             "description": "pitch of the placeholder voice only"
@@ -302,6 +306,8 @@
                   "worried",
                   "angry",
                   "relieved",
+                  "laugh",
+                  "cry",
                   "shy",
                   "tired",
                   "surprised"

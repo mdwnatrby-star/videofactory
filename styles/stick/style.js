@@ -41,7 +41,7 @@ const POSES = {
   turn_away: [7, -18, -10, 12, -18, 12, 3, 0, -3, 0],
   reach_back: [3, -8, 112, 12, -35, 22, 3, 0, -3, 0]
 };
-const MOUTH = { neutral: 0, sad: -1, happy: 1, worried: -2, angry: -3, relieved: 2, shy: -4, tired: -5 };
+const MOUTH = { laugh: 1, cry: -1, neutral: 0, sad: -1, happy: 1, worried: -2, angry: -3, relieved: 2, shy: -4, tired: -5 };
 function fk(p, h, dir) {
   const [lean, tilt, aF1, aF2, aB1, aB2, lF1, lF2, lB1, lB2] = p; const L = { t: .30 * h, u: .15 * h, f: .15 * h, th: .22 * h, sh: .22 * h, hr: .1 * h };
   const seg = (o, a, len) => [o[0] + Math.sin(rad(a)) * len, o[1] + Math.cos(rad(a)) * len];

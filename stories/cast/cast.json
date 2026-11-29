@@ -51,23 +51,27 @@
    "name_ar": "حكيم",
    "name_en": "Hakim",
    "role": "The Storyteller: an older man who tells the story and gives the quiet turn at the end.",
-   "silhouette": "Solid, slightly stooped, cap and white beard, cane.",
-   "signature": "White full beard, flat cap, waistcoat, wooden cane.",
+   "silhouette": "Stooped older man, flat cap, long white beard, long grey coat over a vest, cane, brown boots.",
+   "signature": "Flat grey cap, long white beard, long grey coat over a lighter vest, wooden cane, brown boots. Drawn from the user's character sheet.",
    "cast": {
     "kind": "adult",
     "scale": 0.97,
-    "color": "#e6bf94",
-    "top": "#8a7a60",
-    "legs": "#5a5048",
+    "color": "#e8c6a0",
+    "top": "#7c7d80",
+    "legs": "#5d5a55",
     "outfit": "coat",
-    "accent": "cap",
+    "accent": "flatcap",
     "head": 1.06,
-    "build": 1.12,
+    "build": 1.1,
     "feat": {
-     "beard": "full",
-     "beardColor": "#e9e2d0",
+     "beard": "long",
+     "beardColor": "#f1ede4",
      "stache": false,
-     "prop": "cane"
+     "prop": "cane",
+     "capColor": "#5e6064",
+     "vest": "#a3a29d",
+     "coatLen": 0.9,
+     "shoe": "#6b4426"
     }
    }
   },
@@ -140,22 +144,23 @@
    "name_ar": "ليلى",
    "name_en": "Layla",
    "role": "The Heart: asks the honest question, sees what the hero avoids.",
-   "silhouette": "Gown, hair in a high bun, plum shawl over the shoulders.",
-   "signature": "Hair in a bun, rust gown, plum shawl.",
+   "silhouette": "Long wavy black hair framing the face, red button dress with a sash, gathered sleeves, calf length.",
+   "signature": "Long wavy black hair, red button dress with a darker sash, gathered sleeves, modest. Drawn from the user's character sheet.",
    "cast": {
     "kind": "adult",
     "scale": 0.95,
-    "color": "#f3d9bd",
-    "top": "#b0644d",
+    "color": "#e6bb94",
+    "top": "#b23a2f",
     "outfit": "gown",
     "head": 1.05,
     "feat": {
-     "hair": "bun",
-     "hairColor": "#241a16",
-     "shawl": true,
-     "shawlColor": "#6f5a8f"
+     "hair": "wavy",
+     "hairColor": "#1c1715",
+     "buttons": true,
+     "puff": true,
+     "hem": 0.78
     },
-    "sash": "#6f5a8f"
+    "sash": "#8c2b23"
    }
   },
   "yassine": {
