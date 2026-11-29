@@ -20,7 +20,9 @@
     "feat": {
      "stache": true,
      "beardColor": "#2b2118",
-     "prop": "satchel"
+     "prop": "satchel",
+     "hair": "short",
+     "hairColor": "#2b2118"
     }
    }
   },
@@ -126,7 +128,9 @@
     "tie": "#a8322f",
     "feat": {
      "stache": true,
-     "beardColor": "#2b2118"
+     "beardColor": "#2b2118",
+     "hair": "short",
+     "hairColor": "#2b2118"
     }
    }
   }
@@ -143,11 +147,12 @@
     "scale": 0.95,
     "color": "#f3d9bd",
     "top": "#b0644d",
-    "outfit": "dress",
+    "outfit": "gown",
     "head": 1.05,
     "feat": {
      "hair": "long"
-    }
+    },
+    "sash": "#6f5a8f"
    }
   },
   "yassine": {
@@ -197,14 +202,15 @@
     "scale": 0.9,
     "color": "#e6bf94",
     "top": "#7a6a8f",
-    "outfit": "dress",
+    "outfit": "gown",
     "head": 1.08,
     "build": 1.1,
     "feat": {
      "hair": "bun",
      "hairColor": "#8d887a",
      "prop": "cane"
-    }
+    },
+    "sash": "#5f5470"
    }
   }
  }

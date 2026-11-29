@@ -59,7 +59,7 @@ function actorState(a, t) {
   const alpha = k.show ? (k.fadein ? clamp((t - k.t) / .35) : 1) : (k.jump ? 0 : 1 - clamp((t - k.t) / .3)); if (alpha <= 0) return null;
   const dir = (dist > .02 && u < 1) ? (k.x > k.px ? 1 : k.x < k.px ? -1 : k.dir) : k.dir;
   const sinceFall = k.pose === 'fall' ? clamp((t - k.t) / .5) : 1, yawOff = (SM3.YAW[k.pose] || 0) * (k.pose === 'fall' ? sinceFall : v);
-  return { x: wx(px), z: wz(pz), curPose: pose, poseName: k.pose, h: a.h, child: a.child, dir, mood: k.mood, gaze: k.gaze, accent: a.accent, color: a.color, top: a.top, legs: a.legs, outfit: a.outfit, feat: a.feat, headK: a.headK, build: a.build, yawAbs: k.yaw, alpha, lift: k.lift + bob, yawOff, ph0: a.ph0 };
+  return { x: wx(px), z: wz(pz), curPose: pose, poseName: k.pose, h: a.h, child: a.child, dir, mood: k.mood, gaze: k.gaze, accent: a.accent, color: a.color, top: a.top, legs: a.legs, outfit: a.outfit, sash: a.sash, tie: a.tie, feat: a.feat, headK: a.headK, build: a.build, yawAbs: k.yaw, alpha, lift: k.lift + bob, yawOff, ph0: a.ph0 };
 }
 // ---------- lighting ----------
 const LIGHTS = { day: { amb: .46, col: [1, 1, 1], tint: [0, 0, 0, 0] }, warm: { amb: .44, col: [1.12, .94, .76], tint: [255, 150, 60, .09] }, cold: { amb: .42, col: [.78, .9, 1.12], tint: [60, 110, 210, .12] }, dusk: { amb: .38, col: [1.08, .82, .78], tint: [200, 80, 110, .10] }, night: { amb: .3, col: [.72, .78, 1.05], tint: [8, 14, 52, .26] }, dim: { amb: .3, col: [.86, .86, .92], tint: [0, 0, 0, .22] } };
