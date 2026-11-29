@@ -1,0 +1,4 @@
+pycairo
+Pillow
+numpy
+scipy
