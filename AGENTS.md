@@ -6,7 +6,7 @@ Video Factory makes 60 to 90 s vertical narrated videos (target: TikTok, Reels, 
 0. `docs/START_HERE.md` (cold start: setup, first video, story and dialogue quality bar)
 1. `README.md` (what it is, how to run)
 2. `docs/ROADMAP.md` (status per style, what is next, known gaps) and `CHANGELOG.md`
-3. `docs/STICKMAN3D.md`, `docs/STICK_FORMAT.md` and `docs/VISUAL_DIRECTION.md` (story format and directing rules)
+3. `docs/STICKMAN3D.md`, `archive/docs/STICK_FORMAT.md` and `docs/VISUAL_DIRECTION.md` (story format and directing rules)
 4. `docs/EMOTIONAL_STORY_GUIDE.md` (for painful-story-with-hope videos)
 5. `docs/AGENT_GUIDE.md` (runbook for producing a video)
 

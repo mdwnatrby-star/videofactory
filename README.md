@@ -83,7 +83,7 @@ Add the type to every style (`PREP`/`SHOT` in documentary, `SCN` in infographic,
 - See `docs/NOT_TRANSFERABLE.md` for what is not included (voice and image generation).
 
 ## v0.2: short vertical videos (60 to 90 s)
-`./run.sh stories/demo_stick_story_60s.json stick my_voice.wav` with `PLATFORM=tiktok` for a 1080x1920 export at -14 LUFS, `python3 vf.py lint ...` for retention advice, `MUSIC=bed.wav` for an optional music bed. See docs/AGENT_GUIDE.md section 3b.
+`./run.sh archive/stories/demo_stick_story_60s.json stick my_voice.wav` with `PLATFORM=tiktok` for a 1080x1920 export at -14 LUFS, `python3 vf.py lint ...` for retention advice, `MUSIC=bed.wav` for an optional music bed. See archive/docs/AGENT_GUIDE_LEGACY.md section 3b.
 
 
 ## Independent visual direction (Stick)

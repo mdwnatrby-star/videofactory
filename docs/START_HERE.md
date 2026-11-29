@@ -41,5 +41,10 @@ The last command writes `build/example/render/firaq_bisabab_alab_stickman3d.mp4`
 ## 5. Honest reporting
 You can check structure, timing, loudness and frames. You cannot judge taste, hear the voices or feel the pacing unless you really did. Say which. If something is unclear, ask the user a numbered question; do not guess.
 
+## Org chart and gates (optional for a quick draft, required for a final cut)
+`python3 vf.py org init --project P --script S`, then `vf.py org gate --project P --gate lock --sign-by <you>`. Three gates (lock, production, approval) record the director's sign-off. The approval gate needs the user, not you. See `docs/ORG_CHART.md`.
+
 ## Map
-`docs/WRITERS_ROOM.md` writing contract. `docs/CREW_LOOP.md` crew and notes. `docs/CINEMA.md` set, continuity, director, camera. `docs/LOOK.md` the flat 2D-stickman look. `docs/WORKED_EXAMPLE.md` one full run. `docs/STICKMAN3D.md` renderer details. `AGENTS.md` repo rules (branches, checks before a push).
+`docs/ORG_CHART.md` roles and gates. `docs/WRITERS_ROOM.md` writing contract. `docs/CREW_LOOP.md` crew and notes. `docs/CINEMA.md` set, continuity, director, camera. `docs/LOOK.md` the flat 2D-stickman look. `docs/WORKED_EXAMPLE.md` one full run. `docs/STICKMAN3D.md` renderer details. `AGENTS.md` repo rules (branches, checks before a push).
+
+Legacy material (old stick-style demos, briefs, runbooks) was moved, not deleted, to `archive/`. Ignore it unless the user asks for a legacy style.

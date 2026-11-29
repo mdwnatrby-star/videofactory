@@ -34,4 +34,6 @@
 - Core renderer, validation, four styles (documentary, infographic, news, stick), audio, QA.
 
 ## Unreleased (local)
+- Cold-start: docs/START_HERE.md, setup.sh, `vf.py selfcheck`, `vf.py produce`; legacy docs and stick demos moved to archive/ (not deleted).
+- Org chart: core/org (roles, three gates, director sign-off in signoff.json, verdict loop), `vf.py org`, docs/ORG_CHART.md. Publisher and analyst are contract-only stubs.
 - Cinema crew (core/cinema, docs/CINEMA.md, `vf.py cinema`): set, continuity, director, camera. Renderer: camera cuts, bust/face shots, two-shot, jump cuts, profile yaw, sad/worried brow fix, stool instead of boulder in flat look.

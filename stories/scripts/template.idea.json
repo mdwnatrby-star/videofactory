@@ -1,0 +1,3 @@
+{"topic": "What the video is about, in one line", "audience": "Who watches and why they care", "premise": "The one idea and the change it brings",
+ "claims": [{"text": "A factual claim the video makes", "source": "URL or book; or use \"invented\": true for fiction"}],
+ "risks": ["What could offend or mislead"], "red_lines": ["Ask the user; record the answer here"]}

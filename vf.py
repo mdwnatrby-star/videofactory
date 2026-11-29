@@ -84,6 +84,7 @@ def main():
     sr = sub.add_parser("showrun", help="run one round of the crew loop (writers, voices, cinema, notes back, producer length check); JSON report"); sr.add_argument("--script", required=True); sr.add_argument("--wavs", nargs="*", help="recorded line WAVs in order (real timing)"); sr.add_argument("--target", nargs=2, type=float, default=[60, 90]); sr.add_argument("--out-dir", required=True); sr.add_argument("--round", type=int, default=1)
     pr = sub.add_parser("produce", help="script -> check -> compile -> cinema crew -> render -> QA. Placeholder voice unless --wavs (one WAV per line, in order) is given"); pr.add_argument("--script", required=True); pr.add_argument("--out-dir", required=True); pr.add_argument("--wavs", nargs="*"); pr.add_argument("--frames", help="render only a frame range, for tests")
     sub.add_parser("selfcheck", help="one command: doctor, unit tests, example script check, and a 6-frame test render. Prints PASS or FAIL per step")
+    og = sub.add_parser("org", help="production org chart: roles, gates, director sign-off (docs/ORG_CHART.md)"); og.add_argument("action", choices=["roles", "init", "run", "gate", "status"]); og.add_argument("--project"); og.add_argument("--script"); og.add_argument("--role"); og.add_argument("--gate", choices=["lock", "production", "approval"]); og.add_argument("--sign-by", help="name of the person or agent signing as director"); og.add_argument("--kind", default="agent", choices=["agent", "human"]); og.add_argument("--note", default="")
     cr = sub.add_parser("crew", help="machine-readable list of the departments (writers, set, continuity, director, camera): inputs, outputs, commands")
     vv = sub.add_parser("validate"); vv.add_argument("--story", required=True); vv.add_argument("--style", choices=STYLE_CHOICES, required=True)
     r = sub.add_parser("render"); r.add_argument("--story", required=True); r.add_argument("--style", choices=STYLE_CHOICES, required=True)
@@ -143,6 +144,18 @@ def main():
         json.dump(story, open(story_path, "w"), ensure_ascii=False, indent=1)
         cmd = [sys.executable, "vf.py", "render", "--story", story_path, "--style", "stickman3d", "--out", a.out_dir + "/render"] + voice_args + (["--frames", a.frames] if a.frames else [])
         return subprocess.run(cmd, cwd=ROOT).returncode
+    if a.cmd == "org":
+        from core import org
+        if a.action == "roles":
+            print(json.dumps({"phases": org.PHASES, "gates": org.GATES, "roles": {k: {"title": t, "phase": ph, "owner": o, "status": st} for k, (t, ph, o, st) in org.ROLES.items()}}, ensure_ascii=False, indent=1)); return 0
+        if not a.project: print("--project is required"); return 1
+        if a.action == "init":
+            os.makedirs(a.project, exist_ok=True); shutil.copy(a.script or "stories/scripts/template.script.json", a.project + "/script.json")
+            if not os.path.exists(a.project + "/idea.json"): shutil.copy("stories/scripts/template.idea.json", a.project + "/idea.json")
+            print(f"project ready: {a.project} (edit idea.json and script.json, then `vf.py org gate --project {a.project} --gate lock`)"); return 0
+        if a.action == "run": print(json.dumps(org.run_role(a.project, a.role), ensure_ascii=False, indent=1)); return 0
+        if a.action == "status": print(json.dumps(org.status(a.project), indent=1)); return 0
+        r = org.gate(a.project, a.gate, a.sign_by, a.kind, a.note); print(json.dumps(r, ensure_ascii=False, indent=1)); return 0 if r["passed"] and (not a.sign_by or r["signed"]) else 2
     if a.cmd == "crew":
         from core import crew as CREW
         print(json.dumps(CREW.CREW, ensure_ascii=False, indent=1)); return 0

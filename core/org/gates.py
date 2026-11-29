@@ -1,0 +1,66 @@
+"""Three gates. A gate passes only when its checks pass; the director's sign-off is then recorded in <project>/signoff.json with the hash of every file
+it covered. If a covered file changes afterwards, the sign-off is stale and later gates refuse. Signing never edits a file other than signoff.json."""
+import json, os, glob, datetime
+from . import roles as R
+
+GATES = {"lock": {"after": "pre-production", "needs": ["idea", "script", "character_design", "voice_lead", "storyboard"], "sign_kind": ("agent", "human")},
+         "production": {"after": "production", "needs": ["lock signed", "render", "qa", "crew_round"], "sign_kind": ("agent", "human")},
+         "approval": {"after": "post-production", "needs": ["production signed", "lighting", "editor", "effects_color", "music", "final video"], "sign_kind": ("human",)}}
+def _p(proj): return f"{proj}/signoff.json"
+def _read(proj): return json.load(open(_p(proj))) if os.path.exists(_p(proj)) else {"format": "vf-signoff/1", "gates": {}}
+def _files(proj, names):
+    out = {}
+    for n in names:
+        for f in glob.glob(f"{proj}/{n}"): out[os.path.relpath(f, proj)] = R.sha(f)
+    return out
+def _stale(proj, g):
+    return [f for f, h in (g.get("files") or {}).items() if not os.path.exists(f"{proj}/{f}") or R.sha(f"{proj}/{f}") != h]
+def _signed(proj, name):
+    g = _read(proj)["gates"].get(name); return bool(g and g.get("signed_by") and not _stale(proj, g))
+
+def _checks(proj, name):
+    C = []
+    def add(ok, what, why=""): C.append({"check": what, "ok": bool(ok), "why": why})
+    art = lambda r: json.load(open(f"{proj}/artifacts/{r}.json")) if os.path.exists(f"{proj}/artifacts/{r}.json") else None
+    def artifact(r, fresh=True):
+        if fresh: R.run_role(proj, r)
+        a = art(r); add(a and a["ok"], f"{r} ok", "; ".join(i["msg"] for i in (a or {}).get("issues", []) if i["level"] == "error") or ("not run" if not a else "")); return a
+    files = []
+    if name == "lock":
+        from .. import writers
+        s = json.load(open(f"{proj}/script.json")) if os.path.exists(f"{proj}/script.json") else None
+        add(s, "script.json present")
+        if s:
+            iss = writers.check.validate(s); add(not writers.check.errors(iss), "script check has no errors", "; ".join(i["msg"] for i in writers.check.errors(iss)))
+            for r in ("idea", "character_design", "voice_lead", "storyboard"): artifact(r)
+        files = ["idea.json", "script.json", "artifacts/storyboard.json", "artifacts/character_design.json"]
+    elif name == "production":
+        add(_signed(proj, "lock"), "lock gate signed and not stale", "run the lock gate again if the script changed")
+        mp4 = glob.glob(f"{proj}/render/*.mp4"); add(mp4, "rendered mp4 exists", "run: vf.py produce --script <project>/script.json --out-dir <project>")
+        q = glob.glob(f"{proj}/render/*_qa.json"); qa = json.load(open(q[0])) if q else {}; add(qa.get("automated_pass"), "automated QA passed", "QA json missing or failed")
+        rj = f"{proj}/round1.json"; rd = json.load(open(rj)) if os.path.exists(rj) else None
+        add(rd is None or rd.get("status") == "ready", "crew round has no blockers", "needs_revision in round1.json" if rd else "")
+        files = ["script.json"] + [os.path.relpath(f, proj) for f in mp4 + q] + (["round1.json"] if rd else [])
+    elif name == "approval":
+        add(_signed(proj, "production"), "production gate signed and not stale")
+        for r in ("lighting", "editor", "effects_color", "music"): artifact(r)
+        mp4 = glob.glob(f"{proj}/render/*.mp4"); add(mp4, "final video exists")
+        files = [os.path.relpath(f, proj) for f in mp4] + [f"artifacts/{r}.json" for r in ("lighting", "editor", "effects_color", "music")]
+    return C, files
+
+def gate(proj, name, sign_by=None, kind="agent", note=""):
+    if name not in GATES: raise KeyError(f"gate must be one of {list(GATES)}")
+    C, files = _checks(proj, name); ok = all(c["ok"] for c in C); so = _read(proj); res = {"gate": name, "passed": ok, "checks": C, "signed": False}
+    if sign_by:
+        if kind not in GATES[name]["sign_kind"]: res["sign_error"] = f"the {name} gate needs a sign-off of kind {GATES[name]['sign_kind']}; got '{kind}'"
+        elif not ok: res["sign_error"] = "checks failed; nothing was signed"
+        else:
+            so["gates"][name] = {"signed_by": sign_by, "kind": kind, "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "note": note, "files": _files(proj, files)}
+            json.dump(so, open(_p(proj), "w"), indent=1, ensure_ascii=False); res["signed"] = True
+    return res
+
+def status(proj):
+    so = _read(proj); out = {}
+    for n in GATES:
+        g = so["gates"].get(n); out[n] = {"state": "unsigned" if not g else ("stale" if _stale(proj, g) else "signed"), "signed_by": (g or {}).get("signed_by"), "kind": (g or {}).get("kind"), "stale_files": _stale(proj, g) if g else []}
+    return out
